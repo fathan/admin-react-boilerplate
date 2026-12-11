@@ -66,6 +66,7 @@
     "react-select": "^5.10.2",
     "react-tailwindcss-datepicker": "^2.0.0",
     "slate": "^0.102.0",
+    "slate-history": "^0.110.3",
     "slate-react": "^0.102.0",
     "uuid": "^13.0.0",
     "zod": "^4.3.6",

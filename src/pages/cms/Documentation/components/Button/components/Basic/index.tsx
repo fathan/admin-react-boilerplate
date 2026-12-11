@@ -1,6 +1,8 @@
 import { Button, Card, HStack, Stack } from "@chakra-ui/react";
 import { ArrowRightFromLine, Mail } from "lucide-react";
 
+import BaseButton from "@/components/shared/atoms/BaseButton";
+
 const DocButtonBasic = () => {
   return (
     <div className="flex flex-col gap-4">
@@ -84,6 +86,24 @@ const DocButtonBasic = () => {
             <Button colorPalette="red" variant="solid">Red</Button>
             <Button colorPalette="green" variant="solid">Green</Button>
           </Stack>
+        </Card.Body>
+      </Card.Root>
+
+      <Card.Root>
+        <Card.Header>
+          <Card.Title>
+            BaseButton (atom) — leftIcon, rightIcon, isLoading
+          </Card.Title>
+        </Card.Header>
+        <Card.Body>
+          <div className="flex flex-row flex-wrap gap-4">
+            <BaseButton leftIcon={<Mail className="w-4 h-4" />}>Kirim email</BaseButton>
+            <BaseButton rightIcon={<ArrowRightFromLine className="w-4 h-4" />} variant="outline">
+              Lanjut
+            </BaseButton>
+            <BaseButton isLoading loadingText="Menyimpan...">Simpan</BaseButton>
+            <BaseButton isLoading loadingText="Menyimpan..." variant="outline">Simpan</BaseButton>
+          </div>
         </Card.Body>
       </Card.Root>
     </div>

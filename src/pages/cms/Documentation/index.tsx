@@ -172,12 +172,60 @@ const menus: MenuItem[] = [
         path: "misc/tag",
       },
       {
+        label: "Tooltip",
+        path: "misc/tooltip",
+      },
+      {
+        label: "Kbd",
+        path: "misc/kbd",
+      },
+      {
+        label: "Slider",
+        path: "misc/slider",
+      },
+      {
+        label: "Segmented Control",
+        path: "misc/segmented-control",
+      },
+      {
+        label: "Avatar Group",
+        path: "misc/avatar-group",
+      },
+      {
+        label: "Time Picker",
+        path: "misc/time-picker",
+      },
+      {
+        label: "Color Picker",
+        path: "misc/color-picker",
+      },
+      {
+        label: "Timeline",
+        path: "misc/timeline",
+      },
+      {
+        label: "Clock",
+        path: "misc/clock",
+      },
+      {
         label: "Progress Bar",
         path: "misc/progress-bar",
       },
       {
         label: "Images",
         path: "misc/images",
+      },
+      {
+        label: "Label",
+        path: "misc/label",
+      },
+      {
+        label: "Skeleton",
+        path: "misc/skeleton",
+      },
+      {
+        label: "Loader Spiner",
+        path: "misc/loader-spiner",
       }
     ],
   },
@@ -201,6 +249,50 @@ const menus: MenuItem[] = [
         label: "Tabs",
         path: "panel/tabs",
       },
+      {
+        label: "Stat Card",
+        path: "panel/stat-card",
+      },
+      {
+        label: "Quick Action",
+        path: "panel/quick-action",
+      },
+      {
+        label: "Activity Feed",
+        path: "panel/activity-feed",
+      },
+      {
+        label: "Page Header",
+        path: "panel/page-header",
+      },
+      {
+        label: "Sidebar",
+        path: "panel/sidebar",
+      },
+      {
+        label: "Navbar",
+        path: "panel/navbar",
+      },
+      {
+        label: "Command Palette",
+        path: "panel/command-palette",
+      },
+      {
+        label: "Notification Center",
+        path: "panel/notification-center",
+      },
+      {
+        label: "Chart",
+        path: "panel/chart",
+      },
+      {
+        label: "Calendar",
+        path: "panel/calendar",
+      },
+      {
+        label: "Org Chart",
+        path: "panel/org-chart",
+      },
     ],
   },
   {
@@ -210,6 +302,34 @@ const menus: MenuItem[] = [
       {
         label: "Modal",
         path: "other/modal",
+      },
+      {
+        label: "Dialog",
+        path: "other/dialog",
+      },
+      {
+        label: "Dropdown Menu",
+        path: "other/dropdown-menu",
+      },
+      {
+        label: "Popover",
+        path: "other/popover",
+      },
+      {
+        label: "Stepper",
+        path: "other/stepper",
+      },
+      {
+        label: "Menu",
+        path: "other/menu",
+      },
+      {
+        label: "Hover Card",
+        path: "other/hover-card",
+      },
+      {
+        label: "Search Field",
+        path: "other/search-field",
       },
       {
         label: "Drawer",

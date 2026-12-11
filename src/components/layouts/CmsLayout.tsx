@@ -5,9 +5,9 @@ import {
   Switch,
   Text,
   IconButton,
-  Menu,
   Avatar,
 } from "@chakra-ui/react"
+import UIDropdownMenu from "@/components/shared/molecules/UIDropdownMenu"
 import { useTheme } from "next-themes"
 import { ChevronDown, Moon, Sun } from "lucide-react"
 import UILanguageSwitcher from "@/components/shared/molecules/UILanguageSwitcher"
@@ -66,8 +66,9 @@ export default function CmsLayout() {
               </Flex>
 
               {/* Avatar Dropdown */}
-              <Menu.Root>
-                <Menu.Trigger asChild>
+              <UIDropdownMenu
+                width="52"
+                trigger={
                   <IconButton variant="plain">
                     <Flex align="center" gap="2">
                       <Avatar.Root size="sm">
@@ -76,16 +77,11 @@ export default function CmsLayout() {
                       <ChevronDown size={16} />
                     </Flex>
                   </IconButton>
-                </Menu.Trigger>
-
-                <Menu.Positioner className="w-52">
-                  <Menu.Content>
-                    <Menu.Item value="logout" color="red.500" onClick={onClickHandleLogout}>
-                      Logout
-                    </Menu.Item>
-                  </Menu.Content>
-                </Menu.Positioner>
-              </Menu.Root>
+                }
+                items={[
+                  { value: "logout", label: "Logout", color: "red.500", onSelect: onClickHandleLogout },
+                ]}
+              />
             </Flex>
           </div>
 

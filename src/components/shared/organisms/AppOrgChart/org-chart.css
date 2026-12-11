@@ -1,0 +1,107 @@
+/*
+ * Garis penghubung bagan organisasi (pure CSS, tanpa library).
+ * Setiap <li> membawa dua setengah garis horizontal (::before kiri, ::after kanan)
+ * dan garis vertikal dari bar horizontal ke kartu (::after). Garis vertikal dari
+ * kartu induk ke bar ditarik lewat ::before pada <ul> anak.
+ */
+
+.org-chart {
+  --org-line: #cbd5e1;
+  --org-gap: 24px;
+  --org-line-width: 2px;
+}
+
+.org-chart ul {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Root selalu dipusatkan dan tidak terpotong saat lebar bagan melebihi kontainer. */
+.org-chart > ul {
+  width: max-content;
+  margin: 0 auto;
+}
+
+/* Ruang vertikal antara kartu induk dan bar horizontal anak. */
+.org-chart ul ul {
+  padding-top: var(--org-gap);
+}
+
+.org-chart ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--org-gap);
+  border-left: var(--org-line-width) solid var(--org-line);
+}
+
+.org-chart li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--org-gap) 12px 0;
+}
+
+.org-chart > ul > li {
+  padding-top: 0;
+}
+
+.org-chart > ul > li::before,
+.org-chart > ul > li::after {
+  content: none;
+}
+
+.org-chart li::before,
+.org-chart li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: var(--org-gap);
+  border-top: var(--org-line-width) solid var(--org-line);
+}
+
+.org-chart li::before {
+  right: 50%;
+  width: 50%;
+}
+
+.org-chart li::after {
+  left: 50%;
+  width: 50%;
+  border-left: var(--org-line-width) solid var(--org-line);
+}
+
+/* Anak pertama: tidak ada garis ke kiri, sudut membulat di pertemuan dengan vertikal. */
+.org-chart li:first-child::before {
+  border-top: 0;
+}
+
+.org-chart li:first-child::after {
+  border-top-left-radius: 6px;
+}
+
+/* Anak terakhir: tidak ada garis ke kanan, sudut membulat di pertemuan dengan vertikal. */
+.org-chart li:last-child::after {
+  border-top: 0;
+}
+
+.org-chart li:last-child::before {
+  border-top-right-radius: 6px;
+  border-right: var(--org-line-width) solid var(--org-line);
+}
+
+/* Anak tunggal: hanya garis vertikal lurus. */
+.org-chart li:only-child::before {
+  display: none;
+}
+
+.org-chart li:only-child::after {
+  border-top: 0;
+}

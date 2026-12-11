@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import { Button, Menu, Portal } from "@chakra-ui/react";
+import { Button } from "@chakra-ui/react";
 import { Table } from "@tanstack/react-table";
+import UIDropdownMenu from "@/components/shared/molecules/UIDropdownMenu";
 
 import { DataTableColumnDef } from "@/types/datatable.types";
 
@@ -120,25 +121,19 @@ function UIDataTableToolbar<TData>({
           )} */}
           {rightContent}
 
-          <Menu.Root>
-            <Menu.Trigger asChild>
+          <UIDropdownMenu
+            trigger={
               <Button variant="subtle" colorPalette="blue">
                 <LuDownload className="mr-2" />
                 Export
               </Button>
-            </Menu.Trigger>
-            <Portal>
-              <Menu.Positioner>
-                <Menu.Content>
-                  <Menu.ItemGroup>
-                    <Menu.ItemGroupLabel>Export</Menu.ItemGroupLabel>
-                    {exportCsv && (<Menu.Item value="csv" onClick={onExportCsv}>CSV</Menu.Item>)}
-                    {exportPdf && (<Menu.Item value="pdf" onClick={onExportPdf}>PDF</Menu.Item>)}
-                  </Menu.ItemGroup>
-                </Menu.Content>
-              </Menu.Positioner>
-            </Portal>
-          </Menu.Root>
+            }
+            groupLabel="Export"
+            items={[
+              { value: "csv", label: "CSV", onSelect: onExportCsv, hidden: !exportCsv },
+              { value: "pdf", label: "PDF", onSelect: onExportPdf, hidden: !exportPdf },
+            ]}
+          />
 
            {/* Column Toggle */}
           {columnToggle && (

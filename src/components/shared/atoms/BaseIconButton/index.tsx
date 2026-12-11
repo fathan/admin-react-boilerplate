@@ -1,29 +1,36 @@
-import { IconButton } from "@chakra-ui/react";
+import { forwardRef, ReactElement } from "react";
+import { IconButton, IconButtonProps } from "@chakra-ui/react";
 
-interface BaseIconButtonProps {
+export interface BaseIconButtonProps extends Omit<IconButtonProps, "aria-label" | "children"> {
+  /** Label aksesibilitas (wajib, karena tombol ini hanya berisi ikon). */
   ariaLabel: string;
-  icon: React.ReactElement;
+  /** Elemen ikon yang dirender di dalam tombol. */
+  icon: ReactElement;
   onClick?: () => void;
+  /** Alias `disabled`. */
   isDisabled?: boolean;
 }
 
-const BaseIconButton: React.FC<BaseIconButtonProps> = ({
-  ariaLabel,
-  icon,
-  onClick,
-  isDisabled
-}) => {
+/**
+ * Atom tombol berisi ikon saja. Menggunakan `forwardRef`, sehingga bisa dipakai
+ * sebagai trigger `BaseTooltip` maupun komponen Chakra lain yang membutuhkan ref.
+ * Prop Chakra `IconButton` lain (variant, size, colorPalette, dll.) tetap diteruskan.
+ */
+const BaseIconButton = forwardRef<HTMLButtonElement, BaseIconButtonProps>(function BaseIconButton(
+  { ariaLabel, icon, onClick, isDisabled, disabled, ...rest },
+  ref
+) {
   return (
-    <>
-      <IconButton
-        aria-label={ariaLabel}
-        disabled={isDisabled}
-        onClick={onClick}
-      >
-        {icon}
-      </IconButton>
-    </>
-  )
-};
+    <IconButton
+      ref={ref}
+      aria-label={ariaLabel}
+      disabled={disabled ?? isDisabled}
+      onClick={onClick}
+      {...rest}
+    >
+      {icon}
+    </IconButton>
+  );
+});
 
 export default BaseIconButton;

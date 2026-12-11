@@ -23,14 +23,37 @@ import DocMiscEmptyData from "@/pages/cms/Documentation/components/Misc/componen
 import DocMiscLink from "@/pages/cms/Documentation/components/Misc/components/Link";
 import DocMiscProgressBar from "@/pages/cms/Documentation/components/Misc/components/ProgressBar";
 import DocMiscTag from "@/pages/cms/Documentation/components/Misc/components/Tag";
+import DocMiscTooltip from "@/pages/cms/Documentation/components/Misc/components/Tooltip";
+import DocMiscKbd from "@/pages/cms/Documentation/components/Misc/components/Kbd";
+import DocMiscSlider from "@/pages/cms/Documentation/components/Misc/components/Slider";
+import DocMiscSegmentedControl from "@/pages/cms/Documentation/components/Misc/components/SegmentedControl";
+import DocMiscAvatarGroup from "@/pages/cms/Documentation/components/Misc/components/AvatarGroup";
+import DocMiscTimePicker from "@/pages/cms/Documentation/components/Misc/components/TimePicker";
+import DocMiscColorPicker from "@/pages/cms/Documentation/components/Misc/components/ColorPicker";
+import DocMiscTimeline from "@/pages/cms/Documentation/components/Misc/components/Timeline";
+import DocMiscClock from "@/pages/cms/Documentation/components/Misc/components/Clock";
 import DocMiscClipboard from "@/pages/cms/Documentation/components/Misc/components/Clipboard";
 import DocMiscImages from "@/pages/cms/Documentation/components/Misc/components/Images";
+import DocMiscLabel from "@/pages/cms/Documentation/components/Misc/components/Label";
+import DocMiscSkeleton from "@/pages/cms/Documentation/components/Misc/components/Skeleton";
+import DocMiscLoaderSpiner from "@/pages/cms/Documentation/components/Misc/components/LoaderSpiner";
 
 import DocPanel from "@/pages/cms/Documentation/components/Panel";
 import DocPanelAccordion from "@/pages/cms/Documentation/components/Panel/components/Accordion";
 import DocPanelCard from "@/pages/cms/Documentation/components/Panel/components/Card";
 import DocPanelDivider from "@/pages/cms/Documentation/components/Panel/components/Divider";
 import DocPanelTabs from "@/pages/cms/Documentation/components/Panel/components/Tabs";
+import DocPanelStatCard from "@/pages/cms/Documentation/components/Panel/components/StatCard";
+import DocPanelQuickAction from "@/pages/cms/Documentation/components/Panel/components/QuickAction";
+import DocPanelActivityFeed from "@/pages/cms/Documentation/components/Panel/components/ActivityFeed";
+import DocPanelPageHeader from "@/pages/cms/Documentation/components/Panel/components/PageHeader";
+import DocPanelSidebar from "@/pages/cms/Documentation/components/Panel/components/Sidebar";
+import DocPanelNavbar from "@/pages/cms/Documentation/components/Panel/components/Navbar";
+import DocPanelCommandPalette from "@/pages/cms/Documentation/components/Panel/components/CommandPalette";
+import DocPanelNotificationCenter from "@/pages/cms/Documentation/components/Panel/components/NotificationCenter";
+import DocPanelChart from "@/pages/cms/Documentation/components/Panel/components/Chart";
+import DocPanelCalendar from "@/pages/cms/Documentation/components/Panel/components/Calendar";
+import DocPanelOrgChart from "@/pages/cms/Documentation/components/Panel/components/OrgChart";
 
 import DocMessages from "@/pages/cms/Documentation/components/Messages";
 import DocMessagesAlert from "@/pages/cms/Documentation/components/Messages/components/Alert";
@@ -46,6 +69,13 @@ import DocTableDatatableColMixin from "@/pages/cms/Documentation/components/Tabl
 
 import DocOther from "@/pages/cms/Documentation/components/Other";
 import DocOtherModal from "@/pages/cms/Documentation/components/Other/components/Modal";
+import DocOtherDialog from "@/pages/cms/Documentation/components/Other/components/Dialog";
+import DocOtherDropdownMenu from "@/pages/cms/Documentation/components/Other/components/DropdownMenu";
+import DocOtherPopover from "@/pages/cms/Documentation/components/Other/components/Popover";
+import DocOtherStepper from "@/pages/cms/Documentation/components/Other/components/Stepper";
+import DocOtherMenu from "@/pages/cms/Documentation/components/Other/components/Menu";
+import DocOtherHoverCard from "@/pages/cms/Documentation/components/Other/components/HoverCard";
+import DocOtherSearchField from "@/pages/cms/Documentation/components/Other/components/SearchField";
 import DocOtherDrawer from "@/pages/cms/Documentation/components/Other/components/Drawer";
 
 import DocIntegrationApi from "@/pages/cms/Documentation/components/IntegrationApi";
@@ -252,8 +282,56 @@ export const documentationRoutes = {
           element: <DocMiscTag />
         },
         {
+          path: "tooltip",
+          element: <DocMiscTooltip />
+        },
+        {
+          path: "kbd",
+          element: <DocMiscKbd />
+        },
+        {
+          path: "slider",
+          element: <DocMiscSlider />
+        },
+        {
+          path: "segmented-control",
+          element: <DocMiscSegmentedControl />
+        },
+        {
+          path: "avatar-group",
+          element: <DocMiscAvatarGroup />
+        },
+        {
+          path: "time-picker",
+          element: <DocMiscTimePicker />
+        },
+        {
+          path: "color-picker",
+          element: <DocMiscColorPicker />
+        },
+        {
+          path: "timeline",
+          element: <DocMiscTimeline />
+        },
+        {
+          path: "clock",
+          element: <DocMiscClock />
+        },
+        {
           path: "images",
           element: <DocMiscImages />
+        },
+        {
+          path: "label",
+          element: <DocMiscLabel />
+        },
+        {
+          path: "skeleton",
+          element: <DocMiscSkeleton />
+        },
+        {
+          path: "loader-spiner",
+          element: <DocMiscLoaderSpiner />
         }
       ]
     },
@@ -279,6 +357,50 @@ export const documentationRoutes = {
         {
           path: "tabs",
           element: <DocPanelTabs />
+        },
+        {
+          path: "stat-card",
+          element: <DocPanelStatCard />
+        },
+        {
+          path: "quick-action",
+          element: <DocPanelQuickAction />
+        },
+        {
+          path: "activity-feed",
+          element: <DocPanelActivityFeed />
+        },
+        {
+          path: "page-header",
+          element: <DocPanelPageHeader />
+        },
+        {
+          path: "sidebar",
+          element: <DocPanelSidebar />
+        },
+        {
+          path: "navbar",
+          element: <DocPanelNavbar />
+        },
+        {
+          path: "command-palette",
+          element: <DocPanelCommandPalette />
+        },
+        {
+          path: "notification-center",
+          element: <DocPanelNotificationCenter />
+        },
+        {
+          path: "chart",
+          element: <DocPanelChart />
+        },
+        {
+          path: "calendar",
+          element: <DocPanelCalendar />
+        },
+        {
+          path: "org-chart",
+          element: <DocPanelOrgChart />
         }
       ]
     },
@@ -292,6 +414,34 @@ export const documentationRoutes = {
         {
           path: "modal",
           element: <DocOtherModal />
+        },
+        {
+          path: "dialog",
+          element: <DocOtherDialog />
+        },
+        {
+          path: "dropdown-menu",
+          element: <DocOtherDropdownMenu />
+        },
+        {
+          path: "popover",
+          element: <DocOtherPopover />
+        },
+        {
+          path: "stepper",
+          element: <DocOtherStepper />
+        },
+        {
+          path: "menu",
+          element: <DocOtherMenu />
+        },
+        {
+          path: "hover-card",
+          element: <DocOtherHoverCard />
+        },
+        {
+          path: "search-field",
+          element: <DocOtherSearchField />
         },
         {
           path: "drawer",
