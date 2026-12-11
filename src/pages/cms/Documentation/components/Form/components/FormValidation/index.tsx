@@ -13,7 +13,8 @@ import { BaseTextArea } from "@/components/shared/atoms/BaseTextarea";
 import { BaseRadioGroup } from "@/components/shared/atoms/BaseRadioGroup";
 import { BaseSelectInput } from "@/components/shared/atoms/BaseSelectInput";
 import { BaseDatePicker } from "@/components/shared/atoms/BaseDatePicker";
-import { BaseAsyncSelect } from "@/components/shared/atoms/BaseAsyncSelect";
+import AppSelect2, { Select2Fetcher } from "@/components/shared/organisms/AppSelect2";
+import axios from "axios";
 import { BaseFileUpload } from "@/components/shared/atoms/BaseFileUpload";
 import { BaseNumberInput } from "@/components/shared/atoms/BaseNumberInput";
 import { CheckboxCardField } from "@/components/shared/molecules/UICheckboxCardField";
@@ -25,6 +26,25 @@ import UIDebugErrorRHF from "@/components/shared/molecules/UIDebugErrorRHF";
 import UIFileUploadZone from "@/components/shared/molecules/UIFileUploadZone";
 import { BasePasswordInput } from "@/components/shared/atoms/BasePasswordInput";
 import BaseRating from "@/components/shared/atoms/BaseRating";
+
+// Data user demo dari jsonplaceholder (tanpa token, pakai axios biasa).
+// API ini tidak punya paging/search, jadi dipaginasi dan difilter di client.
+const fetchDemoUsers: Select2Fetcher = async ({ search, page, pageSize }) => {
+  const { data } = await axios.get<{ id: number; name: string; email: string }[]>(
+    "https://jsonplaceholder.typicode.com/users",
+  );
+  const keyword = search.trim().toLowerCase();
+  const filtered = data.filter((u) =>
+    `${u.name} ${u.email}`.toLowerCase().includes(keyword),
+  );
+  const start = (page - 1) * pageSize;
+  return {
+    options: filtered
+      .slice(start, start + pageSize)
+      .map((u) => ({ label: `${u.name} (${u.email})`, value: u.id })),
+    hasMore: start + pageSize < filtered.length,
+  };
+};
 
 export default function DocFormValidation() {
   /* ================= OPTIONS ================= */
@@ -338,23 +358,18 @@ export default function DocFormValidation() {
             />
           </UIFormField>
 
-          {/* USER */}
-          <UIFormField
+          {/* USER (AppSelect2: AJAX + pencarian + multi) */}
+          <AppSelect2
+            name="user"
+            control={control}
             label="User"
-            error={errors.user?.message}
             isRequired
-          >
-            <BaseAsyncSelect
-              name="user"
-              control={control}
-              loadOptionsUrl="https://jsonplaceholder.typicode.com/users"
-              multiple
-              labelField={(item) => `${item.name} (${item.email})`}
-              valueField="id"
-              placeholder="Cari user..."
-              error={errors.birthdate?.message}
-            />
-          </UIFormField>
+            multiple
+            fetcher={fetchDemoUsers}
+            queryKey={["form-validation-users"]}
+            placeholder="Cari user..."
+            error={errors.user?.message}
+          />
           
 
           {/* NUMBER */}

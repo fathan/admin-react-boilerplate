@@ -85,6 +85,14 @@ const menus: MenuItem[] = [
         label: "Editor",
         path: "form/editor",
       },
+      {
+        label: "Complex",
+        path: "form/complex",
+      },
+      {
+        label: "Select2",
+        path: "form/select2",
+      },
     ],
   },
   {
@@ -208,6 +216,22 @@ const menus: MenuItem[] = [
         path: "misc/clock",
       },
       {
+        label: "NIK Input",
+        path: "misc/nik-input",
+      },
+      {
+        label: "Rupiah Input",
+        path: "misc/rupiah-input",
+      },
+      {
+        label: "Input Group",
+        path: "misc/input-group",
+      },
+      {
+        label: "Phone Input",
+        path: "misc/phone-input",
+      },
+      {
         label: "Progress Bar",
         path: "misc/progress-bar",
       },
@@ -293,16 +317,16 @@ const menus: MenuItem[] = [
         label: "Org Chart",
         path: "panel/org-chart",
       },
+      {
+        label: "Attendance Card",
+        path: "panel/attendance-card",
+      },
     ],
   },
   {
     label: "Other",
     path: "other",
     children: [
-      {
-        label: "Modal",
-        path: "other/modal",
-      },
       {
         label: "Dialog",
         path: "other/dialog",
@@ -379,8 +403,8 @@ export default function Documentation() {
   const expandedIds = getAllExpandableIds(menus)
 
   return (
-    <div className="flex">
-      <aside className="fixed top-40 left-76 h-[calc(100vh-13rem)] w-1/5 pr-4 border-r overflow-y-auto">
+    <div className="flex flex-col lg:flex-row items-start gap-6">
+      <aside className="w-full max-h-80 overflow-y-auto border-b pb-4 lg:w-1/4 lg:min-w-60 lg:max-h-none lg:h-[calc(100vh-13rem)] lg:sticky lg:top-40 lg:shrink-0 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-4">
         <TreeView.Root
           collection={menuCollection}
           defaultExpandedValue={expandedIds}
@@ -429,7 +453,7 @@ export default function Documentation() {
         </TreeView.Root>
       </aside>
 
-      <main className="w-full pl-[26%]">
+      <main className="w-full min-w-0 flex-1">
         <Outlet />
       </main>
     </div>

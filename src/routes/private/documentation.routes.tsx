@@ -14,6 +14,8 @@ import DocForm from "@/pages/cms/Documentation/components/Form";
 import DocFormBasic from "@/pages/cms/Documentation/components/Form/components/FormBasic";
 import DocFormValidation from "@/pages/cms/Documentation/components/Form/components/FormValidation";
 import DocFormEditor from "@/pages/cms/Documentation/components/Form/components/Editor";
+import DocFormComplex from "@/pages/cms/Documentation/components/Form/components/FormComplex";
+import DocFormSelect2 from "@/pages/cms/Documentation/components/Form/components/Select2";
 
 import DocMiscAvatar from "@/pages/cms/Documentation/components/Misc/components/Avatar";
 import DocMiscBadge from "@/pages/cms/Documentation/components/Misc/components/Badge";
@@ -32,6 +34,10 @@ import DocMiscTimePicker from "@/pages/cms/Documentation/components/Misc/compone
 import DocMiscColorPicker from "@/pages/cms/Documentation/components/Misc/components/ColorPicker";
 import DocMiscTimeline from "@/pages/cms/Documentation/components/Misc/components/Timeline";
 import DocMiscClock from "@/pages/cms/Documentation/components/Misc/components/Clock";
+import DocMiscNikInput from "@/pages/cms/Documentation/components/Misc/components/NikInput";
+import DocMiscRupiahInput from "@/pages/cms/Documentation/components/Misc/components/RupiahInput";
+import DocMiscInputGroup from "@/pages/cms/Documentation/components/Misc/components/InputGroup";
+import DocMiscPhoneInput from "@/pages/cms/Documentation/components/Misc/components/PhoneInput";
 import DocMiscClipboard from "@/pages/cms/Documentation/components/Misc/components/Clipboard";
 import DocMiscImages from "@/pages/cms/Documentation/components/Misc/components/Images";
 import DocMiscLabel from "@/pages/cms/Documentation/components/Misc/components/Label";
@@ -54,6 +60,7 @@ import DocPanelNotificationCenter from "@/pages/cms/Documentation/components/Pan
 import DocPanelChart from "@/pages/cms/Documentation/components/Panel/components/Chart";
 import DocPanelCalendar from "@/pages/cms/Documentation/components/Panel/components/Calendar";
 import DocPanelOrgChart from "@/pages/cms/Documentation/components/Panel/components/OrgChart";
+import DocPanelAttendanceCard from "@/pages/cms/Documentation/components/Panel/components/AttendanceCard";
 
 import DocMessages from "@/pages/cms/Documentation/components/Messages";
 import DocMessagesAlert from "@/pages/cms/Documentation/components/Messages/components/Alert";
@@ -68,7 +75,6 @@ import DocTableDatatableServerSide from "@/pages/cms/Documentation/components/Ta
 import DocTableDatatableColMixin from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ColMixin";
 
 import DocOther from "@/pages/cms/Documentation/components/Other";
-import DocOtherModal from "@/pages/cms/Documentation/components/Other/components/Modal";
 import DocOtherDialog from "@/pages/cms/Documentation/components/Other/components/Dialog";
 import DocOtherDropdownMenu from "@/pages/cms/Documentation/components/Other/components/DropdownMenu";
 import DocOtherPopover from "@/pages/cms/Documentation/components/Other/components/Popover";
@@ -171,6 +177,14 @@ export const documentationRoutes = {
         {
           path: "editor",
           element: <DocFormEditor />
+        },
+        {
+          path: "complex",
+          element: <DocFormComplex />
+        },
+        {
+          path: "select2",
+          element: <DocFormSelect2 />
         }
       ]
     },
@@ -318,6 +332,22 @@ export const documentationRoutes = {
           element: <DocMiscClock />
         },
         {
+          path: "nik-input",
+          element: <DocMiscNikInput />
+        },
+        {
+          path: "rupiah-input",
+          element: <DocMiscRupiahInput />
+        },
+        {
+          path: "input-group",
+          element: <DocMiscInputGroup />
+        },
+        {
+          path: "phone-input",
+          element: <DocMiscPhoneInput />
+        },
+        {
           path: "images",
           element: <DocMiscImages />
         },
@@ -401,6 +431,10 @@ export const documentationRoutes = {
         {
           path: "org-chart",
           element: <DocPanelOrgChart />
+        },
+        {
+          path: "attendance-card",
+          element: <DocPanelAttendanceCard />
         }
       ]
     },
@@ -410,10 +444,6 @@ export const documentationRoutes = {
       children: [
         { index: true,
           element: <Navigate to="modal" replace />
-        },
-        {
-          path: "modal",
-          element: <DocOtherModal />
         },
         {
           path: "dialog",
