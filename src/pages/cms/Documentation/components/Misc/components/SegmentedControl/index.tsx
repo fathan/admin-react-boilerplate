@@ -1,66 +1,118 @@
 import { useState } from "react";
-import { Card, Stack } from "@chakra-ui/react";
+import { Stack, Text } from "@chakra-ui/react";
 
-import BaseSegmentedControl from "@/components/shared/atoms/BaseSegmentedControl";
+import BaseSegmentedControl, { type BaseSegmentOption } from "@/components/shared/atoms/BaseSegmentedControl";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-const periodOptions = [
-  { label: "Harian", value: "day" },
-  { label: "Mingguan", value: "week" },
-  { label: "Bulanan", value: "month" },
+const PERIOD_OPTIONS: BaseSegmentOption[] = [
+  { label: "Hari", value: "day" },
+  { label: "Minggu", value: "week" },
+  { label: "Bulan", value: "month" },
+  { label: "Tahun", value: "year", disabled: true },
 ];
-
-const usageSnippet = `import BaseSegmentedControl from "@/components/shared/atoms/BaseSegmentedControl";
-
-<BaseSegmentedControl
-  options={[
-    { label: "Harian", value: "day" },
-    { label: "Mingguan", value: "week" },
-  ]}
-  value={period}
-  onChange={setPeriod}
-/>`;
 
 const DocMiscSegmentedControl = () => {
   const [period, setPeriod] = useState("week");
 
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Pilihan periode (terkontrol)</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <BaseSegmentedControl options={periodOptions} value={period} onChange={setPeriod} />
-          <p className="mt-3 text-sm text-gray-500">Dipilih: {period}</p>
-        </Card.Body>
-      </Card.Root>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Dasar (terkontrol)"
+        description={
+          <>
+            <code>BaseSegmentedControl</code> memilih satu dari beberapa opsi yang tampil sejajar. Cocok untuk
+            mengganti tampilan atau rentang data.
+          </>
+        }
+        code={`import BaseSegmentedControl from "@/components/shared/atoms/BaseSegmentedControl";
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Ukuran dan disabled</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <Stack gap={3} align="flex-start">
-            <BaseSegmentedControl options={periodOptions} defaultValue="day" size="sm" />
-            <BaseSegmentedControl options={periodOptions} defaultValue="day" size="lg" />
-            <BaseSegmentedControl options={periodOptions} defaultValue="day" disabled />
-          </Stack>
-        </Card.Body>
-      </Card.Root>
+const periodOptions = [
+  { label: "Hari", value: "day" },
+  { label: "Minggu", value: "week" },
+  { label: "Bulan", value: "month" },
+];
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Penggunaan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <pre className="bg-gray-100 rounded-lg p-4 text-sm overflow-x-auto"><code>{usageSnippet}</code></pre>
-          <ul className="mt-3 list-disc pl-5 text-sm text-gray-700">
-            <li><code>options</code>: daftar {"{ label, value, disabled? }"}.</li>
-            <li><code>value</code> / <code>defaultValue</code> dan <code>onChange(value: string)</code>.</li>
-            <li><code>size</code> ("sm" | "md" | "lg"), <code>disabled</code>, <code>name</code>.</li>
-          </ul>
-        </Card.Body>
-      </Card.Root>
+const [period, setPeriod] = useState("week");
+
+<BaseSegmentedControl options={periodOptions} value={period} onChange={setPeriod} />`}
+      >
+        <Stack gap={3}>
+          <BaseSegmentedControl options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
+          <Text fontSize="sm" color="gray.500">
+            Dipilih: <code>{period}</code>
+          </Text>
+        </Stack>
+      </DocExample>
+
+      <DocExample
+        title="2. Nilai awal (tidak terkontrol)"
+        description={
+          <>
+            Gunakan <code>defaultValue</code> jika parent tidak perlu tahu pilihannya.
+          </>
+        }
+        code={`<BaseSegmentedControl options={periodOptions} defaultValue="day" />`}
+      >
+        <BaseSegmentedControl options={PERIOD_OPTIONS} defaultValue="day" />
+      </DocExample>
+
+      <DocExample
+        title="3. Ukuran"
+        description={
+          <>
+            <code>size</code> bisa <code>sm</code>, <code>md</code> (default), atau <code>lg</code>.
+          </>
+        }
+        code={`<BaseSegmentedControl options={periodOptions} defaultValue="day" size="sm" />
+<BaseSegmentedControl options={periodOptions} defaultValue="day" size="md" />
+<BaseSegmentedControl options={periodOptions} defaultValue="day" size="lg" />`}
+      >
+        <Stack gap={3}>
+          <BaseSegmentedControl options={PERIOD_OPTIONS} defaultValue="day" size="sm" />
+          <BaseSegmentedControl options={PERIOD_OPTIONS} defaultValue="day" size="md" />
+          <BaseSegmentedControl options={PERIOD_OPTIONS} defaultValue="day" size="lg" />
+        </Stack>
+      </DocExample>
+
+      <DocExample
+        title="4. Opsi nonaktif dan seluruh kontrol nonaktif"
+        description={
+          <>
+            Nonaktifkan satu opsi lewat <code>disabled</code> di dalam opsi itu. Prop <code>disabled</code> di level
+            komponen menonaktifkan semuanya.
+          </>
+        }
+        code={`const options = [
+  { label: "Hari", value: "day" },
+  { label: "Tahun", value: "year", disabled: true },  // opsi ini tidak bisa dipilih
+];
+
+<BaseSegmentedControl options={options} defaultValue="day" disabled />  // semua nonaktif`}
+      >
+        <Stack gap={3}>
+          <BaseSegmentedControl options={PERIOD_OPTIONS} defaultValue="day" />
+          <BaseSegmentedControl options={PERIOD_OPTIONS} defaultValue="day" disabled />
+        </Stack>
+      </DocExample>
+
+      <DocExample
+        title="5. Props"
+        description="Ringkasan props BaseSegmentedControl."
+        code={`interface BaseSegmentedControlProps {
+  options: { label: string; value: string; disabled?: boolean }[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  size?: "sm" | "md" | "lg";
+  disabled?: boolean;
+  name?: string;
+}`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li><code>onChange</code> menerima nilai <code>value</code> dari opsi yang dipilih. Pilihan kosong tidak dikirim.</li>
+          <li><code>name</code> dipakai sebagai nama grup radio untuk formulir dan pembaca layar.</li>
+        </ul>
+      </DocExample>
     </Stack>
   );
 };

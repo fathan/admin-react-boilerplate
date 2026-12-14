@@ -10,7 +10,10 @@ export interface UIFormActionButton {
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
   variant?: ButtonProps["variant"];
-  colorScheme?: ButtonProps["colorScheme"];
+  /** Warna tombol (Chakra v3). Default: "blue" */
+  colorPalette?: ButtonProps["colorPalette"];
+  /** @deprecated Gunakan `colorPalette`. Tetap didukung agar kode lama tidak rusak. */
+  colorScheme?: ButtonProps["colorPalette"];
   isLoading?: boolean;
   isDisabled?: boolean;
   leftIcon?: ReactNode;
@@ -59,16 +62,16 @@ const UIFormActions = ({
           key={idx}
           type={action.type ?? "button"}
           variant={action.variant ?? "solid"}
-          colorScheme={action.colorScheme ?? "blue"}
+          colorPalette={action.colorPalette ?? action.colorScheme ?? "blue"}
           loading={action.isLoading}
           disabled={action.isDisabled}
           loadingText={action.loadingText}
-          // leftIcon={action.leftIcon as any}
-          // rightIcon={action.rightIcon as any}
           onClick={action.onClick}
           className="min-w-[100px]"
         >
+          {action.leftIcon}
           {action.label}
+          {action.rightIcon}
         </Button>
       ))}
     </Stack>

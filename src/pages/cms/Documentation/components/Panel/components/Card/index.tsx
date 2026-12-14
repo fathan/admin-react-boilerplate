@@ -1,112 +1,175 @@
+import { useState } from "react";
+import { Button, Stack, Text } from "@chakra-ui/react";
+
 import BaseCard from "@/components/shared/atoms/BaseCard";
-import { Button } from "@chakra-ui/react";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-export default function DocPanelCard() {
+const AVATAR = "https://i.pravatar.cc/150?img=3";
+
+const DocPanelCard = () => {
+  const [clicks, setClicks] = useState(0);
+  const [closed, setClosed] = useState(false);
+
   return (
-    <div className="flex flex-col gap-6">
-      <BaseCard
-        variant="elevated"
-        withHover
-        clickable
-        onClick={() => console.log("Card clicked")}
+    <Stack gap={6}>
+      <DocExample
+        title="1. Variant"
+        description={
+          <>
+            Tiga gaya kartu: <code>elevated</code> (berbayang), <code>outlined</code> (berbingkai), dan{" "}
+            <code>flat</code> (tanpa bayangan atau bingkai).
+          </>
+        }
+        code={`import BaseCard from "@/components/shared/atoms/BaseCard";
+
+<BaseCard variant="elevated">
+  <BaseCard.Body>Isi kartu</BaseCard.Body>
+</BaseCard>
+<BaseCard variant="outlined">...</BaseCard>
+<BaseCard variant="flat">...</BaseCard>`}
       >
-        <BaseCard.Header
-          closable
-          onClose={() => console.log("Card closed")}
-        >
-          <h3 className="font-semibold text-lg">Ciamik Card</h3>
-        </BaseCard.Header>
+        <Stack gap={4}>
+          {(["elevated", "outlined", "flat"] as const).map((variant) => (
+            <BaseCard key={variant} variant={variant}>
+              <BaseCard.Body>Kartu dengan variant <code>{variant}</code>.</BaseCard.Body>
+            </BaseCard>
+          ))}
+        </Stack>
+      </DocExample>
 
-        <BaseCard.Body scrollable maxHeight="120px">
-          <p className="text-gray-600 dark:text-gray-300">
-            Konten panjang bisa scroll di body.
-          </p>
-        </BaseCard.Body>
-
-        <BaseCard.Footer justify="between">
-          <Button>Action 1</Button>
-          <Button colorPalette="red">Action 2</Button>
-        </BaseCard.Footer>
-      </BaseCard>
-
-
-      <BaseCard
-        variant="outlined"
-        clickable
-        onClick={() => console.log("Card clicked")}
+      <DocExample
+        title="2. Header, body, dan footer"
+        description={
+          <>
+            Susun kartu dari tiga bagian: <code>BaseCard.Header</code>, <code>BaseCard.Body</code>, dan{" "}
+            <code>BaseCard.Footer</code>. Header bisa berisi gambar dan badge.
+          </>
+        }
+        code={`<BaseCard variant="outlined">
+  <BaseCard.Header image={<img src={avatar} className="h-10 w-10 rounded-full" />} badge={<Badge>NEW</Badge>}>
+    <h3>Judul kartu</h3>
+  </BaseCard.Header>
+  <BaseCard.Body>Isi kartu</BaseCard.Body>
+  <BaseCard.Footer justify="between">
+    <Button>Batal</Button>
+    <Button colorPalette="blue">Simpan</Button>
+  </BaseCard.Footer>
+</BaseCard>`}
       >
-        <BaseCard.Header
-          image={<img src="https://i.pravatar.cc/150?img=3" className="w-10 h-10 rounded-full" />}
-          badge={<span className="px-2 py-1 text-xs bg-blue-500 text-white rounded-full">NEW</span>}
-          closable
-          onClose={() => console.log("Card closed")}
-        >
-          <h3 className="font-semibold text-lg">Ciamik Card</h3>
-        </BaseCard.Header>
+        <BaseCard variant="outlined">
+          <BaseCard.Header
+            image={<img src={AVATAR} alt="" className="h-10 w-10 rounded-full" />}
+            badge={<span className="rounded-full bg-blue-500 px-2 py-1 text-xs text-white">NEW</span>}
+          >
+            <h3 className="text-lg font-semibold">Judul kartu</h3>
+          </BaseCard.Header>
+          <BaseCard.Body>Isi kartu dengan header, body, dan footer.</BaseCard.Body>
+          <BaseCard.Footer justify="between">
+            <Button variant="outline">Batal</Button>
+            <Button colorPalette="blue">Simpan</Button>
+          </BaseCard.Footer>
+        </BaseCard>
+      </DocExample>
 
-        <BaseCard.Body scrollable maxHeight="120px">
-          <p className="text-gray-600 dark:text-gray-300">
-            Konten panjang bisa scroll di body.
-          </p>
-        </BaseCard.Body>
-
-        <BaseCard.Footer justify="between">
-          <Button>Action 1</Button>
-          <Button colorPalette="red">Action 2</Button>
-        </BaseCard.Footer>
-      </BaseCard>
-
-      <BaseCard
-        variant="outlined"
-        clickable
-        onClick={() => console.log("Card clicked")}
+      <DocExample
+        title="3. Bisa diklik"
+        description={
+          <>
+            <code>clickable</code> dan <code>onClick</code> membuat seluruh kartu bisa diklik. <code>withHover</code>{" "}
+            menambahkan efek saat kursor berada di atasnya. Klik kartu di bawah untuk menambah hitungan.
+          </>
+        }
+        code={`<BaseCard clickable withHover variant="outlined" onClick={() => setClicks((n) => n + 1)}>
+  <BaseCard.Body>Klik saya</BaseCard.Body>
+</BaseCard>`}
       >
-        <BaseCard.Header
-          image={<img src="https://i.pravatar.cc/150?img=3" className="w-10 h-10 rounded-full" />}
-          badge={<span className="px-2 py-1 text-xs bg-blue-500 text-white rounded-full">NEW</span>}
-          closable
-          onClose={() => console.log("Card closed")}
-        >
-          <h3 className="font-semibold text-lg">Ciamik Card</h3>
-        </BaseCard.Header>
+        <Stack gap={2}>
+          <BaseCard clickable withHover variant="outlined" onClick={() => setClicks((n) => n + 1)}>
+            <BaseCard.Body>Klik saya</BaseCard.Body>
+          </BaseCard>
+          <Text fontSize="sm" color="gray.500">Jumlah klik: {clicks}</Text>
+        </Stack>
+      </DocExample>
 
-        <BaseCard.Body scrollable maxHeight="120px">
-          <p className="text-gray-600 dark:text-gray-300">
-            Konten panjang bisa scroll di body.
-          </p>
-        </BaseCard.Body>
-
-        <BaseCard.Footer justify="center" className="gap-4">
-          <Button>Action 1</Button>
-          <Button colorPalette="red">Action 2</Button>
-        </BaseCard.Footer>
-      </BaseCard>
-
-      <BaseCard
-        variant="flat"
-        clickable
-        onClick={() => console.log("Card clicked")}
+      <DocExample
+        title="4. Bisa ditutup"
+        description={
+          <>
+            <code>closable</code> dan <code>onClose</code> pada header menampilkan tombol X. Kartu di bawah hilang
+            setelah ditutup.
+          </>
+        }
+        code={`<BaseCard.Header closable onClose={() => setVisible(false)}>
+  <h3>Pengumuman</h3>
+</BaseCard.Header>`}
       >
-        <BaseCard.Header
-          image={<img src="https://i.pravatar.cc/150?img=3" className="w-10 h-10 rounded-full" />}
-          badge={<span className="px-2 py-1 text-xs bg-blue-500 text-white rounded-full">NEW</span>}
-          closable
-          onClose={() => console.log("Card closed")}
-        >
-          <h3 className="font-semibold text-lg">Ciamik Card</h3>
-        </BaseCard.Header>
+        {closed ? (
+          <Button size="sm" variant="outline" onClick={() => setClosed(false)}>
+            Tampilkan kartu lagi
+          </Button>
+        ) : (
+          <BaseCard variant="outlined">
+            <BaseCard.Header closable onClose={() => setClosed(true)}>
+              <h3 className="text-lg font-semibold">Pengumuman</h3>
+            </BaseCard.Header>
+            <BaseCard.Body>Tutup kartu ini dengan tombol X.</BaseCard.Body>
+          </BaseCard>
+        )}
+      </DocExample>
 
-        <BaseCard.Body scrollable maxHeight="120px">
-          <p className="text-gray-600 dark:text-gray-300">
-            Konten panjang bisa scroll di body.
-          </p>
-        </BaseCard.Body>
+      <DocExample
+        title="5. Isi panjang dan footer rata tengah"
+        description={
+          <>
+            <code>scrollable</code> dan <code>maxHeight</code> membuat isi body bisa digulir. <code>justify</code> di
+            footer mengatur posisi tombol: <code>start</code>, <code>center</code>, <code>end</code>, atau{" "}
+            <code>between</code>.
+          </>
+        }
+        code={`<BaseCard.Body scrollable maxHeight="120px">
+  <p>Konten panjang...</p>
+</BaseCard.Body>
 
-        <BaseCard.Footer justify="between">
-          <Button>Action 1</Button>
-          <Button colorPalette="red">Action 2</Button>
-        </BaseCard.Footer>
-      </BaseCard>
-    </div>
-  );
+<BaseCard.Footer justify="center">
+  <Button>Aksi</Button>
+</BaseCard.Footer>`}
+      >
+        <BaseCard variant="elevated">
+          <BaseCard.Body scrollable maxHeight="120px">
+            {Array.from({ length: 8 }, (_, i) => (
+              <p key={i} className="text-gray-600">Baris konten ke-{i + 1}.</p>
+            ))}
+          </BaseCard.Body>
+          <BaseCard.Footer justify="center">
+            <Button size="sm">Aksi</Button>
+          </BaseCard.Footer>
+        </BaseCard>
+      </DocExample>
+
+      <DocExample
+        title="6. Props"
+        description="Ringkasan props BaseCard dan subkomponennya."
+        code={`interface BaseCardProps {
+  variant?: "elevated" | "outlined" | "flat";
+  withHover?: boolean;
+  clickable?: boolean;
+  onClick?: () => void;
+  closable?: boolean;
+  onClose?: () => void;
+  className?: string;
 }
+
+// BaseCard.Header: image?, badge?, closable?, onClose?
+// BaseCard.Body: scrollable?, maxHeight?
+// BaseCard.Footer: justify?: "start" | "center" | "end" | "between"`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li><code>BaseCard.Header</code> juga menerima <code>closable</code> dan <code>onClose</code> sendiri.</li>
+          <li>Gunakan <code>className</code> untuk menambahkan kelas Tailwind, misalnya lebar atau margin.</li>
+        </ul>
+      </DocExample>
+    </Stack>
+  );
+};
+
+export default DocPanelCard;

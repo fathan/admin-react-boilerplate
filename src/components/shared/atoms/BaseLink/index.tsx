@@ -27,6 +27,8 @@ const BaseLink: FC<BaseLinkProps> = ({
   return (
     <Link
       href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
       variant={variant}
       className={`inline-flex items-center space-x-1 text-blue-600 hover:text-blue-800 ${className}`}
       {...rest}

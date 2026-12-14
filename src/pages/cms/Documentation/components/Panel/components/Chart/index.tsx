@@ -1,84 +1,134 @@
-import { Card, Stack } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
 
 import AppChart from "@/components/shared/organisms/AppChart";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-const usageSnippet = `import AppChart from "@/components/shared/organisms/AppChart";
-
-<AppChart
-  type="line"
-  labels={["Sen", "Sel", "Rab"]}
-  series={[{ name: "Penjualan", values: [10, 20, 15] }]}
-/>
-
-<AppChart type="pie" data={[{ label: "Online", value: 3 }, { label: "Offline", value: 1 }]} />`;
-
-const days = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
 
 const DocPanelChart = () => {
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Line chart</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <AppChart
-            type="line"
-            labels={days}
-            series={[
-              { name: "Penjualan", values: [120, 180, 150, 210, 260, 240, 300] },
-              { name: "Target", values: [150, 160, 170, 180, 190, 200, 210], color: "#ef4444" },
-            ]}
-            ariaLabel="Grafik penjualan mingguan"
-          />
-        </Card.Body>
-      </Card.Root>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Line chart"
+        description={
+          <>
+            Grafik garis untuk melihat tren. Isi <code>labels</code> untuk sumbu X dan <code>series</code> untuk
+            satu atau lebih garis. Setiap series punya <code>name</code> dan <code>values</code>.
+          </>
+        }
+        code={`import AppChart from "@/components/shared/organisms/AppChart";
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Bar chart</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <AppChart
-            type="bar"
-            labels={["Jan", "Feb", "Mar", "Apr"]}
-            series={[
-              { name: "2025", values: [40, 55, 38, 62] },
-              { name: "2026", values: [48, 60, 52, 70] },
-            ]}
-          />
-        </Card.Body>
-      </Card.Root>
+<AppChart
+  type="line"
+  labels={["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]}
+  series={[
+    { name: "Penjualan", values: [120, 180, 150, 210, 260, 240, 300] },
+    { name: "Target", values: [150, 160, 170, 180, 190, 200, 210], color: "#ef4444" },
+  ]}
+  ariaLabel="Grafik penjualan mingguan"
+/>`}
+      >
+        <AppChart
+          type="line"
+          labels={DAYS}
+          series={[
+            { name: "Penjualan", values: [120, 180, 150, 210, 260, 240, 300] },
+            { name: "Target", values: [150, 160, 170, 180, 190, 200, 210], color: "#ef4444" },
+          ]}
+          ariaLabel="Grafik penjualan mingguan"
+        />
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Pie chart</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <AppChart
-            type="pie"
-            data={[
-              { label: "Online", value: 540 },
-              { label: "Toko", value: 310 },
-              { label: "Partner", value: 150 },
-            ]}
-          />
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="2. Bar chart"
+        description={
+          <>
+            Grafik batang untuk membandingkan nilai antar kategori. Gunakan beberapa series untuk membandingkan periode.
+          </>
+        }
+        code={`<AppChart
+  type="bar"
+  labels={["Jan", "Feb", "Mar", "Apr"]}
+  series={[
+    { name: "2025", values: [40, 55, 38, 62] },
+    { name: "2026", values: [48, 60, 52, 70] },
+  ]}
+/>`}
+      >
+        <AppChart
+          type="bar"
+          labels={["Jan", "Feb", "Mar", "Apr"]}
+          series={[
+            { name: "2025", values: [40, 55, 38, 62] },
+            { name: "2026", values: [48, 60, 52, 70] },
+          ]}
+        />
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Penggunaan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <pre className="bg-gray-100 rounded-lg p-4 text-sm overflow-x-auto"><code>{usageSnippet}</code></pre>
-          <ul className="mt-3 list-disc pl-5 text-sm text-gray-700">
-            <li><code>type</code>: "line" | "bar" memakai <code>labels</code> dan <code>series</code>; "pie" memakai <code>data</code>.</li>
-            <li>Warna default mengikuti palet; override per series atau slice dengan <code>color</code>.</li>
-            <li><code>height</code> (default 280), <code>showLegend</code>, <code>ariaLabel</code>. Grafik dibuat dengan SVG tanpa library tambahan.</li>
-          </ul>
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="3. Pie chart"
+        description={
+          <>
+            Diagram lingkaran untuk proporsi. Isi <code>data</code> dengan <code>label</code> dan <code>value</code>{" "}
+            untuk setiap irisan.
+          </>
+        }
+        code={`<AppChart
+  type="pie"
+  data={[
+    { label: "Online", value: 540 },
+    { label: "Toko", value: 310 },
+    { label: "Partner", value: 150 },
+  ]}
+/>`}
+      >
+        <AppChart
+          type="pie"
+          data={[
+            { label: "Online", value: 540 },
+            { label: "Toko", value: 310 },
+            { label: "Partner", value: 150 },
+          ]}
+        />
+      </DocExample>
+
+      <DocExample
+        title="4. Warna, tinggi, dan legenda"
+        description={
+          <>
+            Warna default mengikuti palet. Timpa dengan <code>color</code> per series atau irisan. <code>height</code>{" "}
+            default 280 piksel. <code>showLegend={"{false}"}</code> menyembunyikan legenda.
+          </>
+        }
+        code={`<AppChart type="bar" labels={labels} series={series} height={200} showLegend={false} />`}
+      >
+        <AppChart
+          type="bar"
+          labels={["Q1", "Q2", "Q3"]}
+          series={[{ name: "Pendapatan", values: [30, 45, 38], color: "#10b981" }]}
+          height={200}
+          showLegend={false}
+        />
+      </DocExample>
+
+      <DocExample
+        title="5. Props"
+        description="Ringkasan props AppChart. Bentuk props bergantung pada type."
+        code={`type AppChartProps = {
+  height?: number;        // default 280
+  showLegend?: boolean;   // default true
+  ariaLabel?: string;     // default "Grafik"
+  className?: string;
+} & (
+  | { type: "line" | "bar"; labels: string[]; series: { name: string; values: number[]; color?: string }[] }
+  | { type: "pie"; data: { label: string; value: number; color?: string }[] }
+);`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li>Grafik dibuat dengan SVG sendiri, tanpa library chart tambahan.</li>
+          <li>Pastikan jumlah <code>values</code> sama dengan jumlah <code>labels</code> agar garis dan batang sejajar.</li>
+        </ul>
+      </DocExample>
     </Stack>
   );
 };

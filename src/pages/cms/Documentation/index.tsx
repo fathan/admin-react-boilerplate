@@ -100,7 +100,7 @@ const menus: MenuItem[] = [
     ],
   },
   {
-    label: "State Management (Zustand)",
+    label: "State Management",
     path: "state-management",
     children: [
       {

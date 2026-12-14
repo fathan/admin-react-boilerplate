@@ -1,77 +1,205 @@
-import UIFormActions from "@/components/shared/molecules/UIFormActions";
-import { CheckIcon } from "lucide-react";
+import { useState } from "react";
+import { Stack, Text } from "@chakra-ui/react";
+import { RotateCcw, Save, Send, X } from "lucide-react";
 
-const DocButtonActionButton: React.FC = () => {
-  const handleSubmit = () => {
-    alert("Form submitted!");
-  }
+import UIFormActions, { type UIFormActionsAlign } from "@/components/shared/molecules/UIFormActions";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
+
+const ALIGNS: UIFormActionsAlign[] = ["left", "center", "right", "between"];
+
+const DocButtonActionButton = () => {
+  // Hasil aksi ditampilkan di bawah contoh, bukan lewat alert()
+  const [lastAction, setLastAction] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const save = () => {
+    setIsSaving(true);
+    setLastAction("Menyimpan...");
+    window.setTimeout(() => {
+      setIsSaving(false);
+      setLastAction("Tersimpan");
+    }, 1200);
+  };
+
+  const status = lastAction && (
+    <Text fontSize="sm" color="gray.500">
+      Aksi terakhir: <code>{lastAction}</code>
+    </Text>
+  );
 
   return (
-    <div className="flex flex-col gap-4">
-      <UIFormActions
-        align="center"
-        actions={[
-          {
-            label: "Reset",
-            type: "reset",
-            variant: "ghost",
-            colorScheme: "orange",
-            onClick: () => alert("Form reset!"),
-          },
-          {
-            label: "Draft",
-            variant: "outline",
-            colorScheme: "gray",
-            onClick: () => alert("Disimpan sebagai draft"),
-          },
-          {
-            label: "Publish",
-            colorScheme: "green",
-            onClick: () => alert("Dipublish!"),
-          },
-        ]}
-      />
+    <Stack gap={6}>
+      <DocExample
+        title="Align"
+        description={
+          <>
+            Atur posisi grup tombol dengan <code>align</code>: <code>left</code>, <code>center</code>,{" "}
+            <code>right</code> (default), atau <code>between</code>.
+          </>
+        }
+        code={`import UIFormActions from "@/components/shared/molecules/UIFormActions";
 
-      <UIFormActions
-        align="right"
-        actions={[
-          {
-            label: "Batal",
-            variant: "ghost",
-            colorScheme: "gray",
-            onClick: () => alert("Dibatalkan"),
-          },
-          {
-            label: "Simpan",
-            type: "submit",
-            colorScheme: "blue",
-            loadingText: "Menyimpan...",
-            leftIcon: <CheckIcon />,
-            onClick: handleSubmit,
-          },
-        ]}
-      />
+<UIFormActions
+  align="right"
+  actions={[
+    { label: "Batal", variant: "ghost", colorPalette: "gray", onClick: onCancel },
+    { label: "Simpan", type: "submit", colorPalette: "blue" },
+  ]}
+/>`}
+      >
+        <Stack gap={4}>
+          {ALIGNS.map((align) => (
+            <div key={align}>
+              <Text fontSize="xs" color="gray.500" mb={1}>
+                align="{align}"
+              </Text>
+              <UIFormActions
+                align={align}
+                actions={[
+                  { label: "Batal", variant: "ghost", colorPalette: "gray", onClick: () => setLastAction(`Batal (${align})`) },
+                  { label: "Simpan", colorPalette: "blue", onClick: () => setLastAction(`Simpan (${align})`) },
+                ]}
+              />
+            </div>
+          ))}
+        </Stack>
+        {status}
+      </DocExample>
 
-      <UIFormActions
-        align="left"
-        actions={[
-          {
-            label: "Batal",
-            variant: "ghost",
-            colorScheme: "gray",
-            onClick: () => alert("Dibatalkan"),
-          },
-          {
-            label: "Simpan",
-            type: "submit",
-            colorScheme: "blue",
-            loadingText: "Menyimpan...",
-            leftIcon: <CheckIcon />,
-            onClick: handleSubmit,
-          },
-        ]}
-      />
-    </div>
+      <DocExample
+        title="Variant dan color palette"
+        description={
+          <>
+            Setiap tombol bisa punya <code>variant</code> dan <code>colorPalette</code> sendiri. Nilai default{" "}
+            <code>colorPalette</code> adalah <code>blue</code>. Prop <code>colorScheme</code> masih diterima untuk kode lama.
+          </>
+        }
+        code={`<UIFormActions
+  actions={[
+    { label: "Reset", type: "reset", variant: "ghost", colorPalette: "orange" },
+    { label: "Draft", variant: "outline", colorPalette: "gray" },
+    { label: "Publish", colorPalette: "green" },
+  ]}
+/>`}
+      >
+        <UIFormActions
+          align="center"
+          actions={[
+            { label: "Reset", type: "reset", variant: "ghost", colorPalette: "orange", onClick: () => setLastAction("Reset") },
+            { label: "Draft", variant: "outline", colorPalette: "gray", onClick: () => setLastAction("Draft") },
+            { label: "Publish", colorPalette: "green", onClick: () => setLastAction("Publish") },
+          ]}
+        />
+        {status}
+      </DocExample>
+
+      <DocExample
+        title="Ikon"
+        description={
+          <>
+            <code>leftIcon</code> dan <code>rightIcon</code> ditampilkan di kiri atau kanan label.
+          </>
+        }
+        code={`import { Save, Send, X } from "lucide-react";
+
+<UIFormActions
+  actions={[
+    { label: "Batal", variant: "ghost", leftIcon: <X /> },
+    { label: "Simpan", leftIcon: <Save /> },
+    { label: "Kirim", rightIcon: <Send /> },
+  ]}
+/>`}
+      >
+        <UIFormActions
+          align="right"
+          actions={[
+            { label: "Batal", variant: "ghost", colorPalette: "gray", leftIcon: <X />, onClick: () => setLastAction("Batal") },
+            { label: "Simpan", leftIcon: <Save />, onClick: () => setLastAction("Simpan") },
+            { label: "Kirim", colorPalette: "teal", rightIcon: <Send />, onClick: () => setLastAction("Kirim") },
+          ]}
+        />
+        {status}
+      </DocExample>
+
+      <DocExample
+        title="Loading dan disabled"
+        description={
+          <>
+            <code>isLoading</code> menampilkan spinner dengan teks <code>loadingText</code>. <code>isDisabled</code>{" "}
+            menonaktifkan tombol. Klik <strong>Simpan</strong> untuk melihat status loading.
+          </>
+        }
+        code={`const [isSaving, setIsSaving] = useState(false);
+
+<UIFormActions
+  actions={[
+    { label: "Batal", variant: "ghost", colorPalette: "gray" },
+    {
+      label: "Simpan",
+      type: "submit",
+      leftIcon: <Save />,
+      isLoading: isSaving,
+      loadingText: "Menyimpan...",
+      onClick: save,
+    },
+    { label: "Hapus", colorPalette: "red", isDisabled: true },
+  ]}
+/>`}
+      >
+        <UIFormActions
+          align="right"
+          actions={[
+            { label: "Batal", variant: "ghost", colorPalette: "gray", onClick: () => setLastAction("Batal") },
+            {
+              label: "Simpan",
+              type: "button",
+              leftIcon: <Save />,
+              isLoading: isSaving,
+              loadingText: "Menyimpan...",
+              onClick: save,
+            },
+            { label: "Hapus", colorPalette: "red", isDisabled: true },
+          ]}
+        />
+        {status}
+      </DocExample>
+
+      <DocExample
+        title="Form dengan submit dan reset"
+        description={
+          <>
+            Tombol dengan <code>type="submit"</code> dan <code>type="reset"</code> bekerja seperti tombol form biasa
+            di dalam elemen <code>form</code>.
+          </>
+        }
+        code={`<form onSubmit={handleSubmit} onReset={handleReset}>
+  {/* field form */}
+  <UIFormActions
+    actions={[
+      { label: "Reset", type: "reset", variant: "ghost", colorPalette: "orange", leftIcon: <RotateCcw /> },
+      { label: "Simpan", type: "submit", leftIcon: <Save /> },
+    ]}
+  />
+</form>`}
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setLastAction("Form dikirim");
+          }}
+          onReset={() => setLastAction("Form direset")}
+        >
+          <UIFormActions
+            align="between"
+            actions={[
+              { label: "Reset", type: "reset", variant: "ghost", colorPalette: "orange", leftIcon: <RotateCcw /> },
+              { label: "Simpan", type: "submit", leftIcon: <Save /> },
+            ]}
+          />
+        </form>
+        {status}
+      </DocExample>
+    </Stack>
   );
 };
 

@@ -1,65 +1,95 @@
 import { useState } from "react";
-import { Card, Stack } from "@chakra-ui/react";
+import { Stack, Text } from "@chakra-ui/react";
 
 import BaseSlider, { type BaseSliderValue } from "@/components/shared/atoms/BaseSlider";
-
-const usageSnippet = `import BaseSlider from "@/components/shared/atoms/BaseSlider";
-
-const [volume, setVolume] = useState<number>(40);
-
-<BaseSlider label="Volume" value={volume} onChange={(v) => setVolume(v as number)} showValue />`;
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
 const DocMiscSlider = () => {
   const [volume, setVolume] = useState<BaseSliderValue>(40);
-  const [range, setRange] = useState<BaseSliderValue>([20, 70]);
+  const [range, setRange] = useState<BaseSliderValue>([50, 150]);
 
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Nilai tunggal (terkontrol)</Card.Title>
-        </Card.Header>
-        <Card.Body>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Dasar (terkontrol)"
+        description={
+          <>
+            <code>BaseSlider</code> memilih satu nilai dalam rentang <code>min</code> sampai <code>max</code>. Default
+            rentangnya 0 sampai 100.
+          </>
+        }
+        code={`import BaseSlider, { type BaseSliderValue } from "@/components/shared/atoms/BaseSlider";
+
+const [volume, setVolume] = useState<BaseSliderValue>(40);
+
+<BaseSlider label="Volume" value={volume} onChange={setVolume} showValue />`}
+      >
+        <Stack gap={3} maxW="md">
           <BaseSlider label="Volume" value={volume} onChange={setVolume} showValue />
-          <p className="mt-3 text-sm text-gray-500">Nilai saat ini: {String(volume)}</p>
-        </Card.Body>
-      </Card.Root>
+          <Text fontSize="sm" color="gray.500">
+            Nilai: <code>{String(volume)}</code>
+          </Text>
+        </Stack>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Rentang (dua thumb)</Card.Title>
-        </Card.Header>
-        <Card.Body>
+      <DocExample
+        title="2. Rentang (dua nilai)"
+        description={
+          <>
+            Isi <code>value</code> dengan array dua angka untuk memilih rentang. Atur batas dan langkah dengan{" "}
+            <code>min</code>, <code>max</code>, dan <code>step</code>.
+          </>
+        }
+        code={`const [range, setRange] = useState<BaseSliderValue>([50, 150]);
+
+<BaseSlider label="Rentang harga" min={0} max={200} step={5} value={range} onChange={setRange} showValue />`}
+      >
+        <Stack gap={3} maxW="md">
           <BaseSlider label="Rentang harga" min={0} max={200} step={5} value={range} onChange={setRange} showValue />
-          <p className="mt-3 text-sm text-gray-500">Rentang: {Array.isArray(range) ? range.join(" - ") : range}</p>
-        </Card.Body>
-      </Card.Root>
+          <Text fontSize="sm" color="gray.500">
+            Rentang: <code>{Array.isArray(range) ? range.join(" – ") : range}</code>
+          </Text>
+        </Stack>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Tidak terkontrol dan disabled</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <Stack gap={4}>
-            <BaseSlider label="Kecerahan" defaultValue={70} showValue />
-            <BaseSlider label="Dinonaktifkan" defaultValue={30} disabled showValue />
-          </Stack>
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="3. Nilai awal dan disabled"
+        description={
+          <>
+            <code>defaultValue</code> untuk nilai awal yang tidak dikontrol. <code>disabled</code> menonaktifkan
+            geser.
+          </>
+        }
+        code={`<BaseSlider label="Kecerahan" defaultValue={70} showValue />
+<BaseSlider label="Dinonaktifkan" defaultValue={30} disabled showValue />`}
+      >
+        <Stack gap={4} maxW="md">
+          <BaseSlider label="Kecerahan" defaultValue={70} showValue />
+          <BaseSlider label="Dinonaktifkan" defaultValue={30} disabled showValue />
+        </Stack>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Penggunaan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <pre className="bg-gray-100 rounded-lg p-4 text-sm overflow-x-auto"><code>{usageSnippet}</code></pre>
-          <ul className="mt-3 list-disc pl-5 text-sm text-gray-700">
-            <li><code>value</code> / <code>defaultValue</code>: number atau [number, number] untuk rentang.</li>
-            <li><code>onChange</code>: menerima nilai baru yang sama tipenya dengan <code>value</code>.</li>
-            <li><code>min</code>, <code>max</code>, <code>step</code>, <code>label</code>, <code>showValue</code>, <code>disabled</code>, <code>width</code>.</li>
-          </ul>
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="4. Props"
+        description="Ringkasan props BaseSlider."
+        code={`interface BaseSliderProps {
+  value?: number | [number, number];
+  defaultValue?: number | [number, number];
+  onChange?: (value: number | [number, number]) => void;
+  min?: number;                 // default 0
+  max?: number;                 // default 100
+  step?: number;                // default 1
+  label?: string;
+  showValue?: boolean;          // tampilkan angka saat ini
+  disabled?: boolean;
+  width?: string | number;
+}`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li>Komponen bisa terkontrol (<code>value</code> dan <code>onChange</code>) atau tidak terkontrol (<code>defaultValue</code>).</li>
+          <li>Untuk rentang, gunakan array dua angka sebagai nilai.</li>
+        </ul>
+      </DocExample>
     </Stack>
   );
 };

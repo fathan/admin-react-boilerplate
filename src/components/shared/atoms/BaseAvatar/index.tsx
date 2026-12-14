@@ -1,4 +1,4 @@
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, useEffect, useState } from "react";
 
 export interface BaseAvatarProps {
   src?: string;
@@ -26,11 +26,21 @@ const BaseAvatar: React.FC<BaseAvatarProps> = ({
   const sizeStyle: CSSProperties =
     typeof size === "number" ? { width: size, height: size } : {};
 
+  // Gambar gagal dimuat (URL salah / offline): tampilkan inisial sebagai cadangan
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => {
+    setImageFailed(false);
+  }, [src]);
+
+  // Maksimal dua huruf awal, mis. "John Ronald Doe" → "JR"
   const initials: string =
     name
-      ?.split(" ")
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
       .map((n) => n?.[0]?.toUpperCase() || "")
       .join("") || "?";
+  const showImage = !!src && !imageFailed;
 
   const statusColor: string =
     status === "online"
@@ -47,11 +57,12 @@ const BaseAvatar: React.FC<BaseAvatarProps> = ({
       style={sizeStyle}
     >
       <div className="rounded-full overflow-hidden w-full h-full">
-        {src ? (
+        {showImage ? (
           <img
             src={src}
             alt={name || "Avatar"}
             className="w-full h-full object-cover"
+            onError={() => setImageFailed(true)}
           />
         ) : (
           <span className="flex items-center justify-center w-full h-full bg-gray-300 dark:bg-gray-600 text-white font-semibold">
@@ -63,7 +74,9 @@ const BaseAvatar: React.FC<BaseAvatarProps> = ({
       {status && (
         <span
           className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white dark:border-gray-900 ${statusColor}`}
-        />
+        >
+          <span className="sr-only">{status}</span>
+        </span>
       )}
     </div>
   );

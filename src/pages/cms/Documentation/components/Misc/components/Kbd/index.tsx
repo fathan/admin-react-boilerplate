@@ -1,53 +1,69 @@
-import { Card, Stack } from "@chakra-ui/react";
+import { Stack, Text } from "@chakra-ui/react";
 
 import BaseKbd from "@/components/shared/atoms/BaseKbd";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-const usageSnippet = `import BaseKbd from "@/components/shared/atoms/BaseKbd";
-
-<BaseKbd keys="Ctrl+B" />`;
+const SHORTCUTS = [
+  { keys: "Ctrl+B", label: "Tebal" },
+  { keys: "Ctrl+Shift+Z", label: "Redo" },
+  { keys: "Esc", label: "Tutup dialog" },
+  { keys: "Ctrl+Plus", label: "Ctrl dan tombol plus" },
+];
 
 const DocMiscKbd = () => {
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Kombinasi tombol</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3"><BaseKbd keys="Ctrl+B" /><span className="text-sm">Tebal</span></div>
-            <div className="flex items-center gap-3"><BaseKbd keys="Ctrl+Shift+Z" /><span className="text-sm">Redo</span></div>
-            <div className="flex items-center gap-3"><BaseKbd keys="Esc" /><span className="text-sm">Tutup dialog</span></div>
-            <div className="flex items-center gap-3"><BaseKbd keys="Ctrl+Plus" /><span className="text-sm">Ctrl dan tombol +</span></div>
-          </div>
-        </Card.Body>
-      </Card.Root>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Dasar"
+        description={
+          <>
+            <code>BaseKbd</code> menampilkan kombinasi tombol. Pisahkan setiap tombol dengan <code>+</code>. Untuk
+            tombol plus itu sendiri, tulis <code>Plus</code>.
+          </>
+        }
+        code={`import BaseKbd from "@/components/shared/atoms/BaseKbd";
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Ukuran</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <div className="flex items-center gap-4">
-            <BaseKbd keys="Ctrl+K" size="sm" />
-            <BaseKbd keys="Ctrl+K" size="md" />
-            <BaseKbd keys="Ctrl+K" size="lg" />
-          </div>
-        </Card.Body>
-      </Card.Root>
+<BaseKbd keys="Ctrl+B" />
+<BaseKbd keys="Esc" />
+<BaseKbd keys="Ctrl+Plus" />`}
+      >
+        <Stack gap={3}>
+          {SHORTCUTS.map((shortcut) => (
+            <div key={shortcut.keys} className="flex items-center gap-3">
+              <BaseKbd keys={shortcut.keys} />
+              <Text fontSize="sm">{shortcut.label}</Text>
+            </div>
+          ))}
+        </Stack>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Penggunaan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <pre className="bg-gray-100 rounded-lg p-4 text-sm overflow-x-auto"><code>{usageSnippet}</code></pre>
-          <ul className="mt-3 list-disc pl-5 text-sm text-gray-700">
-            <li><code>keys</code> (string, wajib): pisahkan tiap tombol dengan "+". Tulis "Plus" untuk tombol plus itu sendiri.</li>
-            <li><code>size</code> ("sm" | "md" | "lg", default "sm").</li>
-          </ul>
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="2. Ukuran"
+        description={
+          <>
+            Atur <code>size</code>: <code>sm</code> (default), <code>md</code>, atau <code>lg</code>.
+          </>
+        }
+        code={`<BaseKbd keys="Ctrl+K" size="sm" />
+<BaseKbd keys="Ctrl+K" size="md" />
+<BaseKbd keys="Ctrl+K" size="lg" />`}
+      >
+        <div className="flex items-center gap-4">
+          <BaseKbd keys="Ctrl+K" size="sm" />
+          <BaseKbd keys="Ctrl+K" size="md" />
+          <BaseKbd keys="Ctrl+K" size="lg" />
+        </div>
+      </DocExample>
+
+      <DocExample
+        title="3. Dalam kalimat"
+        description="Gunakan BaseKbd di dalam teks bantuan atau tooltip agar pengguna tahu jalan pintasnya."
+        code={`<p>Tekan <BaseKbd keys="Ctrl+K" /> untuk mencari.</p>`}
+      >
+        <Text fontSize="sm">
+          Tekan <BaseKbd keys="Ctrl+K" /> untuk mencari.
+        </Text>
+      </DocExample>
     </Stack>
   );
 };

@@ -1,45 +1,60 @@
-import { Card, Field, Stack } from "@chakra-ui/react";
+import { Field, Stack } from "@chakra-ui/react";
 
 import BaseLabel from "@/components/shared/atoms/BaseLabel";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
 const DocMiscLabel = () => {
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Default</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <Field.Root>
-            <BaseLabel>Email</BaseLabel>
-            <input className="border rounded px-2 py-1" />
-          </Field.Root>
-        </Card.Body>
-      </Card.Root>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Dasar"
+        description={
+          <>
+            <code>BaseLabel</code> memberi label pada field. Isi teksnya sebagai children.
+          </>
+        }
+        code={`import BaseLabel from "@/components/shared/atoms/BaseLabel";
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Required</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <Field.Root>
-            <BaseLabel isRequired>Full name</BaseLabel>
-            <input className="border rounded px-2 py-1" />
-          </Field.Root>
-        </Card.Body>
-      </Card.Root>
+<Field.Root>
+  <BaseLabel>Email</BaseLabel>
+  <input className="border rounded px-2 py-1" />
+</Field.Root>`}
+      >
+        <Field.Root>
+          <BaseLabel>Email</BaseLabel>
+          <input className="rounded border px-2 py-1" />
+        </Field.Root>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Helper text</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <Field.Root>
-            <BaseLabel helper="Optional">Nickname</BaseLabel>
-            <input className="border rounded px-2 py-1" />
-          </Field.Root>
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="2. Wajib diisi"
+        description={
+          <>
+            <code>isRequired</code> menampilkan tanda bintang merah setelah label.
+          </>
+        }
+        code={`<BaseLabel isRequired>Nama lengkap</BaseLabel>`}
+      >
+        <Field.Root>
+          <BaseLabel isRequired>Nama lengkap</BaseLabel>
+          <input className="rounded border px-2 py-1" />
+        </Field.Root>
+      </DocExample>
+
+      <DocExample
+        title="3. Teks bantuan"
+        description={
+          <>
+            <code>helper</code> menampilkan keterangan kecil di sebelah label.
+          </>
+        }
+        code={`<BaseLabel helper="Opsional">Nama panggilan</BaseLabel>`}
+      >
+        <Field.Root>
+          <BaseLabel helper="Opsional">Nama panggilan</BaseLabel>
+          <input className="rounded border px-2 py-1" />
+        </Field.Root>
+      </DocExample>
     </Stack>
   );
 };

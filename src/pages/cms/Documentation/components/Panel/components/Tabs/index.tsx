@@ -1,68 +1,81 @@
-import AppTabs from "@/components/shared/organisms/AppTabs";
+import { Stack, Text } from "@chakra-ui/react";
 import { LucideAArrowDown, LucideFolder, User } from "lucide-react";
 
-const ComponentPrimary = () => {
-  return (
-    <div>
-      Componeny Primary
-    </div>
-  )
-};
+import AppTabs from "@/components/shared/organisms/AppTabs";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-const ComponentSecondary = () => {
-  return (
-    <div>
-      Componeny Secondary
-    </div>
-  )
-};
-
-const ComponentTertiary = () => {
-  return (
-    <div>
-      Componeny Tertiary
-    </div>
-  )
-};
-
-const tabs = [
-  { value: "members", label: "Members", icon: <User />, content: <ComponentPrimary /> },
-  { value: "projects", label: "Projects", icon: <LucideFolder />, content: <ComponentSecondary /> },
-  { value: "tasks", label: "Tasks", icon: <LucideAArrowDown />, content: <ComponentTertiary /> },
+const TABS = [
+  { value: "members", label: "Anggota", icon: <User className="h-4 w-4" />, content: <Text>Daftar anggota tim.</Text> },
+  { value: "projects", label: "Proyek", icon: <LucideFolder className="h-4 w-4" />, content: <Text>Daftar proyek aktif.</Text> },
+  { value: "tasks", label: "Tugas", icon: <LucideAArrowDown className="h-4 w-4" />, content: <Text>Daftar tugas hari ini.</Text> },
 ];
 
-export default function DocPanelTabs() {
+const VARIANTS = ["line", "subtle", "enclosed", "outline", "plain"] as const;
+
+const DocPanelTabs = () => {
   return (
-    <div className="space-y-6">
-      <AppTabs
-        defaultValue="members"
-        variant="line"
-        tabs={tabs}
-      />
+    <Stack gap={6}>
+      <DocExample
+        title="1. Dasar"
+        description={
+          <>
+            <code>AppTabs</code> menampilkan beberapa panel konten yang dipilih lewat tab. Isi <code>tabs</code> dengan{" "}
+            <code>value</code>, <code>label</code>, <code>content</code>, dan <code>icon</code> opsional.
+          </>
+        }
+        code={`import AppTabs from "@/components/shared/organisms/AppTabs";
 
-      <AppTabs
-        defaultValue="tasks"
-        variant="subtle"
-        tabs={tabs}
-      />
+<AppTabs
+  defaultValue="members"
+  tabs={[
+    { value: "members", label: "Anggota", icon: <User />, content: <MemberList /> },
+    { value: "projects", label: "Proyek", content: <ProjectList /> },
+  ]}
+/>`}
+      >
+        <AppTabs defaultValue="members" variant="line" tabs={TABS} />
+      </DocExample>
 
-      <AppTabs
-        defaultValue="projects"
-        variant="enclosed"
-        tabs={tabs}
-      />
+      <DocExample
+        title="2. Variant"
+        description={
+          <>
+            Lima tampilan: <code>line</code> (default), <code>subtle</code>, <code>enclosed</code>, <code>outline</code>,
+            dan <code>plain</code>.
+          </>
+        }
+        code={`<AppTabs variant="line" tabs={tabs} />
+<AppTabs variant="subtle" tabs={tabs} />
+<AppTabs variant="enclosed" tabs={tabs} />
+<AppTabs variant="outline" tabs={tabs} />
+<AppTabs variant="plain" tabs={tabs} />`}
+      >
+        <Stack gap={5}>
+          {VARIANTS.map((variant) => (
+            <div key={variant}>
+              <Text fontSize="xs" color="gray.500" mb={1}>variant="{variant}"</Text>
+              <AppTabs defaultValue="members" variant={variant} tabs={TABS} />
+            </div>
+          ))}
+        </Stack>
+      </DocExample>
 
-      <AppTabs
-        defaultValue="members"
-        variant="outline"
-        tabs={tabs}
-      />
-
-      <AppTabs
-        defaultValue="tasks"
-        variant="plain"
-        tabs={tabs}
-      />
-    </div>
+      <DocExample
+        title="3. Props"
+        description="Ringkasan props AppTabs."
+        code={`interface AppTabsProps {
+  defaultValue?: string;     // tab yang aktif saat pertama dirender
+  variant?: "line" | "subtle" | "enclosed" | "outline" | "plain";  // default "line"
+  tabs: { value: string; label: string; icon?: ReactNode; content: ReactNode }[];
+}`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li><code>AppTabs</code> saat ini tidak terkontrol. Pilihan tab tidak dikirim ke parent.</li>
+          <li><code>value</code> setiap tab harus unik dalam satu daftar.</li>
+        </ul>
+      </DocExample>
+    </Stack>
   );
-}
+};
+
+export default DocPanelTabs;

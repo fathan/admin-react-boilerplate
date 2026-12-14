@@ -12,7 +12,7 @@ import {
 /* Props Type */
 /* -------------------------------------------------- */
 export interface BaseAlertProps {
-  /** Color palette of the component */
+  /** Color palette. Jika kosong, warna mengikuti `status`. */
   colorPalette?: "gray" | "red" | "orange" | "yellow" | "green" | "teal" | "blue" | "cyan" | "purple" | "pink";
   /** Status of the alert */
   status?: "info" | "warning" | "success" | "error" | "neutral";
@@ -51,7 +51,7 @@ const BaseAlert: FC<BaseAlertProps> = ({
   status = "info",
   variant = "subtle",
   size = "md",
-  colorPalette = "gray",
+  colorPalette,
   showIcon = true,
   icon,
   closable = false,
@@ -66,7 +66,11 @@ const BaseAlert: FC<BaseAlertProps> = ({
     <ChakraAlert.Root
       status={status}
       variant={variant}
+      size={size}
+      colorPalette={colorPalette}
       as={as}
+      asChild={asChild}
+      unstyled={unstyled}
       {...props}
       // Chakra UI v3 supports styling props, map inline / unstyled
       display={inline ? "inline-flex" : "flex"}
@@ -79,7 +83,16 @@ const BaseAlert: FC<BaseAlertProps> = ({
         {description && <AlertDescription>{description}</AlertDescription>}
       </AlertContent>
 
-      {closable && <CloseButton position="absolute" right="8px" top="8px" onClick={onClose} />}
+      {closable && (
+        <CloseButton
+          position="absolute"
+          right="8px"
+          top="8px"
+          size="sm"
+          aria-label="Tutup alert"
+          onClick={onClose}
+        />
+      )}
     </ChakraAlert.Root>
   );
 };

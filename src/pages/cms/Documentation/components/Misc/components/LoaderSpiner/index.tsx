@@ -1,42 +1,66 @@
-import { Card, HStack, Stack } from "@chakra-ui/react";
+import { HStack, Stack } from "@chakra-ui/react";
 
 import BaseLoaderSpiner from "@/components/shared/atoms/BaseLoaderSpiner";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
+
+const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 
 const DocMiscLoaderSpiner = () => {
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Size</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <HStack gap={6}>
-            <BaseLoaderSpiner size="xs" />
-            <BaseLoaderSpiner size="sm" />
-            <BaseLoaderSpiner size="md" />
-            <BaseLoaderSpiner size="lg" />
-            <BaseLoaderSpiner size="xl" />
-          </HStack>
-        </Card.Body>
-      </Card.Root>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Ukuran"
+        description={
+          <>
+            Lima ukuran: <code>xs</code>, <code>sm</code>, <code>md</code> (default), <code>lg</code>, dan{" "}
+            <code>xl</code>.
+          </>
+        }
+        code={`import BaseLoaderSpiner from "@/components/shared/atoms/BaseLoaderSpiner";
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>With label</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <BaseLoaderSpiner label="Loading data..." />
-        </Card.Body>
-      </Card.Root>
+<BaseLoaderSpiner size="xs" />
+<BaseLoaderSpiner size="md" />
+<BaseLoaderSpiner size="xl" />`}
+      >
+        <HStack gap={6}>
+          {SIZES.map((size) => (
+            <BaseLoaderSpiner key={size} size={size} />
+          ))}
+        </HStack>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Centered</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <BaseLoaderSpiner centered color="green.500" label="Saving..." />
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="2. Label dan warna"
+        description={
+          <>
+            <code>label</code> menampilkan teks di samping spinner. <code>color</code> mengubah warnanya memakai
+            token Chakra.
+          </>
+        }
+        code={`<BaseLoaderSpiner label="Memuat data..." />
+<BaseLoaderSpiner color="green.500" label="Menyimpan..." />`}
+      >
+        <Stack gap={4}>
+          <BaseLoaderSpiner label="Memuat data..." />
+          <BaseLoaderSpiner color="green.500" label="Menyimpan..." />
+        </Stack>
+      </DocExample>
+
+      <DocExample
+        title="3. Di tengah area"
+        description={
+          <>
+            <code>centered</code> memusatkan spinner di dalam area parent, cocok untuk memuat seluruh panel.
+          </>
+        }
+        code={`<div className="h-40">
+  <BaseLoaderSpiner centered label="Memuat..." />
+</div>`}
+      >
+        <div className="h-40 rounded-lg border border-dashed border-gray-300">
+          <BaseLoaderSpiner centered label="Memuat..." />
+        </div>
+      </DocExample>
     </Stack>
   );
 };

@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Button, Card, Stack } from "@chakra-ui/react";
+import { Button, Stack, Text } from "@chakra-ui/react";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 
 import UIMenu, { UIContextMenu, type UIMenuEntry } from "@/components/shared/molecules/UIMenu";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-const actionItems: UIMenuEntry[] = [
-  { value: "edit", label: "Ubah", icon: <Pencil className="w-4 h-4" />, shortcut: "Ctrl+E" },
-  { value: "copy", label: "Salin", icon: <Copy className="w-4 h-4" />, shortcut: "Ctrl+C" },
+const ACTION_ITEMS: UIMenuEntry[] = [
+  { value: "edit", label: "Ubah", icon: <Pencil className="h-4 w-4" />, shortcut: "Ctrl+E" },
+  { value: "copy", label: "Salin", icon: <Copy className="h-4 w-4" />, shortcut: "Ctrl+C" },
   { type: "separator" },
-  { value: "delete", label: "Hapus", icon: <Trash2 className="w-4 h-4" />, danger: true },
+  { value: "delete", label: "Hapus", icon: <Trash2 className="h-4 w-4" />, danger: true },
 ];
 
-const rowItems: UIMenuEntry[] = [
+const ROW_ITEMS: UIMenuEntry[] = [
   { value: "view", label: "Lihat detail" },
   { value: "edit", label: "Ubah" },
   { type: "separator" },
@@ -19,69 +20,91 @@ const rowItems: UIMenuEntry[] = [
   { value: "archive", label: "Arsipkan", disabled: true },
 ];
 
-const usageSnippet = `import UIMenu, { UIContextMenu } from "@/components/shared/molecules/UIMenu";
+const DocOtherMenu = () => {
+  const [lastAction, setLastAction] = useState("-");
+
+  return (
+    <Stack gap={6}>
+      <DocExample
+        title="1. Menu dari tombol"
+        description={
+          <>
+            <code>UIMenu</code> membuka menu dari tombol. <code>onSelect(value)</code> menerima nilai item yang dipilih.
+            Item bisa diberi <code>shortcut</code> sebagai petunjuk.
+          </>
+        }
+        code={`import UIMenu from "@/components/shared/molecules/UIMenu";
 
 <UIMenu
-  trigger={<Button>Aksi</Button>}
+  trigger={<Button variant="outline">Aksi</Button>}
   items={[
-    { value: "edit", label: "Ubah" },
+    { value: "edit", label: "Ubah", shortcut: "Ctrl+E" },
     { type: "separator" },
     { value: "delete", label: "Hapus", danger: true },
   ]}
-  onSelect={(value) => console.log(value)}
-/>
+  onSelect={(value) => handleAction(value)}
+/>`}
+      >
+        <Stack gap={2}>
+          <UIMenu trigger={<Button variant="outline">Aksi</Button>} items={ACTION_ITEMS} onSelect={setLastAction} />
+          <Text fontSize="sm" color="gray.500">
+            Aksi terakhir: <code>{lastAction}</code>
+          </Text>
+        </Stack>
+      </DocExample>
+
+      <DocExample
+        title="2. Menu klik kanan"
+        description={
+          <>
+            <code>UIContextMenu</code> membungkus area apa pun, misalnya baris tabel. Klik kanan area di bawah untuk
+            membukanya.
+          </>
+        }
+        code={`import { UIContextMenu } from "@/components/shared/molecules/UIMenu";
 
 <UIContextMenu items={rowItems} onSelect={handleRowAction}>
   <tr>...</tr>
-</UIContextMenu>`;
-
-const DocOtherMenu = () => {
-  const [lastAction, setLastAction] = useState<string>("-");
-
-  return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Dropdown dari tombol</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <div className="flex items-center gap-4">
-            <UIMenu
-              trigger={<Button variant="outline">Aksi</Button>}
-              items={actionItems}
-              onSelect={setLastAction}
-            />
-            <span className="text-sm text-gray-500">Aksi terakhir: {lastAction}</span>
+</UIContextMenu>`}
+      >
+        <UIContextMenu items={ROW_ITEMS} onSelect={setLastAction}>
+          <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600">
+            Klik kanan area ini
           </div>
-        </Card.Body>
-      </Card.Root>
+        </UIContextMenu>
+      </DocExample>
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Klik kanan (context menu)</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <UIContextMenu items={rowItems} onSelect={setLastAction}>
-            <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600">
-              Klik kanan area ini
-            </div>
-          </UIContextMenu>
-        </Card.Body>
-      </Card.Root>
+      <DocExample
+        title="3. Props"
+        description="Ringkasan props UIMenu dan UIContextMenu."
+        code={`interface UIMenuItem {
+  value: string;
+  label: ReactNode;
+  icon?: ReactNode;
+  shortcut?: ReactNode;
+  disabled?: boolean;
+  danger?: boolean;
+}
+type UIMenuEntry = UIMenuItem | { type: "separator" };
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Penggunaan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <pre className="bg-gray-100 rounded-lg p-4 text-sm overflow-x-auto"><code>{usageSnippet}</code></pre>
-          <ul className="mt-3 list-disc pl-5 text-sm text-gray-700">
-            <li><code>items</code>: item {"{ value, label, icon?, shortcut?, disabled?, danger? }"} atau pemisah {"{ type: \"separator\" }"}.</li>
-            <li><code>onSelect(value)</code> dipanggil saat item dipilih.</li>
-            <li><code>UIContextMenu</code> membungkus area apa pun, misalnya baris tabel.</li>
-          </ul>
-        </Card.Body>
-      </Card.Root>
+interface UIMenuProps {
+  trigger: ReactNode;
+  items: UIMenuEntry[];
+  onSelect?: (value: string) => void;
+  placement?: "bottom-start" | "bottom-end" | "top-start" | "top-end";
+}
+
+interface UIContextMenuProps {
+  children: ReactNode;
+  items: UIMenuEntry[];
+  onSelect?: (value: string) => void;
+}`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li><code>danger</code> memberi warna merah pada aksi berisiko, seperti hapus.</li>
+          <li>Gunakan <code>type: "separator"</code> untuk memisahkan kelompok aksi.</li>
+        </ul>
+      </DocExample>
     </Stack>
   );
 };

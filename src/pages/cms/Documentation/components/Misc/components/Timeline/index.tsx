@@ -1,76 +1,85 @@
-import { Card, Stack } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
 import { Check, Clock, Truck, X } from "lucide-react";
 
-import BaseTimeline from "@/components/shared/atoms/BaseTimeline";
+import BaseTimeline, { type BaseTimelineItem } from "@/components/shared/atoms/BaseTimeline";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
-const orderItems = [
-  {
-    id: "1",
-    title: "Pesanan dibuat",
-    description: "Pesanan #1024 diterima sistem",
-    time: "12 Des 2026, 09:00",
-    status: "info" as const,
-    icon: <Clock className="w-3.5 h-3.5" />,
-  },
-  {
-    id: "2",
-    title: "Pembayaran diterima",
-    time: "12 Des 2026, 09:15",
-    status: "success" as const,
-    icon: <Check className="w-3.5 h-3.5" />,
-  },
-  {
-    id: "3",
-    title: "Dalam pengiriman",
-    description: "Kurir sedang menuju alamat tujuan",
-    time: "12 Des 2026, 13:40",
-    status: "warning" as const,
-    icon: <Truck className="w-3.5 h-3.5" />,
-  },
-  {
-    id: "4",
-    title: "Gagal dikirim",
-    description: "Alamat tidak ditemukan",
-    time: "13 Des 2026, 08:10",
-    status: "error" as const,
-    icon: <X className="w-3.5 h-3.5" />,
-  },
+const ORDER_ITEMS: BaseTimelineItem[] = [
+  { id: "1", title: "Pesanan dibuat", description: "Pesanan diterima sistem", time: "10:00", status: "info", icon: <Clock className="h-3 w-3" /> },
+  { id: "2", title: "Pembayaran berhasil", description: "Transfer bank terverifikasi", time: "10:12", status: "success", icon: <Check className="h-3 w-3" /> },
+  { id: "3", title: "Dalam pengiriman", description: "Kurir sedang menuju alamat", time: "13:40", status: "warning", icon: <Truck className="h-3 w-3" /> },
+  { id: "4", title: "Pengiriman gagal", description: "Alamat tidak ditemukan", time: "17:05", status: "error", icon: <X className="h-3 w-3" /> },
 ];
-
-const usageSnippet = `import BaseTimeline from "@/components/shared/atoms/BaseTimeline";
-
-<BaseTimeline
-  items={[
-    { id: "1", title: "Pesanan dibuat", time: "09:00", status: "info" },
-    { id: "2", title: "Pembayaran diterima", time: "09:15", status: "success" },
-  ]}
-/>`;
 
 const DocMiscTimeline = () => {
   return (
-    <Stack gap={4}>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Riwayat status pesanan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <BaseTimeline items={orderItems} />
-        </Card.Body>
-      </Card.Root>
+    <Stack gap={6}>
+      <DocExample
+        title="1. Dasar"
+        description={
+          <>
+            <code>BaseTimeline</code> menampilkan urutan kejadian dari atas ke bawah. Setiap item punya judul, deskripsi,
+            waktu, dan status.
+          </>
+        }
+        code={`import BaseTimeline from "@/components/shared/atoms/BaseTimeline";
 
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>Penggunaan</Card.Title>
-        </Card.Header>
-        <Card.Body>
-          <pre className="bg-gray-100 rounded-lg p-4 text-sm overflow-x-auto"><code>{usageSnippet}</code></pre>
-          <ul className="mt-3 list-disc pl-5 text-sm text-gray-700">
-            <li><code>items</code>: {"{ id?, title, description?, time?, status?, icon? }"}.</li>
-            <li><code>status</code>: "default" | "info" | "success" | "warning" | "error" (mewarnai penanda).</li>
-            <li><code>icon</code>: ikon kustom di dalam penanda; jika kosong, titik berwarna dipakai.</li>
-          </ul>
-        </Card.Body>
-      </Card.Root>
+<BaseTimeline
+  items={[
+    { id: "1", title: "Pesanan dibuat", description: "Pesanan diterima", time: "10:00", status: "info" },
+    { id: "2", title: "Pembayaran berhasil", time: "10:12", status: "success" },
+  ]}
+/>`}
+      >
+        <BaseTimeline
+          items={[
+            { id: "a", title: "Pesanan dibuat", description: "Pesanan diterima sistem", time: "10:00", status: "info" },
+            { id: "b", title: "Pembayaran berhasil", description: "Transfer bank terverifikasi", time: "10:12", status: "success" },
+          ]}
+        />
+      </DocExample>
+
+      <DocExample
+        title="2. Status dan ikon"
+        description={
+          <>
+            <code>status</code> menentukan warna penanda: <code>default</code> (abu-abu), <code>info</code> (biru),{" "}
+            <code>success</code> (hijau), <code>warning</code> (kuning), dan <code>error</code> (merah). Isi{" "}
+            <code>icon</code> untuk mengganti titik dengan ikon.
+          </>
+        }
+        code={`<BaseTimeline items={[
+  { title: "Pesanan dibuat", status: "info", icon: <Clock /> },
+  { title: "Pembayaran berhasil", status: "success", icon: <Check /> },
+  { title: "Dalam pengiriman", status: "warning", icon: <Truck /> },
+  { title: "Pengiriman gagal", status: "error", icon: <X /> },
+]} />`}
+      >
+        <BaseTimeline items={ORDER_ITEMS} />
+      </DocExample>
+
+      <DocExample
+        title="3. Props"
+        description="Ringkasan props BaseTimeline."
+        code={`interface BaseTimelineItem {
+  id?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  time?: string;
+  status?: "default" | "info" | "success" | "warning" | "error";
+  icon?: ReactNode;
+}
+
+interface BaseTimelineProps {
+  items: BaseTimelineItem[];
+  className?: string;
+}`}
+      >
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li><code>title</code> wajib, sedangkan <code>description</code>, <code>time</code>, dan <code>icon</code> opsional.</li>
+          <li>Urutan tampil mengikuti urutan array <code>items</code>.</li>
+        </ul>
+      </DocExample>
     </Stack>
   );
 };
