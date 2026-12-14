@@ -93,6 +93,10 @@ const menus: MenuItem[] = [
         label: "Select2",
         path: "form/select2",
       },
+      {
+        label: "DatePicker",
+        path: "form/datepicker",
+      },
     ],
   },
   {

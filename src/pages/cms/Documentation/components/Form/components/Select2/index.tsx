@@ -34,6 +34,14 @@ const DUMMY_USERS: Select2Option[] = Array.from({ length: 87 }, (_, i) => ({
   value: i + 1,
 }));
 
+// Client terpisah untuk host eksternal, tanpa token dari `api`
+const publicClient = axios.create({ timeout: 10000 });
+
+const PROVINSI_OPTIONS: Select2Option[] = [
+  { label: "Jawa Barat", value: "jabar" },
+  { label: "Jawa Timur", value: "jatim" },
+];
+
 const fakeUserApi: Select2Fetcher = async ({ search, page, pageSize }) => {
   await new Promise((resolve) => setTimeout(resolve, 400));
   const keyword = search.toLowerCase();
@@ -113,6 +121,10 @@ const PROPS_ROWS: { name: string; type: string; description: string }[] = [
 const DocFormSelect2 = () => {
   const [city, setCity] = useState<Select2Value>(null);
   const [user, setUser] = useState<Select2Value>(null);
+  const [extUser, setExtUser] = useState<Select2Value>(null);
+  const [fiturUser, setFiturUser] = useState<Select2Value>(null);
+  const [provinsi, setProvinsi] = useState<Select2Value>(null);
+  const [kota, setKota] = useState<Select2Value>(null);
   const [tags, setTags] = useState<Select2Value>([]);
 
   // Contoh react-hook-form
@@ -120,6 +132,26 @@ const DocFormSelect2 = () => {
     defaultValues: { city: null, tags: [] },
   });
   const watchedTags = useWatch({ control, name: "tags" });
+
+  // Log onChange: setiap perubahan dicatat beserta waktunya
+  const [changeLog, setChangeLog] = useState<
+    { id: number; time: string; summary: string; payload: string }[]
+  >([]);
+
+  const handleCityChange = (next: Select2Value) => {
+    setCity(next);
+    setChangeLog((prev) =>
+      [
+        {
+          id: Date.now() + Math.random(),
+          time: new Date().toLocaleTimeString("id-ID"),
+          summary: summarize(next),
+          payload: JSON.stringify(next),
+        },
+        ...prev,
+      ].slice(0, 6),
+    );
+  };
 
   return (
     <Stack gap={6}>
@@ -283,7 +315,231 @@ const [city, setCity] = useState<Select2Value>(null);
         </Text>
       </Example>
 
-      {/* ───── 5. Disabled & error ───── */}
+      {/* ───── 5. onChange ───── */}
+      <Example
+        title="5. Menangani onChange"
+        description={
+          <>
+            <code>onChange</code> dipanggil setiap pilihan berubah, termasuk saat item dihapus atau dibersihkan.
+            Nilainya berupa <code>Option</code> (single), <code>Option[]</code> (multi), atau <code>null</code> (kosong).
+          </>
+        }
+        code={`const [city, setCity] = useState<Select2Value>(null);
+
+<AppSelect2
+  label="Kota"
+  options={CITY_OPTIONS}
+  value={city}
+  onChange={(next) => {
+    setCity(next);
+
+    if (next === null) {
+      // pilihan dihapus / clear
+    } else if (Array.isArray(next)) {
+      // multi: next berisi semua pilihan saat ini
+    } else {
+      // single: next = { label, value, ...data tambahan }
+      console.log(next.value);
+    }
+  }}
+/>
+
+// Contoh payload:
+// single: { "label": "Bandung", "value": "bdg" }
+// clear : null`}
+      >
+        <AppSelect2
+          label="Kota"
+          placeholder="Pilih kota"
+          options={CITY_OPTIONS}
+          value={city}
+          onChange={handleCityChange}
+        />
+        <div className="rounded-lg border border-gray-200">
+          <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Log onChange (terbaru di atas)
+          </div>
+          {changeLog.length === 0 ? (
+            <Text fontSize="sm" color="gray.400" p={3}>
+              Belum ada perubahan. Pilih kota untuk melihat log.
+            </Text>
+          ) : (
+            <ul className="max-h-56 divide-y divide-gray-100 overflow-y-auto text-xs">
+              {changeLog.map((entry) => (
+                <li key={entry.id} className="px-3 py-2">
+                  <div className="flex justify-between gap-2">
+                    <span className="font-medium text-gray-700">{entry.summary}</span>
+                    <span className="text-gray-400">{entry.time}</span>
+                  </div>
+                  <code className="break-all text-gray-500">{entry.payload}</code>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Example>
+
+      {/* ───── Fitur lanjutan ───── */}
+      <Example
+        title="Fitur lanjutan"
+        description={
+          <>
+            <code>minSearchLength</code> menunda pencarian sampai karakter cukup. <code>filterLocally</code> menyaring
+            hasil AJAX di browser. <code>formatOptionLabel</code> mengubah tampilan opsi. <code>initialLabel</code>{" "}
+            memberi label untuk nilai berupa id. Select dependen memakai <code>enabled</code> dan <code>resetOn</code>.
+          </>
+        }
+        code={`// Pencarian mulai setelah 3 karakter, hasil disaring di browser
+<AppSelect2
+  label="User"
+  fetcher={fakeUserApi}
+  minSearchLength={3}
+  filterLocally
+  queryKey={["users"]}
+  formatOptionLabel={(o) => \`👤 \${o.label}\`}
+  value={user}
+  onChange={setUser}
+/>
+
+// Nilai berupa id saja (mis. dari database)
+<AppSelect2 options={CITY_OPTIONS} value="bdg" initialLabel="Bandung" />
+
+// Select dependen: kota aktif setelah provinsi dipilih, dan direset saat provinsi berubah
+<AppSelect2 label="Provinsi" options={PROVINSI_OPTIONS} value={provinsi} onChange={setProvinsi} />
+<AppSelect2
+  label="Kota"
+  options={CITY_OPTIONS}
+  enabled={!!provinsi}
+  resetOn={provinsi?.value}
+  value={kota}
+  onChange={setKota}
+/>`}
+      >
+        <AppSelect2
+          label="User (cari min. 3 karakter)"
+          placeholder="Ketik minimal 3 karakter"
+          fetcher={fakeUserApi}
+          minSearchLength={3}
+          filterLocally
+          queryKey={["docs-select2-fitur"]}
+          formatOptionLabel={(option) => `👤 ${option.label}`}
+          value={fiturUser}
+          onChange={setFiturUser}
+        />
+        <AppSelect2
+          label="Kota (initialLabel)"
+          options={CITY_OPTIONS}
+          value="bdg"
+          initialLabel="Bandung"
+          onChange={() => undefined}
+        />
+        <AppSelect2
+          label="Provinsi"
+          placeholder="Pilih provinsi"
+          options={PROVINSI_OPTIONS}
+          value={provinsi}
+          onChange={setProvinsi}
+        />
+        <AppSelect2
+          label="Kota (dependen)"
+          placeholder={provinsi ? "Pilih kota" : "Pilih provinsi dulu"}
+          options={CITY_OPTIONS}
+          enabled={!!provinsi}
+          resetOn={provinsi?.value}
+          value={kota}
+          onChange={setKota}
+        />
+      </Example>
+
+      {/* ───── Mode endpoint ───── */}
+      <Example
+        title="Mode endpoint (tanpa fetcher)"
+        description={
+          <>
+            Cukup isi <code>endpoint</code> dan pemetaan field. Komponen memanggil endpoint lewat instance{" "}
+            <code>api</code>, dengan pencarian, pagination, dan infinite scroll otomatis. Prop <code>fetcher</code>{" "}
+            tetap bisa dipakai dan diprioritaskan jika diisi.
+          </>
+        }
+        code={`// Endpoint internal (ikut mengirim token dari instance api)
+<AppSelect2
+  label="User"
+  endpoint="/cms/users"
+  labelKey="name"            // field untuk label
+  valueKey="id"              // field untuk value
+  listPath="data.items"      // lokasi array di response (default: response itu sendiri)
+  hasMorePath="data.hasMore" // opsional; default: panjang data >= pageSize
+  searchParam="q"            // default "search"
+  params={{ status: "active" }}
+  value={user}
+  onChange={setUser}
+/>
+
+// Endpoint eksternal: pakai client sendiri agar token tidak ikut terkirim
+const publicClient = axios.create({ timeout: 10000 });
+
+<AppSelect2
+  label="User (jsonplaceholder.org)"
+  endpoint="https://jsonplaceholder.typicode.com/users"
+  client={publicClient}
+  labelKey="email"
+  valueKey="id"
+  pageSize={50}
+  value={extUser}
+  onChange={setExtUser}
+/>`}
+      >
+        <AppSelect2
+          label="User (jsonplaceholder.org)"
+          placeholder="Pilih user"
+          endpoint="https://jsonplaceholder.typicode.com/users"
+          client={publicClient}
+          labelKey="email"
+          valueKey="id"
+          pageSize={50}
+          value={extUser}
+          onChange={setExtUser}
+          helperText="Endpoint ini tidak memfilter pencarian; pageSize 50 mencegah pemuatan ulang halaman"
+        />
+        <Text fontSize="sm" color="gray.500">
+          Nilai: <code>{summarize(extUser)}</code>
+        </Text>
+      </Example>
+
+      {/* ───── Lebar field ───── */}
+      <Example
+        title="Lebar field (className)"
+        description={
+          <>
+            Default-nya <code>w-full</code>. Atur lebar dengan prop <code>className</code> dari parent.
+            Jika memakai <code>className</code>, class <code>w-full</code> tidak ikut; tulis manual bila dibutuhkan.
+          </>
+        }
+        code={`{/* default: w-full */}
+<AppSelect2 label="Kota" options={CITY_OPTIONS} />
+
+{/* lebar custom */}
+<AppSelect2 label="Kota" options={CITY_OPTIONS} className="w-52" />
+
+{/* full width + class lain */}
+<AppSelect2 label="Kota" options={CITY_OPTIONS} className="w-full max-w-md" />`}
+      >
+        <AppSelect2 label="Default (w-full)" placeholder="Pilih kota" options={CITY_OPTIONS} />
+        <AppSelect2
+          label="Custom (w-52)"
+          placeholder="Pilih kota"
+          options={CITY_OPTIONS}
+          className="w-52"
+        />
+        <AppSelect2
+          label="Full dengan max-w-md"
+          placeholder="Pilih kota"
+          options={CITY_OPTIONS}
+          className="w-full max-w-md"
+        />
+      </Example>
+
+      {/* ───── 6. Disabled & error ───── */}
       <Example
         title="5. Disabled dan error"
         description="Field nonaktif tidak bisa dibuka. Pesan error ditampilkan di bawah field."

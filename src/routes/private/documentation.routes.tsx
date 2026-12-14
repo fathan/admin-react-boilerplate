@@ -16,6 +16,7 @@ import DocFormValidation from "@/pages/cms/Documentation/components/Form/compone
 import DocFormEditor from "@/pages/cms/Documentation/components/Form/components/Editor";
 import DocFormComplex from "@/pages/cms/Documentation/components/Form/components/FormComplex";
 import DocFormSelect2 from "@/pages/cms/Documentation/components/Form/components/Select2";
+import DocFormDatePicker from "@/pages/cms/Documentation/components/Form/components/DatePicker";
 
 import DocMiscAvatar from "@/pages/cms/Documentation/components/Misc/components/Avatar";
 import DocMiscBadge from "@/pages/cms/Documentation/components/Misc/components/Badge";
@@ -185,6 +186,10 @@ export const documentationRoutes = {
         {
           path: "select2",
           element: <DocFormSelect2 />
+        },
+        {
+          path: "datepicker",
+          element: <DocFormDatePicker />
         }
       ]
     },

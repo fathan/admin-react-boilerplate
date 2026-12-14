@@ -7,6 +7,7 @@ type UIFormFieldProps = {
   helperText?: ReactNode;
   isRequired?: boolean;
   children: ReactNode;
+  className?: string;
 };
 
 const UIFormField = ({
@@ -15,9 +16,10 @@ const UIFormField = ({
   helperText,
   isRequired = false,
   children,
+  className,
 }: UIFormFieldProps) => {
   return (
-    <Field.Root invalid={!!error} mb={4}>
+    <Field.Root invalid={!!error} mb={4} className={className}>
       {label && (
         <Field.Label>
           {label}
