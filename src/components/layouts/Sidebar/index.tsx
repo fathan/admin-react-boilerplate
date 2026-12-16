@@ -1,18 +1,14 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import {
-  LogOut,
-  ChevronDown,
-  Menu,
-} from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Atom, ChevronDown, LogOut } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
-import { Button } from '@chakra-ui/react';
 import { useConfirmLogout } from '@/hooks/shared/useConfirmLogout';
 import { useUserRole } from '@/hooks/shared/useUserRole';
 import type { Role } from '@/types/auth.types';
 import { hasAccess } from '@/utils/access.utils';
 import { Tooltip } from '@/components/ui/tooltip';
 import { navGroups } from './menu';
+import { getActiveMenuPath, getMenuPages } from './menu.utils';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -36,13 +32,24 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Styles ───────────────────────────────────────────────────────────────────
 
 // Teks dipudarkan (bukan di-unmount) agar transisinya halus dan tetap terbaca screen reader.
 const labelClass = (isCollapsed: boolean) =>
   `min-w-0 overflow-hidden whitespace-nowrap transition-opacity duration-200 motion-reduce:transition-none ${
     isCollapsed ? 'opacity-0' : 'opacity-100'
   }`;
+
+const focusClass =
+  'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-digital-blue-500';
+
+const rowClass = `w-full flex items-center gap-3 rounded-lg overflow-hidden text-sm text-left transition-colors duration-200 ${focusClass}`;
+
+const idleClass =
+  'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-100';
+
+const currentClass =
+  'bg-digital-blue-50 text-digital-blue-600 dark:bg-digital-blue-500/20 dark:text-digital-blue-300';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -67,127 +74,131 @@ const NavTooltip = ({ label, isCollapsed, children }: NavTooltipProps) => (
 );
 
 interface ChildMenuProps {
-  children: NavChild[];
-  userRole: Role;
+  id: string;
+  items: NavChild[];
+  activePath?: string;
   isOpen: boolean;
   isCollapsed: boolean;
 }
 
-const ChildMenu = ({ children, userRole, isOpen, isCollapsed }: ChildMenuProps) => {
-  const accessible = children.filter((c) => hasAccess(c.roles, userRole));
-  if (!accessible.length) return null;
+// Tinggi dianimasikan lewat `grid-template-rows`, jadi mengikuti isi tanpa batas angka.
+// `invisible` mengeluarkan link dari urutan Tab saat submenu tertutup.
+const ChildMenu = ({ id, items, activePath, isOpen, isCollapsed }: ChildMenuProps) => (
+  <div
+    id={id}
+    className={`grid transition-[grid-template-rows,visibility] duration-300 ease-in-out motion-reduce:transition-none ${
+      isOpen ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'
+    }`}
+  >
+    <div className="min-h-0 overflow-hidden">
+      {/* Garis pandu sejajar dengan tengah ikon induknya. Saat diciutkan diganti latar tipis. */}
+      <ul
+        className={`my-1 space-y-0.5 border-l transition-[margin,padding] duration-300 ease-in-out motion-reduce:transition-none ${
+          isCollapsed
+            ? 'ml-0 pl-0 rounded-lg border-transparent bg-gray-50 dark:bg-white/5'
+            : 'ml-[21px] pl-2.5 border-gray-200 dark:border-white/10'
+        }`}
+      >
+        {items.map((child) => {
+          const isCurrent = child.path === activePath;
 
-  return (
-    <div
-      className={`overflow-hidden transition-all duration-300 ease-in-out ${
-        isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-      }`}
-    >
-      {/* smooth bg block untuk children */}
-      <div className="ml-0 mt-1 mb-1 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5 overflow-hidden">
-        <ul className="py-1 px-1 space-y-0.5">
-          {accessible.map((child) => (
+          return (
             <NavTooltip key={child.path} label={child.label} isCollapsed={isCollapsed}>
               <li>
-                <NavLink
+                <Link
                   to={child.path}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 py-2 rounded-lg text-sm overflow-hidden transition-all duration-200 ${
-                      isCollapsed ? 'px-[9px]' : 'px-3'
-                    } ${
-                      isActive
-                        ? 'text-digital-blue-600 bg-digital-blue-50 dark:bg-digital-blue-500/15 dark:text-digital-blue-300 font-medium'
-                        : 'text-gray-500 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5'
-                    }`
-                  }
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={`${rowClass} py-2 ${isCollapsed ? 'px-[13px]' : 'px-2.5'} ${
+                    isCurrent ? `${currentClass} font-medium` : idleClass
+                  }`}
                 >
                   {child.icon && <child.icon className="w-4 h-4 shrink-0" />}
                   <span className={labelClass(isCollapsed)}>{child.label}</span>
-                </NavLink>
+                </Link>
               </li>
             </NavTooltip>
-          ))}
-        </ul>
-      </div>
+          );
+        })}
+      </ul>
     </div>
-  );
-};
+  </div>
+);
 
 interface NavItemRowProps {
   item: NavItem;
   userRole: Role;
+  activePath?: string;
   isCollapsed: boolean;
 }
 
-const NavItemRow = ({ item, userRole, isCollapsed }: NavItemRowProps) => {
-  const { icon: Icon, label, path, children, roles } = item;
-  const location = useLocation();
-  const [open, setOpen] = useState<boolean>(() => {
-    if (!children) return false;
-    return children.some((c) => location.pathname.startsWith(c.path));
-  });
+const NavItemRow = ({ item, userRole, activePath, isCollapsed }: NavItemRowProps) => {
+  const { icon: Icon, label, path } = item;
+  const childMenuId = useId();
+  const items = (item.children ?? []).filter((child) => hasAccess(child.roles, userRole));
+  const hasCurrentChild = items.some((child) => child.path === activePath);
+  const [isOpen, setIsOpen] = useState(hasCurrentChild);
 
-  if (!hasAccess(roles, userRole)) return null;
+  // Halaman di dalam grup bisa dibuka dari tempat lain, misalnya dari pencarian menu.
+  useEffect(() => {
+    if (hasCurrentChild) setIsOpen(true);
+  }, [hasCurrentChild]);
 
-  const hasChildren = !!children?.length;
-
-  if (hasChildren) {
-    const anyChildActive = children!.some((c) =>
-      location.pathname.startsWith(c.path)
-    );
+  if (path) {
+    const isCurrent = path === activePath;
 
     return (
-      <li>
-        <NavTooltip label={label} isCollapsed={isCollapsed}>
-          <button
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg overflow-hidden transition-colors duration-200 ${
-              anyChildActive
-                ? 'text-digital-blue-500 bg-digital-blue-50 dark:bg-digital-blue-500/10'
-                : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 dark:text-gray-500'
-            }`}
+      <NavTooltip label={label} isCollapsed={isCollapsed}>
+        <li>
+          <Link
+            to={path}
+            aria-current={isCurrent ? 'page' : undefined}
+            className={`${rowClass} px-3 py-2.5 font-medium ${isCurrent ? currentClass : idleClass}`}
           >
             <Icon className="w-5 h-5 shrink-0" />
-            <span className={`flex-1 text-left text-sm font-medium ${labelClass(isCollapsed)}`}>
-              {label}
-            </span>
-            <ChevronDown
-              className={`w-4 h-4 shrink-0 transition duration-300 ${
-                open ? 'rotate-180' : ''
-              } ${isCollapsed ? 'opacity-0' : 'opacity-100'}`}
-            />
-          </button>
-        </NavTooltip>
-
-        <ChildMenu
-          children={children!}
-          userRole={userRole}
-          isOpen={open}
-          isCollapsed={isCollapsed}
-        />
-      </li>
+            <span className={labelClass(isCollapsed)}>{label}</span>
+          </Link>
+        </li>
+      </NavTooltip>
     );
   }
 
+  if (!items.length) return null;
+
+  // Latar biru hanya di satu tempat: di halaman aktif, atau di induknya saat submenu tertutup.
+  const parentClass = !hasCurrentChild
+    ? idleClass
+    : isOpen
+      ? 'text-digital-blue-600 hover:bg-gray-100 dark:text-digital-blue-300 dark:hover:bg-white/5'
+      : currentClass;
+
   return (
-    <NavTooltip label={label} isCollapsed={isCollapsed}>
-      <li>
-        <NavLink
-          to={path!}
-          className={({ isActive }) =>
-            `flex items-center gap-3 px-3 py-2.5 rounded-lg overflow-hidden transition-colors duration-200 text-sm font-medium ${
-              isActive
-                ? 'text-digital-blue-500 bg-digital-blue-100 dark:bg-digital-blue-500/15'
-                : 'text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 dark:text-gray-500'
-            }`
-          }
+    <li>
+      <NavTooltip label={label} isCollapsed={isCollapsed}>
+        <button
+          type="button"
+          onClick={() => setIsOpen((value) => !value)}
+          aria-expanded={isOpen}
+          aria-controls={childMenuId}
+          className={`${rowClass} px-3 py-2.5 font-medium ${parentClass}`}
         >
           <Icon className="w-5 h-5 shrink-0" />
-          <span className={labelClass(isCollapsed)}>{label}</span>
-        </NavLink>
-      </li>
-    </NavTooltip>
+          <span className={`flex-1 ${labelClass(isCollapsed)}`}>{label}</span>
+          <ChevronDown
+            className={`w-4 h-4 shrink-0 transition duration-300 motion-reduce:transition-none ${
+              isOpen ? 'rotate-180' : ''
+            } ${isCollapsed ? 'opacity-0' : 'opacity-100'}`}
+          />
+        </button>
+      </NavTooltip>
+
+      <ChildMenu
+        id={childMenuId}
+        items={items}
+        activePath={activePath}
+        isOpen={isOpen}
+        isCollapsed={isCollapsed}
+      />
+    </li>
   );
 };
 
@@ -195,48 +206,72 @@ const NavItemRow = ({ item, userRole, isCollapsed }: NavItemRowProps) => {
 
 interface SidebarContentProps {
   isCollapsed: boolean;
-  /** Tombol di samping tulisan CMS: ciutkan (desktop) atau tutup (HP). */
-  headerAction: React.ReactNode;
+  /** Tombol di samping nama aplikasi, misalnya tombol tutup di HP. */
+  headerAction?: React.ReactNode;
   /** Isi tambahan di atas tombol Logout. */
   children?: React.ReactNode;
 }
 
-/** Isi menu, dipakai oleh sidebar desktop dan menu geser di HP. */
+/**
+ * Isi menu, dipakai oleh sidebar desktop dan menu geser di HP. Logo dan Logout diam di
+ * tempat; hanya daftar menu yang di-scroll.
+ */
 export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarContentProps) => {
   const confirmLogout = useConfirmLogout();
   const userRole = useUserRole();
+  const { pathname } = useLocation();
+  const activePath = getActiveMenuPath(getMenuPages(navGroups, userRole), pathname);
 
   return (
     <>
-      {/* Logo + toggle */}
-      <div className="px-4 pt-6 pb-3 shrink-0 flex items-center">
-        <h1 className={`flex-1 text-2xl font-bold text-gray-500 dark:text-white ${labelClass(isCollapsed)}`}>
-          <span className="pl-2">CMS</span>
-        </h1>
+      {/* Tingginya sama dengan header */}
+      <div className="flex h-16 shrink-0 items-center gap-2 px-5">
+        <Link to="/" className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg ${focusClass}`}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-digital-blue-500 text-white">
+            <Atom className="h-5 w-5" />
+          </span>
+          <span className={`text-lg font-bold text-gray-900 dark:text-white ${labelClass(isCollapsed)}`}>
+            React.js CMS
+          </span>
+        </Link>
         {headerAction}
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 px-4 pb-4 space-y-3">
-        {navGroups.map((group, gi) => {
-          const visibleItems = group.items.filter((item) =>
-            hasAccess(item.roles, userRole)
-          );
+      <nav
+        aria-label="Main"
+        className={`min-h-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-4 py-3 ${
+          isCollapsed
+            ? '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            : '[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&:hover::-webkit-scrollbar-thumb]:bg-white/20'
+        }`}
+      >
+        {navGroups.map((group, index) => {
+          const visibleItems = group.items.filter((item) => hasAccess(item.roles, userRole));
           if (!visibleItems.length) return null;
 
           return (
-            <div key={gi} className="space-y-1.5">
+            <div key={group.title ?? index}>
+              {/* Saat diciutkan, judul grup diganti garis pemisah */}
               {group.title && (
-                <p className={`px-3 mb-1.5 text-[12px] font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-600 select-none ${labelClass(isCollapsed)}`}>
-                  {group.title}
-                </p>
+                <div className="relative mb-1 flex h-6 items-center px-3">
+                  <p className={`select-none text-xs font-medium text-gray-500 ${labelClass(isCollapsed)}`}>
+                    {group.title}
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-3 h-px bg-gray-200 transition-opacity duration-200 motion-reduce:transition-none dark:bg-white/10 ${
+                      isCollapsed ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </div>
               )}
               <ul className="space-y-0.5">
-                {group.items.map((item, ii) => (
+                {visibleItems.map((item) => (
                   <NavItemRow
-                    key={ii}
+                    key={item.label}
                     item={item}
                     userRole={userRole}
+                    activePath={activePath}
                     isCollapsed={isCollapsed}
                   />
                 ))}
@@ -248,61 +283,38 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
 
       {children}
 
-      {/* Logout */}
-      <div className="shrink-0 px-4 py-5 border-t border-gray-100 dark:border-white/5">
+      <div className="shrink-0 border-t border-gray-200 px-4 py-3 dark:border-white/10">
         <NavTooltip label="Logout" isCollapsed={isCollapsed}>
-          <Button
-            variant="plain"
-            width="full"
-            justifyContent="flex-start"
-            gap={3}
-            px={3}
-            borderWidth={0}
-            overflow="hidden"
+          <button
+            type="button"
             onClick={confirmLogout}
+            className={`${rowClass} px-3 py-2.5 font-medium ${idleClass}`}
           >
             <LogOut className="w-5 h-5 shrink-0" />
             <span className={labelClass(isCollapsed)}>Logout</span>
-          </Button>
+          </button>
         </NavTooltip>
       </div>
     </>
   );
 };
 
-export const sidebarButtonClass =
-  'w-11 h-10 -my-1 shrink-0 flex items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-200';
-
-/** Sidebar desktop. Di bawah `lg` digantikan oleh `MobileSidebar`. */
+/**
+ * Sidebar desktop, diciutkan dari tombol di header. Di bawah `lg` digantikan oleh
+ * `MobileSidebar`.
+ */
 const Sidebar = () => {
   const isCollapsed = useAppStore((state) => state.isSidebarCollapsed);
-  const toggleSidebar = useAppStore((state) => state.toggleSidebar);
 
   return (
-    <div
+    <aside
       id="cms-sidebar"
-      className={`border-r border-gray-200 h-screen fixed left-0 top-0 z-40 hidden lg:flex flex-col bg-white dark:bg-[#0a0a09] dark:border-[#1a1a18] overflow-y-auto overflow-x-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${
-        isCollapsed
-          ? 'w-[77px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
-          : 'w-72 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-transparent [&:hover::-webkit-scrollbar-thumb]:bg-gray-300 dark:[&:hover::-webkit-scrollbar-thumb]:bg-white/20'
+      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out motion-reduce:transition-none dark:border-white/10 dark:bg-[#0a0a09] lg:flex ${
+        isCollapsed ? 'w-[77px]' : 'w-72'
       }`}
     >
-      <SidebarContent
-        isCollapsed={isCollapsed}
-        headerAction={
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            aria-label="Toggle sidebar"
-            aria-expanded={!isCollapsed}
-            aria-controls="cms-sidebar"
-            className={sidebarButtonClass}
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        }
-      />
-    </div>
+      <SidebarContent isCollapsed={isCollapsed} />
+    </aside>
   );
 };
 

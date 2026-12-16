@@ -16,7 +16,7 @@ export interface UIDropdownMenuProps {
   /** The element that opens the menu. Rendered with asChild. */
   trigger: ReactNode;
   items: UIDropdownMenuItem[];
-  groupLabel?: string;
+  groupLabel?: ReactNode;
   width?: string;
 }
 

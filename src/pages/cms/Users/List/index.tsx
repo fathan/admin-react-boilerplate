@@ -3,6 +3,7 @@ import { Edit, Plus, Trash, Upload, UserCheck, UserX } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import BaseButton from "@/components/shared/atoms/BaseButton";
+import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
 import { useBulkUpdateUsers, useUsers } from "@/hooks/api/users";
 import { usePageTitle } from "@/hooks/shared/usePageTitle";
@@ -112,7 +113,7 @@ export default function CmsUsersList() {
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 dark:border-white/10 dark:bg-[#12110e]">
+    <UIContentCard>
       <AppDataTable<User>
         data={data?.data.data ?? []}
         totalRows={data?.data.meta.total ?? 0}
@@ -158,6 +159,6 @@ export default function CmsUsersList() {
         onOpenChange={setIsDeleteOpen}
       />
       <ImportUsersDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
-    </div>
+    </UIContentCard>
   );
 }

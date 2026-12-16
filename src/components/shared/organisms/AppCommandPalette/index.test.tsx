@@ -59,6 +59,20 @@ describe("AppCommandPalette", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true)
   })
 
+  it("keeps the active command in view when moving with the arrow keys", async () => {
+    const user = userEvent.setup()
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView")
+    renderWithProviders(
+      <AppCommandPalette open onOpenChange={vi.fn()} commands={makeCommands()} />
+    )
+
+    await user.click(screen.getByRole("combobox"))
+    await user.keyboard("{ArrowDown}")
+
+    expect(scrollIntoView.mock.contexts).toContain(screen.getByRole("option", { name: "Kelola Pengguna" }))
+    scrollIntoView.mockRestore()
+  })
+
   it("does not run disabled commands", async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()

@@ -6,7 +6,7 @@ import { useLocation } from "react-router-dom";
 import UILanguageSwitcher from "@/components/shared/molecules/UILanguageSwitcher";
 import UIThemeSwitch from "@/components/shared/molecules/UIThemeSwitch";
 import { useAppStore } from "@/stores/appStore";
-import { SidebarContent, sidebarButtonClass } from ".";
+import { SidebarContent } from ".";
 
 /** Menu geser untuk layar di bawah `lg`, dibuka dari tombol hamburger di header. */
 const MobileSidebar = () => {
@@ -31,7 +31,7 @@ const MobileSidebar = () => {
           <Drawer.Content
             maxW="72"
             onClick={closeOnLinkClick}
-            className="overflow-y-auto bg-white dark:bg-[#0a0a09] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent"
+            className="overflow-hidden bg-white dark:bg-[#0a0a09]"
           >
             <Drawer.Title className="sr-only">Menu</Drawer.Title>
 
@@ -42,14 +42,14 @@ const MobileSidebar = () => {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Close menu"
-                  className={sidebarButtonClass}
+                  className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors duration-200 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
                 >
                   <X className="h-5 w-5" />
                 </button>
               }
             >
               {/* Di HP, header tidak punya ruang untuk dua pengaturan ini */}
-              <div className="flex shrink-0 items-center justify-between border-t border-gray-100 px-6 py-4 dark:border-white/5 sm:hidden">
+              <div className="flex shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4 dark:border-white/10 sm:hidden">
                 <UILanguageSwitcher align="start" direction="up" />
                 <UIThemeSwitch />
               </div>

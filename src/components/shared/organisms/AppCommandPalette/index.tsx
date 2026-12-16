@@ -93,7 +93,9 @@ const AppCommandPalette = ({
     if (enabledIndexes.length === 0) return;
     const current = enabledIndexes.indexOf(safeActive);
     const nextPos = (current + direction + enabledIndexes.length) % enabledIndexes.length;
-    setActiveIndex(enabledIndexes[nextPos] ?? 0);
+    const nextIndex = enabledIndexes[nextPos] ?? 0;
+    setActiveIndex(nextIndex);
+    document.getElementById(`command-${filtered[nextIndex]?.id}`)?.scrollIntoView({ block: "nearest" });
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -123,7 +125,7 @@ const AppCommandPalette = ({
         <Dialog.Backdrop className="bg-black/40" />
         <Dialog.Positioner>
           <Dialog.Content className="rounded-xl overflow-hidden" aria-label="Command palette">
-            <div className="border-b border-gray-200 p-3">
+            <div className="border-b border-gray-200 p-3 dark:border-white/10">
               <Input
                 autoFocus
                 placeholder={placeholder}
@@ -166,7 +168,9 @@ const AppCommandPalette = ({
                       onMouseEnter={() => !command.disabled && setActiveIndex(index)}
                       onClick={() => runCommand(command)}
                       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm cursor-pointer ${
-                        isActive ? "bg-blue-50 text-blue-700" : "text-gray-700"
+                        isActive
+                          ? "bg-blue-50 text-blue-700 dark:bg-digital-blue-500/20 dark:text-digital-blue-300"
+                          : "text-gray-700 dark:text-gray-300"
                       } ${command.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
                     >
                       {command.icon && <span className="inline-flex shrink-0">{command.icon}</span>}

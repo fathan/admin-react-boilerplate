@@ -13,6 +13,12 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 // jsdom tidak punya Element.scrollTo; dibutuhkan Chakra Select saat dibuka.
 Element.prototype.scrollTo ??= () => undefined;
 
+// Idem, untuk pilihan aktif di AppCommandPalette.
+Element.prototype.scrollIntoView ??= () => undefined;
+
+// Versi jsdom hanya mencetak error "not implemented"; dipanggil oleh ScrollRestoration.
+window.scrollTo = () => undefined;
+
 // jsdom tidak punya matchMedia. Dianggap layar kecil: semua media query tidak cocok.
 window.matchMedia ??= (query) =>
   ({

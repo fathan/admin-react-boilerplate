@@ -74,12 +74,13 @@ const commands: AppCommand[] = [
             <Button size="sm" onClick={() => setOpen(true)}>
               Buka palette
             </Button>
-            <Text fontSize="sm" color="gray.500">atau tekan Ctrl+K</Text>
+            <Text fontSize="sm" color="gray.500">Di halaman ini Ctrl+K membuka pencarian menu di header.</Text>
           </div>
           <Text fontSize="sm" color="gray.600">
             Perintah terakhir yang dijalankan: <code>{lastRun}</code>
           </Text>
-          <AppCommandPalette open={open} onOpenChange={setOpen} commands={commands} />
+          {/* Ctrl+K sudah dipakai pencarian menu di header; tanpa ini keduanya terbuka bersamaan */}
+          <AppCommandPalette open={open} onOpenChange={setOpen} commands={commands} enableShortcut={false} />
         </Stack>
       </DocExample>
 

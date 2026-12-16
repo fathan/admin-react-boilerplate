@@ -4,8 +4,9 @@ import { useTheme } from "next-themes";
 
 /** Molecule: saklar mode terang dan gelap. */
 const UIThemeSwitch = () => {
-  const { theme, setTheme } = useTheme();
-  const isDark = theme === "dark";
+  // `resolvedTheme`, bukan `theme`: nilai `theme` bisa "system".
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   return (
     <Flex align="center" gap="2">

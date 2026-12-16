@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,6 +26,7 @@ const open = (path: string) => {
             children: [
               { path: "dashboard", element: <p>Isi dashboard</p> },
               { path: "categories", element: <p>Isi kategori</p> },
+              { path: "posts/create", element: <p>Isi buat post</p> },
               { path: "rusak", element: <Broken /> },
             ],
           },
@@ -79,6 +80,69 @@ describe("mobile menu", () => {
     await screen.findByRole("dialog");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+});
+
+describe("sidebar", () => {
+  const getSidebar = () => within(document.getElementById("cms-sidebar")!);
+
+  it("marks exactly one menu as the current page", () => {
+    open("/posts/create");
+
+    const current = getSidebar()
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("aria-current") === "page");
+
+    expect(current.map((link) => link.textContent)).toEqual(["Create Post"]);
+  });
+
+  it("opens a group when one of its pages is reached from elsewhere", async () => {
+    const router = open("/dashboard");
+    expect(getSidebar().getByRole("button", { name: "Posts" })).toHaveAttribute("aria-expanded", "false");
+
+    await act(() => router.navigate("/posts/create"));
+
+    expect(getSidebar().getByRole("button", { name: "Posts" })).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("header", () => {
+  it("jumps to a page from the menu search with the keyboard", async () => {
+    const router = open("/dashboard");
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await userEvent.type(await screen.findByRole("combobox"), "categories{Enter}");
+
+    expect(router.state.location.pathname).toBe("/categories");
+  });
+
+  it("only offers pages the role may open", async () => {
+    useAuthStore.getState().setAuth("token", { id: 2, name: "Tamu", email: "tamu@example.com", role: "viewer" });
+    open("/dashboard");
+
+    await userEvent.click(screen.getByRole("button", { name: "Search menu" }));
+
+    expect(await screen.findByRole("option", { name: "Comments" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "All Posts" })).not.toBeInTheDocument();
+  });
+
+  it("shows who is signed in", async () => {
+    useAuthStore.getState().setAuth("token", { id: 3, name: "Budi", email: "budi@example.com", role: "editor" });
+    open("/dashboard");
+
+    await userEvent.click(screen.getByRole("button", { name: "Account menu for Budi" }));
+
+    expect(await screen.findByText("budi@example.com")).toBeInTheDocument();
+  });
+});
+
+describe("skip link", () => {
+  it("moves the focus past the menu to the content", async () => {
+    open("/dashboard");
+
+    await userEvent.click(screen.getByRole("link", { name: "Skip to content" }));
+
+    expect(screen.getByRole("main")).toHaveFocus();
   });
 });
 

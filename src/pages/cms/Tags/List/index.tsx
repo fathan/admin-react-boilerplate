@@ -8,6 +8,7 @@ import { User } from "@/types/user.types";
 import { useUsers } from "@/hooks/api/users";
 import { usePageTitle } from "@/hooks/shared/usePageTitle";
 
+import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
 import { Button } from "@chakra-ui/react";
 
@@ -75,7 +76,7 @@ export default function CmsTagsList() {
 
   return (
     <>
-      <div className="bg-white dark:bg-[#12110e] rounded-2xl p-6 shadow-sm border border-gray-100">
+      <UIContentCard>
         <AppDataTable<User>
           data={data?.data.data ?? []}
           totalRows={data?.data.meta.total ?? 0}
@@ -113,7 +114,7 @@ export default function CmsTagsList() {
             </Button>
           }
         />
-      </div>
+      </UIContentCard>
     </>
   );
 }

@@ -98,7 +98,7 @@ const DocOtherDropdownMenu = () => {
 interface UIDropdownMenuProps {
   trigger: ReactNode;
   items: UIDropdownMenuItem[];
-  groupLabel?: string;
+  groupLabel?: ReactNode;
   width?: string;
 }`}
       >

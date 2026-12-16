@@ -8,6 +8,7 @@ import { User } from "@/types/user.types";
 import { useUsers } from "@/hooks/api/users";
 import { usePageTitle } from "@/hooks/shared/usePageTitle";
 
+import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
 
 
@@ -104,7 +105,7 @@ export default function CmsUsersList() {
 
   return (
     <>
-      <div className="bg-white dark:bg-[#12110e] rounded-2xl p-6 shadow-sm border border-gray-100">
+      <UIContentCard>
         <AppDataTable<User>
           title=""
           data={data?.data.data ?? []}
@@ -131,7 +132,7 @@ export default function CmsUsersList() {
           highlightOnHover
           onRowSelect={(rows) => console.log("Selected:", rows)}
         />
-      </div>
+      </UIContentCard>
     </>
   );
 }

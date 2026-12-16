@@ -8,15 +8,16 @@ import {
   Activity,
   MessageCircle,
   Folder,
-  Menu,
+  FolderTree,
+  List,
+  ListTree,
   Users2,
   PenLine,
   Newspaper,
   PanelTop,
-  Box,
+  Tags,
 } from 'lucide-react';
 import { NavGroup } from '.';
-import { LuTableOfContents } from 'react-icons/lu';
 
 export const navGroups: NavGroup[] = [
   {
@@ -32,14 +33,14 @@ export const navGroups: NavGroup[] = [
     title: 'Posts & Pages',
     items: [
       {
-        icon: Box,
+        icon: Newspaper,
         label: 'Posts',
         roles: ['superadmin', 'admin'],
         children: [
           {
             label: 'All Posts',
             path: '/posts',
-            icon: Newspaper,
+            icon: List,
             roles: ['superadmin', 'admin'],
           },
           {
@@ -51,14 +52,14 @@ export const navGroups: NavGroup[] = [
         ],
       },
       {
-        icon: Box,
+        icon: PanelTop,
         label: 'Pages',
         roles: ['superadmin', 'admin'],
         children: [
           {
             label: 'All Pages',
             path: '/pages',
-            icon: PanelTop,
+            icon: List,
             roles: ['superadmin', 'admin'],
           },
           {
@@ -70,13 +71,13 @@ export const navGroups: NavGroup[] = [
         ],
       },
       {
-        icon: LuTableOfContents,
+        icon: FolderTree,
         label: 'Categories',
         path: '/categories',
         roles: ['superadmin', 'admin'],
       },
       {
-        icon: LuTableOfContents,
+        icon: Tags,
         label: 'Tags',
         path: '/tags',
         roles: ['superadmin', 'admin'],
@@ -132,7 +133,7 @@ export const navGroups: NavGroup[] = [
     title: 'System',
     items: [
       {
-        icon: Menu,
+        icon: ListTree,
         label: 'Menu',
         path: '/menus',
         roles: ['superadmin'],
