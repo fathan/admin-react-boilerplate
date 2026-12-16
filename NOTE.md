@@ -1,0 +1,23 @@
+# TODO
+
+- component input password strength parameter
+- component input OTP 
+- component button group all variant 
+- component input group with icon
+- component carousel
+- component chips (basic chip, chip with icon, chip with avatar, dismissable)
+- component text truncate
+- component floating button
+- component timeline (https://chakra-ui.com/docs/components/timeline)
+- component tour
+- component tree
+- component calendar + hari libur custom
+- component generate QRCODE (https://chakra-ui.com/docs/components/qr-code)
+- component marquee (https://chakra-ui.com/docs/components/marquee)
+- component chart (https://www.chartjs.org/)
+- 
+- 
+- 
+- 
+- 
+- 
