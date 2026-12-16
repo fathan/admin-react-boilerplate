@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Stack, Text } from "@chakra-ui/react";
 
-import { Toaster, toaster } from "@/components/ui/toaster";
+import { toaster } from "@/components/ui/toaster";
 import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
 const TYPES = ["success", "error", "warning", "info"] as const;
@@ -26,12 +26,9 @@ const DocMessagesToasts = () => {
             tampil di pojok kanan bawah dan hilang otomatis.
           </>
         }
-        code={`import { Toaster, toaster } from "@/components/ui/toaster";
+        code={`import { toaster } from "@/components/ui/toaster";
 
-// Sekali per halaman, letakkan di JSX
-<Toaster />
-
-// Memanggil toast
+// <Toaster /> sudah dipasang sekali di AppProviders, jadi cukup panggil:
 toaster.create({
   title: "Berhasil",
   description: "File tersimpan",
@@ -126,7 +123,7 @@ toaster.create({ description: "Tampil 10 detik", duration: 10000 });`}
   },
 });`}
       >
-        <Stack gap={2}>
+        <Stack gap={2} align="flex-start">
           <Button
             size="sm"
             variant="outline"
@@ -228,8 +225,6 @@ toaster.dismiss();    // tutup semua toast`}
           </Button>
         </div>
       </DocExample>
-
-      <Toaster />
     </Stack>
   );
 };

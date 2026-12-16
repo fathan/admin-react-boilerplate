@@ -1,10 +1,12 @@
 import { ReactNode } from "react";
 import { Card } from "@chakra-ui/react";
 
+import { DocCode } from "./DocCode";
+
 type DocExampleProps = {
   title: string;
   description: ReactNode;
-  /** Contoh kode yang ditampilkan di sisi kanan */
+  /** Contoh kode yang ditampilkan di bawah demo */
   code: string;
   children: ReactNode;
 };
@@ -17,11 +19,10 @@ export const DocExample = ({ title, description, code, children }: DocExamplePro
       <Card.Description>{description}</Card.Description>
     </Card.Header>
     <Card.Body>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">{children}</div>
-        <pre className="overflow-x-auto rounded-lg bg-gray-100 p-4 text-xs leading-relaxed">
-          <code>{code}</code>
-        </pre>
+      <div className="grid grid-cols-1 gap-6">
+        {/* Tombol tetap selebar isinya, tidak ikut melar selebar kartu */}
+        <div className="flex flex-col gap-4 [&>.chakra-button]:self-start">{children}</div>
+        <DocCode code={code} />
       </div>
     </Card.Body>
   </Card.Root>

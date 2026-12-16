@@ -1,20 +1,16 @@
 import { useMutation, UseMutationOptions } from "@tanstack/react-query";
-import { loginRequest } from "@/services/auth.service";
-
-type LoginPayload = {
-  email: string;
-  password: string;
-};
+import { authService } from "@/services/auth.service";
+import type { LoginPayload } from "@/types/auth.types";
 
 export function useLogin(
   options?: UseMutationOptions<
-    Awaited<ReturnType<typeof loginRequest>>,
+    Awaited<ReturnType<typeof authService.login>>,
     unknown,
     LoginPayload
   >
 ) {
   return useMutation({
-    mutationFn: loginRequest,
+    mutationFn: authService.login,
     ...options,
   });
 }

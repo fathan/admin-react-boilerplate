@@ -97,6 +97,10 @@ const menus: MenuItem[] = [
         label: "DatePicker",
         path: "form/datepicker",
       },
+      {
+        label: "Unsaved Changes",
+        path: "form/unsaved-changes",
+      },
     ],
   },
   {
@@ -150,6 +154,14 @@ const menus: MenuItem[] = [
           {
             label: "Col Mixin",
             path: "table/datatable/col-mixin",
+          },
+          {
+            label: "Filter",
+            path: "table/datatable/filter",
+          },
+          {
+            label: "Bulk Action",
+            path: "table/datatable/bulk-action",
           }
         ],
       },
@@ -362,6 +374,18 @@ const menus: MenuItem[] = [
       {
         label: "Drawer",
         path: "other/drawer",
+      },
+      {
+        label: "PDF Preview",
+        path: "other/pdf-preview",
+      },
+      {
+        label: "Image Gallery",
+        path: "other/image-gallery",
+      },
+      {
+        label: "Import Excel",
+        path: "other/import-excel",
       }
     ]
   },
@@ -408,7 +432,7 @@ export default function Documentation() {
 
   return (
     <div className="flex flex-col lg:flex-row items-start gap-6">
-      <aside className="w-full max-h-80 overflow-y-auto border-b pb-4 lg:w-1/4 lg:min-w-60 lg:max-h-none lg:h-[calc(100vh-13rem)] lg:sticky lg:top-40 lg:shrink-0 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-4">
+      <aside className="w-full max-h-80 overflow-y-auto border-b pb-4 lg:w-1/4 lg:min-w-60 lg:max-h-none lg:h-[calc(100vh-7rem)] lg:sticky lg:top-20 lg:shrink-0 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-4">
         <TreeView.Root
           collection={menuCollection}
           defaultExpandedValue={expandedIds}

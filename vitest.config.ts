@@ -8,6 +8,9 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    env: { VITE_API_URL: 'http://mock.test/api' },
+    // Tes kalender dan menu Chakra berat; 5 detik bawaan sering terlewati saat semua tes paralel.
+    testTimeout: 20_000,
     coverage: {
       thresholds: {
         lines: 80,

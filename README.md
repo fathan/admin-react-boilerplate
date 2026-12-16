@@ -29,6 +29,12 @@ $ npm run dev
 http://localhost:5175
 ```
 
+### 5. Login tanpa backend
+
+Saat `VITE_API_MOCK=true` di `.env.development`, request API dijawab oleh API tiruan di `src/mocks`.
+Akun untuk setiap role ada di `src/mocks/accounts.ts`. Ubah ke `false` jika backend sudah jalan.
+API tiruan hanya aktif di `npm run dev` dan tidak pernah ikut ke hasil build.
+
 ## Build Production
 
 ### 1. Build project:

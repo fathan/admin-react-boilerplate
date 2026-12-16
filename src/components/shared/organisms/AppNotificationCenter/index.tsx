@@ -40,7 +40,7 @@ const AppNotificationCenter = ({
   const unread = items.filter((item) => !item.read).length;
 
   return (
-    <div className={`relative inline-flex ${className}`}>
+    <div className={`relative inline-flex w-fit ${className}`}>
       <UIPopover
         title={title}
         width="80"

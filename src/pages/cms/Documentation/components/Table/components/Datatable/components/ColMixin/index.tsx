@@ -43,7 +43,7 @@ const columns = [
     cell: (info) => {
       const stock = info.getValue() as number;
       return (
-        <span className={`text-sm font-medium tabular-nums ${stock === 0 ? "text-red-500" : stock < 20 ? "text-amber-500" : "text-gray-700"}`}>
+        <span className={`text-sm font-medium tabular-nums ${stock === 0 ? "text-red-500" : stock < 20 ? "text-amber-500" : ""}`}>
           {stock}
         </span>
       );

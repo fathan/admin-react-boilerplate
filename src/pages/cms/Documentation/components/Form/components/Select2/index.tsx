@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { useState } from "react";
 import { Badge, Card, Stack, Table, Text } from "@chakra-ui/react";
 import { useForm, useWatch } from "react-hook-form";
 import axios from "axios";
@@ -8,6 +8,7 @@ import AppSelect2, {
   Select2Option,
   Select2Value,
 } from "@/components/shared/organisms/AppSelect2";
+import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
 /* ================= DATA DEMO ================= */
 
@@ -64,34 +65,6 @@ const summarize = (value: Select2Value) => {
   }
   return value.label;
 };
-
-/** Satu bagian contoh: judul, deskripsi, demo langsung, lalu kode */
-const Example = ({
-  title,
-  description,
-  code,
-  children,
-}: {
-  title: string;
-  description: ReactNode;
-  code: string;
-  children: ReactNode;
-}) => (
-  <Card.Root>
-    <Card.Header>
-      <Card.Title>{title}</Card.Title>
-      <Card.Description>{description}</Card.Description>
-    </Card.Header>
-    <Card.Body>
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-4">{children}</div>
-        <pre className="overflow-x-auto rounded-lg bg-gray-100 p-4 text-xs leading-relaxed">
-          <code>{code}</code>
-        </pre>
-      </div>
-    </Card.Body>
-  </Card.Root>
-);
 
 /** Tabel referensi props */
 const PROPS_ROWS: { name: string; type: string; description: string }[] = [
@@ -181,7 +154,7 @@ const DocFormSelect2 = () => {
       </Card.Root>
 
       {/* ───── 1. Statis ───── */}
-      <Example
+      <DocExample
         title="1. Select statis"
         description="Data dari array options. Pencarian dilakukan langsung di client."
         code={`const CITY_OPTIONS = [
@@ -211,10 +184,10 @@ const [city, setCity] = useState<Select2Value>(null);
         <Text fontSize="sm" color="gray.500">
           Nilai: <code>{summarize(city)}</code>
         </Text>
-      </Example>
+      </DocExample>
 
       {/* ───── 2. AJAX + infinite scroll ───── */}
-      <Example
+      <DocExample
         title="2. AJAX dengan infinite scroll dan pencarian"
         description="Data dari API lewat fetcher. Halaman berikutnya dimuat saat daftar di-scroll sampai bawah. Pencarian dikirim ke server dengan debounce."
         code={`<AppSelect2
@@ -248,10 +221,10 @@ const [city, setCity] = useState<Select2Value>(null);
         <Text fontSize="sm" color="gray.500">
           Nilai: <code>{summarize(user)}</code>
         </Text>
-      </Example>
+      </DocExample>
 
       {/* ───── 3. Multi + tagging ───── */}
-      <Example
+      <DocExample
         title="3. Multi dengan tagging"
         description="Pilih beberapa item. Dengan creatable, user bisa membuat item baru dengan mengetik lalu menekan Enter."
         code={`<AppSelect2
@@ -278,10 +251,10 @@ const [city, setCity] = useState<Select2Value>(null);
         <Text fontSize="sm" color="gray.500">
           Nilai: <code>{summarize(tags)}</code>
         </Text>
-      </Example>
+      </DocExample>
 
       {/* ───── 4. react-hook-form ───── */}
-      <Example
+      <DocExample
         title="4. Dengan react-hook-form"
         description="Cukup beri name dan control. Validasi, error, dan nilai dikelola oleh react-hook-form."
         code={`const { control } = useForm({
@@ -313,10 +286,10 @@ const [city, setCity] = useState<Select2Value>(null);
         <Text fontSize="xs" color="gray.400">
           Nilai form lengkap: <code>{JSON.stringify(watch())}</code>
         </Text>
-      </Example>
+      </DocExample>
 
       {/* ───── 5. onChange ───── */}
-      <Example
+      <DocExample
         title="5. Menangani onChange"
         description={
           <>
@@ -377,10 +350,10 @@ const [city, setCity] = useState<Select2Value>(null);
             </ul>
           )}
         </div>
-      </Example>
+      </DocExample>
 
       {/* ───── Fitur lanjutan ───── */}
-      <Example
+      <DocExample
         title="Fitur lanjutan"
         description={
           <>
@@ -449,10 +422,10 @@ const [city, setCity] = useState<Select2Value>(null);
           value={kota}
           onChange={setKota}
         />
-      </Example>
+      </DocExample>
 
       {/* ───── Mode endpoint ───── */}
-      <Example
+      <DocExample
         title="Mode endpoint (tanpa fetcher)"
         description={
           <>
@@ -504,10 +477,10 @@ const publicClient = axios.create({ timeout: 10000 });
         <Text fontSize="sm" color="gray.500">
           Nilai: <code>{summarize(extUser)}</code>
         </Text>
-      </Example>
+      </DocExample>
 
       {/* ───── Lebar field ───── */}
-      <Example
+      <DocExample
         title="Lebar field (className)"
         description={
           <>
@@ -537,10 +510,10 @@ const publicClient = axios.create({ timeout: 10000 });
           options={CITY_OPTIONS}
           className="w-full max-w-md"
         />
-      </Example>
+      </DocExample>
 
       {/* ───── 6. Disabled & error ───── */}
-      <Example
+      <DocExample
         title="5. Disabled dan error"
         description="Field nonaktif tidak bisa dibuka. Pesan error ditampilkan di bawah field."
         code={`<AppSelect2 label="Kota" options={CITY_OPTIONS} isDisabled />
@@ -548,7 +521,7 @@ const publicClient = axios.create({ timeout: 10000 });
       >
         <AppSelect2 label="Kota (disabled)" options={CITY_OPTIONS} isDisabled />
         <AppSelect2 label="Kota" options={CITY_OPTIONS} error="Kota wajib dipilih" />
-      </Example>
+      </DocExample>
 
       {/* ───── Props ───── */}
       <Card.Root>
@@ -556,24 +529,26 @@ const publicClient = axios.create({ timeout: 10000 });
           <Card.Title>Referensi props</Card.Title>
         </Card.Header>
         <Card.Body>
-          <Table.Root size="sm" variant="outline">
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader>Prop</Table.ColumnHeader>
-                <Table.ColumnHeader>Tipe</Table.ColumnHeader>
-                <Table.ColumnHeader>Keterangan</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              {PROPS_ROWS.map((row) => (
-                <Table.Row key={row.name}>
-                  <Table.Cell><code>{row.name}</code></Table.Cell>
-                  <Table.Cell><code>{row.type}</code></Table.Cell>
-                  <Table.Cell>{row.description}</Table.Cell>
+          <div className="overflow-x-auto">
+            <Table.Root size="sm" variant="outline">
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader>Prop</Table.ColumnHeader>
+                  <Table.ColumnHeader>Tipe</Table.ColumnHeader>
+                  <Table.ColumnHeader>Keterangan</Table.ColumnHeader>
                 </Table.Row>
-              ))}
-            </Table.Body>
-          </Table.Root>
+              </Table.Header>
+              <Table.Body>
+                {PROPS_ROWS.map((row) => (
+                  <Table.Row key={row.name}>
+                    <Table.Cell><code>{row.name}</code></Table.Cell>
+                    <Table.Cell><code>{row.type}</code></Table.Cell>
+                    <Table.Cell>{row.description}</Table.Cell>
+                  </Table.Row>
+                ))}
+              </Table.Body>
+            </Table.Root>
+          </div>
         </Card.Body>
       </Card.Root>
 

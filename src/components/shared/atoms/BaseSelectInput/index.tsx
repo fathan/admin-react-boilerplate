@@ -92,7 +92,9 @@ export function BaseSelectInput<T extends FieldValues>({
           <Select.Trigger>
             <Select.ValueText placeholder={placeholder} />
           </Select.Trigger>
-          <Select.IndicatorGroup />
+          <Select.IndicatorGroup>
+            <Select.Indicator />
+          </Select.IndicatorGroup>
         </Select.Control>
 
         <Select.Positioner>

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCreateUser } from "@/hooks/api/users";
 
 const DocIntegrationApiSendFormData = () => {
-  const { mutate } = useCreateUser();
+  const { mutate } = useCreateUser({ asFormData: true });
 
   const defaultValues: FormSchemaType = {
     name: "Fathan Rohman",

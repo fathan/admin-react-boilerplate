@@ -3,6 +3,7 @@ import {
 } from "@chakra-ui/react";
 import { UseFormRegisterReturn } from "react-hook-form";
 import { PasswordInput } from "@/components/ui/password-input";
+import { useFieldControlId } from "@/hooks/shared/useFieldControlId";
 
 type BasePasswordInputProps = InputProps & {
   label?: string;
@@ -20,10 +21,12 @@ export function BasePasswordInput({
   className,
   ...inputProps
 }: BasePasswordInputProps) {
+  const id = useFieldControlId(name);
+
   return (
     <>
      <PasswordInput
-        id={name}
+        id={id}
         name={name}
         type={type}
         {...registration}

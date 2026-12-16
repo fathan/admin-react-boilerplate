@@ -45,7 +45,7 @@ const DocOtherMenu = () => {
   onSelect={(value) => handleAction(value)}
 />`}
       >
-        <Stack gap={2}>
+        <Stack gap={2} align="flex-start">
           <UIMenu trigger={<Button variant="outline">Aksi</Button>} items={ACTION_ITEMS} onSelect={setLastAction} />
           <Text fontSize="sm" color="gray.500">
             Aksi terakhir: <code>{lastAction}</code>

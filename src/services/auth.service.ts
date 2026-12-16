@@ -1,14 +1,18 @@
+import type { ApiResponse } from "@/types/api.types";
+import type { LoginPayload, LoginResult } from "@/types/auth.types";
 import { api } from "./api";
 
-export const loginRequest = async (payload: {
-  email: string;
-  password: string;
-}) => {
-  const { data } = await api.post("/cms/authentication/login", payload);
-  return data;
-};
+export const authService = {
+  login: async (payload: LoginPayload) => {
+    const { data } = await api.post<ApiResponse<LoginResult>>("/cms/authentication/login", payload);
+    return data;
+  },
 
-export const logoutRequest = async () => {
-  const { data } = await api.post("/cms/logout");
-  return data;
+  /** Token dikirim eksplisit karena sesi di browser bisa sudah dihapus lebih dulu. */
+  logout: async (token: string) => {
+    const { data } = await api.post<ApiResponse<null>>("/cms/logout", undefined, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return data;
+  },
 };

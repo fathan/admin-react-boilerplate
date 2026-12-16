@@ -13,5 +13,11 @@ export function getErrorMessage(error: unknown): string {
     return error.message;
   }
 
+  // Interceptor di `services/api.ts` me-reject objek biasa: { message, status, errors }
+  if (typeof error === "object" && error && "message" in error) {
+    const { message } = error;
+    if (typeof message === "string" && message) return message;
+  }
+
   return "Terjadi kesalahan yang tidak diketahui";
 }

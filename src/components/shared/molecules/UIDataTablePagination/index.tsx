@@ -35,7 +35,7 @@ function UIDataTablePagination<TData>({
         results
       </p>
 
-      <div className="flex flex-row items-center gap-3">
+      <div className="flex flex-row flex-wrap items-center gap-3">
         {/* Page size selector */}
         {pagination && (
           <BaseTablePerPage

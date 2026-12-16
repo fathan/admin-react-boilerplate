@@ -164,7 +164,7 @@ const { register, control, handleSubmit, reset, formState: { errors, isSubmittin
             </Stack>
 
             {result && (
-              <pre className="overflow-x-auto rounded-lg bg-gray-100 p-3 text-xs">
+              <pre className="overflow-x-auto rounded-lg bg-gray-100 dark:bg-white/5 p-3 text-xs">
                 {JSON.stringify({ ...result, password: "••••••••" }, null, 2)}
               </pre>
             )}

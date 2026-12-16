@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/authStore";
+import { objectToFormData } from "@/utils/global.utils";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -31,8 +32,12 @@ api.interceptors.response.use(
 
     const { status, data } = error.response;
 
-    if (status === 401) {
-      useAuthStore.getState().logout();
+    // Abaikan 401 dari request sesi lama, supaya sesi yang baru login tidak ikut berakhir.
+    const { token, logout } = useAuthStore.getState();
+    const isCurrentSession = error.config?.headers?.Authorization === `Bearer ${token}`;
+
+    if (status === 401 && isCurrentSession) {
+      logout();
     }
 
     return Promise.reject({
@@ -42,3 +47,9 @@ api.interceptors.response.use(
     });
   }
 );
+
+/** POST sebagai multipart/form-data, untuk payload yang berisi file. */
+export const postFormData = <T>(path: string, payload: Record<string, unknown>) =>
+  api.post<T>(path, objectToFormData(payload), {
+    headers: { "Content-Type": "multipart/form-data" },
+  });

@@ -42,7 +42,7 @@ const columns = createColumns<User>({
         <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
           {info.row.original.name.charAt(0)}
         </div>
-        <span className="font-medium text-gray-800">{info.getValue()}</span>
+        <span className="font-medium">{info.getValue()}</span>
       </div>
     ),
   },
@@ -182,7 +182,7 @@ export default function DocTableDatatableClientSide() {
                 {row.name.charAt(0)}
               </div>
               <div>
-                <p className="font-medium text-gray-800 text-sm">{row.name}</p>
+                <p className="font-medium text-gray-800 dark:text-gray-200 text-sm">{row.name}</p>
                 <p className="text-xs text-gray-500 mt-0.5">{row.detail}</p>
                 <div className="flex gap-2 mt-1.5">
                   <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">Score: {row.score}</span>

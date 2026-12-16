@@ -77,7 +77,7 @@ const columns = createColumns<User>({
         <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
           {info.row.original.name.charAt(0)}
         </div>
-        <span className="font-medium text-gray-800">{info.getValue()}</span>
+        <span className="font-medium">{info.getValue()}</span>
       </div>
     ),
   },

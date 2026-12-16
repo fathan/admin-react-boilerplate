@@ -5,6 +5,7 @@ import UIDataTableHeader from "@/components/shared/molecules/UIDataTableHeader";
 import UIDataTablePagination from "@/components/shared/molecules/UIDataTablePagination";
 import UIDataTableRow from "@/components/shared/molecules/UIDataTableRow";
 import UIDataTableToolbar from "@/components/shared/molecules/UIDataTableToolbar";
+import UIErrorState from "@/components/shared/molecules/UIErrorState";
 import { AppDataTableProps } from "@/types/datatable.types";
 
 /**
@@ -50,6 +51,7 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
     expandable,
     renderExpandedRow,
     rowActions = [],
+    bulkActions = [],
     maxVisibleRowActions = 2,
     columnToggle,
     exportCsv,
@@ -58,6 +60,8 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
     columnPinning,
     serverSide,
     loading,
+    error,
+    onRetry,
     striped,
     highlightOnHover,
     emptyState,
@@ -71,7 +75,14 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
     table,
     globalFilter,
     setGlobalFilter,
+    filterFields,
+    filterValues,
+    hasActiveFilters,
+    setFilter,
+    clearFilters,
+    selectedRows,
     selectedCount,
+    clearSelection,
     totalCount,
     exportCsv: handleExportCsv,
     exportPdf: handleExportPdf,
@@ -81,12 +92,12 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
   const hasActions = rowActions.length > 0;
   const totalColSpan =
     table.getVisibleLeafColumns().length + (hasActions ? 1 : 0);
-  const isFiltered = globalFilter.length > 0;
+  const isFiltered = globalFilter.length > 0 || hasActiveFilters;
 
   return (
     <div className={`flex flex-col gap-4 ${className ?? ""}`}>
       {/* Toolbar */}
-      {(title || description || searchable || columnToggle || exportCsv || pagination) && (
+      {(title || description || searchable || columnToggle || exportCsv || pagination || filterFields.length > 0) && (
         <UIDataTableToolbar
           table={table}
           title={title}
@@ -105,14 +116,22 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
           pageSizeOptions={pageSizeOptions}
           totalCount={totalCount}
           selectedCount={selectedCount}
-          onClearSelection={() => table.resetRowSelection()}
+          onClearSelection={clearSelection}
+          bulkActions={bulkActions.map((action) => ({
+            ...action,
+            onClick: () => action.onClick(selectedRows, clearSelection),
+          }))}
+          filterFields={filterFields}
+          filterValues={filterValues}
+          onFilterChange={setFilter}
+          onClearFilters={clearFilters}
           leftContent={leftToolbarContent}
           rightContent={rightToolbarContent}
         />
       )}
 
       {/* Table */}
-      <div className="relative rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+      <div className="relative rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             {/* Header */}
@@ -120,6 +139,7 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
               table={table}
               sortable={sortable}
               columnPinning={columnPinning}
+              hasActions={hasActions}
             />
 
             {/* Body */}
@@ -130,7 +150,7 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
                 <BaseTableEmptyState
                   colSpan={totalColSpan}
                   isFiltered={isFiltered}
-                  custom={emptyState}
+                  custom={error ? <UIErrorState error={error} onRetry={onRetry} /> : emptyState}
                 />
               ) : (
                 rows.map((row) => (
@@ -154,7 +174,7 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
 
         {/* Loading overlay (server-side refetch) */}
         {loading && rows.length > 0 && (
-          <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
+          <div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center">
             <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
           </div>
         )}

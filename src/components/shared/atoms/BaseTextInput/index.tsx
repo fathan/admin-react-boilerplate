@@ -3,6 +3,7 @@ import {
   InputProps
 } from "@chakra-ui/react";
 import { UseFormRegisterReturn } from "react-hook-form";
+import { useFieldControlId } from "@/hooks/shared/useFieldControlId";
 
 type BaseTextInputProps = InputProps & {
   label?: string;
@@ -22,10 +23,12 @@ export function BaseTextInput({
   className,
   ...inputProps
 }: BaseTextInputProps) {
+  const id = useFieldControlId(name);
+
   return (
     <>
       <Input
-        id={name}
+        id={id}
         name={name}
         type={type}
         {...registration}

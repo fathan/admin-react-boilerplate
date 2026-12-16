@@ -397,6 +397,7 @@ export default function DocFormValidation() {
               isRequired
               multiple
               accept="image/*,application/pdf"
+              showPreview
             />
           </UIFormField>
 

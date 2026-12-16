@@ -18,10 +18,11 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppDataTableProps, DataTableColumnDef } from "@/types/datatable.types";
+import { AppDataTableProps, DataTableColumnDef, TableFilterValues } from "@/types/datatable.types";
+import { getFilterFields, matchesFilters } from "@/utils/table-filter.utils";
 
 export function useDataTable<TData extends object>({
-  data = [],
+  data: allData = [],
   columns,
   rowKey,
   searchable,
@@ -29,28 +30,91 @@ export function useDataTable<TData extends object>({
   pagination,
   defaultPageSize = 10,
   selectable,
-  multiSelect,
+  multiSelect: isMultiSelect,
+  bulkActions = [],
+  isRowSelectable,
   expandable,
   serverSide,
   totalRows,
   onParamsChange,
   onRowSelect,
+  filters = [],
   initialSorting = [],
   initialColumnVisibility = {},
   initialSearch = "",
 }: AppDataTableProps<TData>) {
+  const multiSelect = isMultiSelect || bulkActions.length > 0;
+
   /** ── State ────────────────────────────────────────────────────────────────── */
   const [globalFilter, setGlobalFilter] = useState(initialSearch);
+  const [filterValues, setFilterValues] = useState<TableFilterValues>({});
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(initialColumnVisibility);
   const [columnPinning, setColumnPinning] = useState<ColumnPinningState>({});
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  /**
+   * Baris terpilih beserta datanya. Datanya ikut disimpan karena di mode server-side,
+   * baris dari halaman lain sudah tidak ada di `data`.
+   */
+  const [selectedRows, setSelectedRows] = useState<Record<string, TData>>({});
+  const rowSelection = useMemo<RowSelectionState>(
+    () => Object.fromEntries(Object.keys(selectedRows).map((id) => [id, true])),
+    [selectedRows]
+  );
+  const clearSelection = useCallback(() => setSelectedRows({}), []);
   const [expanded, setExpanded] = useState<ExpandedState>({});
   const [pagination_, setPagination] = useState<PaginationState>({
     pageIndex: 0,
     pageSize: defaultPageSize,
   });
+
+  /**
+   * Hasil pencarian dan filter baru selalu dimulai dari halaman pertama. Pilihan baris
+   * dikosongkan, supaya aksi massal tidak mengenai baris yang sudah tidak terlihat.
+   */
+  const startNewResult = useCallback(() => {
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+    clearSelection();
+  }, [clearSelection]);
+
+  const handleGlobalFilterChange = useCallback(
+    (value: string) => {
+      setGlobalFilter(value);
+      startNewResult();
+    },
+    [startNewResult]
+  );
+
+  /** Filter. Nilai kosong berarti filter dihapus */
+  const hasActiveFilters = Object.keys(filterValues).length > 0;
+
+  const updateFilters = (values: TableFilterValues) => {
+    setFilterValues(values);
+    startNewResult();
+  };
+
+  const setFilter = (key: string, value: string) => {
+    const { [key]: _removed, ...others } = filterValues;
+    updateFilters(value ? { ...others, [key]: value } : others);
+  };
+
+  const data = useMemo(
+    () =>
+      serverSide || !hasActiveFilters
+        ? allData
+        : allData.filter((row) => matchesFilters(row, filters, filterValues)),
+    [allData, serverSide, hasActiveFilters, filters, filterValues]
+  );
+
+  /** Pindah ke halaman terakhir yang masih ada, mis. setelah baris terakhir dihapus */
+  useEffect(() => {
+    if (!serverSide || !totalRows) return;
+
+    const lastPageIndex = Math.ceil(totalRows / pagination_.pageSize) - 1;
+    if (pagination_.pageIndex > lastPageIndex) {
+      setPagination((prev) => ({ ...prev, pageIndex: lastPageIndex }));
+    }
+  }, [serverSide, totalRows, pagination_.pageIndex, pagination_.pageSize]);
 
   /** Debounce search untuk server-side */
   const searchDebounceRef = useRef<ReturnType<typeof setTimeout>>();
@@ -97,7 +161,7 @@ export function useDataTable<TData extends object>({
     if (multiSelect) {
       result.push({
         id: "__select__",
-        size: 48,
+        size: 28,
         enableSorting: false,
         hideFromToggle: true,
         header: ({ table }) => (
@@ -127,7 +191,7 @@ export function useDataTable<TData extends object>({
     } else if (selectable) {
       result.push({
         id: "__select__",
-        size: 48,
+        size: 28,
         enableSorting: false,
         hideFromToggle: true,
         header: () => null,
@@ -136,7 +200,7 @@ export function useDataTable<TData extends object>({
             type="radio"
             checked={row.getIsSelected()}
             onChange={() => {
-              setRowSelection({ [row.id]: true });
+              setSelectedRows({ [row.id]: row.original });
             }}
             onClick={(e) => e.stopPropagation()}
             className="w-4 h-4 border-gray-300 text-blue-600 cursor-pointer"
@@ -172,14 +236,26 @@ export function useDataTable<TData extends object>({
       : undefined,
     getRowId: (row) => String(row[rowKey]),
     getRowCanExpand: () => !!expandable,
-    enableRowSelection: multiSelect || selectable,
+    enableRowSelection: (row) =>
+      !!(multiSelect || selectable) && (isRowSelectable?.(row.original) ?? true),
     enableMultiRowSelection: multiSelect,
-    onGlobalFilterChange: setGlobalFilter,
+    onGlobalFilterChange: handleGlobalFilterChange,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onColumnPinningChange: setColumnPinning,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: (updater) => {
+      const next = typeof updater === "function" ? updater(rowSelection) : updater;
+      const rowsById = new Map(data.map((row) => [String(row[rowKey]), row]));
+
+      setSelectedRows((prev) =>
+        Object.fromEntries(
+          Object.keys(next)
+            .filter((id) => next[id])
+            .map((id) => [id, prev[id] ?? rowsById.get(id)!])
+        )
+      );
+    },
     onExpandedChange: setExpanded,
     onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
@@ -192,11 +268,8 @@ export function useDataTable<TData extends object>({
   /** ── Notify parent saat row selection berubah ─────────────────────────────── */
   useEffect(() => {
     if (!onRowSelect) return;
-    const selectedRows = table
-      .getSelectedRowModel()
-      .rows.map((r) => r.original);
-    onRowSelect(selectedRows);
-  }, [rowSelection]);
+    onRowSelect(Object.values(selectedRows));
+  }, [selectedRows]);
 
   /** ── Server-side: notify parent saat params berubah ──────────────────────── */
   useEffect(() => {
@@ -209,11 +282,12 @@ export function useDataTable<TData extends object>({
         pageSize: pagination_.pageSize,
         search: globalFilter,
         sorting,
+        filters: hasActiveFilters ? filterValues : undefined,
       });
     }, 300);
 
     return () => clearTimeout(searchDebounceRef.current);
-  }, [pagination_.pageIndex, pagination_.pageSize, globalFilter, sorting, serverSide]);
+  }, [pagination_.pageIndex, pagination_.pageSize, globalFilter, sorting, filterValues, serverSide]);
 
   /** ── Export CSV ───────────────────────────────────────────────────────────── */
   const exportCsv = useCallback(
@@ -286,14 +360,21 @@ export function useDataTable<TData extends object>({
   );
 
   /** ── Computed values ──────────────────────────────────────────────────────── */
-  const selectedCount = Object.keys(rowSelection).length;
+  const selectedCount = Object.keys(selectedRows).length;
   const totalCount = serverSide ? (totalRows ?? 0) : table.getFilteredRowModel().rows.length;
 
   return {
     table,
     globalFilter,
-    setGlobalFilter,
+    setGlobalFilter: handleGlobalFilterChange,
+    filterFields: getFilterFields(filters),
+    filterValues,
+    hasActiveFilters,
+    setFilter,
+    clearFilters: () => updateFilters({}),
+    selectedRows: Object.values(selectedRows),
     selectedCount,
+    clearSelection,
     totalCount,
     exportCsv,
     exportPdf,

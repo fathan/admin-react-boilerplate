@@ -1,10 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import type { AuthUser } from '@/types/auth.types';
 
 type AuthState = {
   token: string | null;
-  user: any | null;
-  setAuth: (token: string, user: any) => void;
+  user: AuthUser | null;
+  setAuth: (token: string, user: AuthUser) => void;
   logout: () => void;
 };
 

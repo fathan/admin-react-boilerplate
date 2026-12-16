@@ -6,12 +6,15 @@ interface UIDataTableHeaderProps<TData> {
   table: Table<TData>;
   sortable?: boolean;
   columnPinning?: boolean;
+  /** Sediakan judul untuk kolom aksi di ujung kanan */
+  hasActions?: boolean;
 }
 
 function UIDataTableHeader<TData>({
   table,
   sortable,
   columnPinning,
+  hasActions = false,
 }: UIDataTableHeaderProps<TData>) {
   const getPinStyle = (header: Header<TData, unknown>): React.CSSProperties => {
     const col = header.column;
@@ -21,14 +24,13 @@ function UIDataTableHeader<TData>({
       left: col.getIsPinned() === "left" ? `${col.getStart("left")}px` : undefined,
       right: col.getIsPinned() === "right" ? `${col.getAfter("right")}px` : undefined,
       zIndex: 1,
-      backgroundColor: "white",
     };
   };
 
   return (
     <thead>
       {table.getHeaderGroups().map((headerGroup) => (
-        <tr key={headerGroup.id} className="border-b-2 border-gray-100">
+        <tr key={headerGroup.id} className="border-b-2 border-gray-100 dark:border-white/10">
           {headerGroup.headers.map((header) => {
             const canSort = sortable && header.column.getCanSort();
             const sorted = header.column.getIsSorted();
@@ -43,13 +45,17 @@ function UIDataTableHeader<TData>({
                   ...getPinStyle(header),
                 }}
                 className={`
-                  px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider
+                  relative ${header.column.id === "__select__" ? "pl-3" : "px-3"} py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider
                   select-none whitespace-nowrap
-                  ${isPinned ? "shadow-sm" : ""}
-                  ${canSort ? "cursor-pointer hover:text-gray-700 hover:bg-gray-50 transition-colors" : ""}
+                  ${isPinned ? "shadow-sm bg-white dark:bg-[#12110e]" : ""}
+                  ${
+                    canSort
+                      ? "cursor-pointer hover:text-gray-700 hover:bg-gray-50 dark:hover:text-gray-200 dark:hover:bg-white/5 transition-colors"
+                      : ""
+                  }
                 `}
               >
-                <div className="flex items-center gap-1 group">
+                <div className="flex items-center group">
                   {header.isPlaceholder ? null : (
                     <>
                       <span
@@ -60,7 +66,7 @@ function UIDataTableHeader<TData>({
                         {canSort && <BaseTableSortIcon direction={sorted} />}
                       </span>
 
-                      {/* Pin button */}
+                      {/* Pin button: melayang, supaya tidak menambah lebar kolom saat tak terlihat */}
                       {columnPinning && !["__select__", "__expand__", "__actions__"].includes(header.column.id) && (
                         <button
                           onClick={() => {
@@ -71,7 +77,8 @@ function UIDataTableHeader<TData>({
                             }
                           }}
                           className={`
-                            ml-auto opacity-0 group-hover:opacity-100 transition-opacity
+                            absolute right-0 top-1/2 -translate-y-1/2
+                            opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity
                             w-5 h-5 rounded flex items-center justify-center
                             ${isPinned ? "opacity-100 text-blue-500" : "text-gray-300 hover:text-gray-500"}
                           `}
@@ -88,6 +95,12 @@ function UIDataTableHeader<TData>({
               </th>
             );
           })}
+
+          {hasActions && (
+            <th className="md:sticky right-0 z-[1] bg-white dark:bg-[#12110e]">
+              <span className="sr-only">Actions</span>
+            </th>
+          )}
         </tr>
       ))}
     </thead>

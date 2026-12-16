@@ -23,6 +23,7 @@ export default function AttachmentsTab() {
           control={control}
           multiple
           accept="image/*"
+          showPreview
         />
       </UIFormField>
 

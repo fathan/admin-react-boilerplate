@@ -8,6 +8,9 @@ const BREADCRUMB_LABELS: Record<string, string> = {
   profile: "Profile",
 };
 
+// Bagian dari route `detail/:id` dan `update/:id`, tidak punya halaman sendiri.
+const SEGMENTS_WITHOUT_PAGE = ["detail", "update"];
+
 const formatSegment = (segment: string) => {
   return (
     BREADCRUMB_LABELS[segment] ||
@@ -44,6 +47,8 @@ const UIBreadcrumbs = ({ separator = "/" }) => {
                   <Breadcrumb.CurrentLink>
                     {formatSegment(segment)}
                   </Breadcrumb.CurrentLink>
+                ) : SEGMENTS_WITHOUT_PAGE.includes(segment) ? (
+                  formatSegment(segment)
                 ) : (
                   <Breadcrumb.Link asChild>
                     <Link to={to}>{formatSegment(segment)}</Link>

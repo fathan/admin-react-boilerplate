@@ -9,3 +9,17 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect() {}
   };
 }
+
+// jsdom tidak punya Element.scrollTo; dibutuhkan Chakra Select saat dibuka.
+Element.prototype.scrollTo ??= () => undefined;
+
+// jsdom tidak punya matchMedia. Dianggap layar kecil: semua media query tidak cocok.
+window.matchMedia ??= (query) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+  }) as unknown as MediaQueryList;

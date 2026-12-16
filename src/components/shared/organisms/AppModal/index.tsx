@@ -38,7 +38,7 @@ export const AppModal = ({
         <Dialog.Backdrop className="bg-black/40 backdrop-blur-sm" />
 
         <Dialog.Positioner>
-          <Dialog.Content className={`rounded-xl shadow-xl ${className}`}>
+          <Dialog.Content mx={size === "full" ? 0 : 4} minW={0} className={`rounded-xl shadow-xl ${className}`}>
             {showCloseButton && (
               <Dialog.CloseTrigger className="absolute right-4 top-4" />
             )}

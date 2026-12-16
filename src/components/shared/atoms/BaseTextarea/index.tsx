@@ -3,6 +3,7 @@ import {
   TextareaProps,
 } from "@chakra-ui/react";
 import { UseFormRegisterReturn } from "react-hook-form";
+import { useFieldControlId } from "@/hooks/shared/useFieldControlId";
 
 type BaseTextAreaProps = TextareaProps & {
   label?: string;
@@ -16,10 +17,12 @@ export function BaseTextArea({
   registration,
   ...textareaProps
 }: BaseTextAreaProps) {
+  const id = useFieldControlId(name);
+
   return (
     <>
       <Textarea
-        id={name}
+        id={id}
         name={name}
         {...registration}
         {...textareaProps}

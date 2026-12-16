@@ -17,6 +17,7 @@ import DocFormEditor from "@/pages/cms/Documentation/components/Form/components/
 import DocFormComplex from "@/pages/cms/Documentation/components/Form/components/FormComplex";
 import DocFormSelect2 from "@/pages/cms/Documentation/components/Form/components/Select2";
 import DocFormDatePicker from "@/pages/cms/Documentation/components/Form/components/DatePicker";
+import DocFormUnsavedChanges from "@/pages/cms/Documentation/components/Form/components/UnsavedChanges";
 
 import DocMiscAvatar from "@/pages/cms/Documentation/components/Misc/components/Avatar";
 import DocMiscBadge from "@/pages/cms/Documentation/components/Misc/components/Badge";
@@ -74,6 +75,8 @@ import DocTableDatatable from "@/pages/cms/Documentation/components/Table/compon
 import DocTableDatatableClientSide from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ClientSide";
 import DocTableDatatableServerSide from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ServerSide";
 import DocTableDatatableColMixin from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ColMixin";
+import DocTableDatatableFilter from "@/pages/cms/Documentation/components/Table/components/Datatable/components/Filter";
+import DocTableDatatableBulkAction from "@/pages/cms/Documentation/components/Table/components/Datatable/components/BulkAction";
 
 import DocOther from "@/pages/cms/Documentation/components/Other";
 import DocOtherDialog from "@/pages/cms/Documentation/components/Other/components/Dialog";
@@ -84,6 +87,9 @@ import DocOtherMenu from "@/pages/cms/Documentation/components/Other/components/
 import DocOtherHoverCard from "@/pages/cms/Documentation/components/Other/components/HoverCard";
 import DocOtherSearchField from "@/pages/cms/Documentation/components/Other/components/SearchField";
 import DocOtherDrawer from "@/pages/cms/Documentation/components/Other/components/Drawer";
+import DocOtherPdfPreview from "@/pages/cms/Documentation/components/Other/components/PdfPreview";
+import DocOtherImageGallery from "@/pages/cms/Documentation/components/Other/components/ImageGallery";
+import DocOtherImportExcel from "@/pages/cms/Documentation/components/Other/components/ImportExcel";
 
 import DocIntegrationApi from "@/pages/cms/Documentation/components/IntegrationApi";
 import DocIntegrationApiList from "@/pages/cms/Documentation/components/IntegrationApi/List";
@@ -190,6 +196,10 @@ export const documentationRoutes = {
         {
           path: "datepicker",
           element: <DocFormDatePicker />
+        },
+        {
+          path: "unsaved-changes",
+          element: <DocFormUnsavedChanges />
         }
       ]
     },
@@ -256,6 +266,14 @@ export const documentationRoutes = {
             {
               path: "col-mixin",
               element: <DocTableDatatableColMixin />
+            },
+            {
+              path: "filter",
+              element: <DocTableDatatableFilter />
+            },
+            {
+              path: "bulk-action",
+              element: <DocTableDatatableBulkAction />
             }
           ]
         }
@@ -481,6 +499,18 @@ export const documentationRoutes = {
         {
           path: "drawer",
           element: <DocOtherDrawer />
+        },
+        {
+          path: "pdf-preview",
+          element: <DocOtherPdfPreview />
+        },
+        {
+          path: "image-gallery",
+          element: <DocOtherImageGallery />
+        },
+        {
+          path: "import-excel",
+          element: <DocOtherImportExcel />
         }
       ]
     }

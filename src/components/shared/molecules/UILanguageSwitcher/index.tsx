@@ -10,7 +10,14 @@ import { useLanguage } from "@/hooks/shared/useLanguage";
  * @example
  * <UILanguageSwitcher />
  */
-const UILanguageSwitcher: React.FC = () => {
+interface UILanguageSwitcherProps {
+  /** Sisi dropdown yang sejajar dengan tombol. Default: `"end"` (kanan). */
+  align?: "start" | "end";
+  /** Arah dropdown terbuka. Default: `"down"`. */
+  direction?: "up" | "down";
+}
+
+const UILanguageSwitcher: React.FC<UILanguageSwitcherProps> = ({ align = "end", direction = "down" }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { currentOption, languages, switchLanguage, isActive } = useLanguage();
@@ -46,7 +53,9 @@ const UILanguageSwitcher: React.FC = () => {
 
           <div
             role="listbox"
-            className="absolute right-0 top-full mt-1.5 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1.5 overflow-hidden"
+            className={`absolute w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1.5 overflow-hidden ${
+              align === "end" ? "right-0" : "left-0"
+            } ${direction === "down" ? "top-full mt-1.5" : "bottom-full mb-1.5"}`}
           >
             {languages.map((lang) => (
               <button

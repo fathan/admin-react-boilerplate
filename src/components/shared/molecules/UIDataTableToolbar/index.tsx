@@ -1,9 +1,14 @@
 import { useRef, useState } from "react";
 import { Button } from "@chakra-ui/react";
 import { Table } from "@tanstack/react-table";
+import {
+  UIDataTableActiveFilters,
+  UIDataTableFilterButton,
+} from "@/components/shared/molecules/UIDataTableFilter";
 import UIDropdownMenu from "@/components/shared/molecules/UIDropdownMenu";
 
-import { DataTableColumnDef } from "@/types/datatable.types";
+import { DataTableColumnDef, TableFilterValues } from "@/types/datatable.types";
+import type { FilterField } from "@/utils/table-filter.utils";
 
 // import BaseTablePerPage from "@/components/shared/atoms/BaseTablePerPage";
 import BaseTableSearchInput from "@/components/shared/atoms/BaseTableSearchInput";
@@ -11,6 +16,8 @@ import { LuDownload } from "react-icons/lu";
 import { Columns } from "lucide-react";
 
 interface UIDataTableToolbarProps<TData> {
+  /** Tampil selama ada baris yang dicentang */
+  bulkActions?: { label: string; icon?: React.ReactNode; colorPalette?: string; onClick: () => void }[];
   table: Table<TData>;
   title?: string;
   description?: string;
@@ -29,6 +36,10 @@ interface UIDataTableToolbarProps<TData> {
   totalCount: number;
   selectedCount: number;
   onClearSelection?: () => void;
+  filterFields?: FilterField[];
+  filterValues?: TableFilterValues;
+  onFilterChange: (key: string, value: string) => void;
+  onClearFilters: () => void;
   leftContent?: React.ReactNode;
   rightContent?: React.ReactNode;
 }
@@ -53,6 +64,11 @@ function UIDataTableToolbar<TData>({
   leftContent,
   rightContent,
   onClearSelection,
+  bulkActions = [],
+  filterFields = [],
+  filterValues = {},
+  onFilterChange,
+  onClearFilters,
 }: UIDataTableToolbarProps<TData>) {
   const [columnToggleOpen, setColumnToggleOpen] = useState(false);
   const toggleRef = useRef<HTMLDivElement>(null);
@@ -65,12 +81,38 @@ function UIDataTableToolbar<TData>({
         !(col.columnDef as DataTableColumnDef<TData>).hideFromToggle
     );
 
+  const hasBulkActions = bulkActions.length > 0;
+
+  const selectionBar = selectedCount > 0 && (
+    <div className="flex min-h-10 flex-wrap items-center gap-2 px-3 py-0.5 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 dark:bg-digital-blue-500/15 dark:border-digital-blue-500/30 dark:text-digital-blue-200">
+      <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+      </svg>
+      <span className="font-medium">{selectedCount} selected</span>
+      {bulkActions.map(({ label, icon, colorPalette = "gray", onClick }) => (
+        <Button key={label} size="xs" variant="subtle" colorPalette={colorPalette} onClick={onClick}>
+          {icon}
+          {label}
+        </Button>
+      ))}
+      <button
+        onClick={onClearSelection}
+        className="ml-1 text-blue-400 hover:text-blue-600 transition-colors"
+        aria-label="Clear selection"
+      >
+        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  );
+
   return (
     <div className="space-y-3">
       {/* Title & Description */}
       {(title || description) && (
         <div className="mb-7">
-          {title && <h2 className="text-base font-semibold text-gray-800">{title}</h2>}
+          {title && <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">{title}</h2>}
           {description && <p className="text-sm text-gray-500 mt-0.5">{description}</p>}
         </div>
       )}
@@ -87,30 +129,24 @@ function UIDataTableToolbar<TData>({
             />
           )}
 
-          {/* Selected badge */}
-          {selectedCount > 0 && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-              </svg>
-              <span className="font-medium">{selectedCount} selected</span>
-              <button
-                onClick={onClearSelection}
-                className="ml-1 text-blue-400 hover:text-blue-600 transition-colors"
-                aria-label="Clear selection"
-              >
-                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+          {filterFields.length > 0 && (
+            <UIDataTableFilterButton
+              fields={filterFields}
+              values={filterValues}
+              onChange={onFilterChange}
+              onClear={onClearFilters}
+            />
           )}
+
+          {!hasBulkActions && selectionBar}
 
           {leftContent}
         </div>
 
         {/* Right: per page + column toggle + export */}
-        <div className="flex items-center gap-2">
+        {/* Aksi massal menggantikan tombol ini, bukan menambah baris, supaya tabel tidak melompat */}
+        {hasBulkActions && selectionBar}
+        <div className={`flex-wrap items-center gap-2 ${hasBulkActions && selectedCount > 0 ? "hidden" : "flex"}`}>
           {/* {pagination && (
             <BaseTablePerPage
               value={table.getState().pagination.pageSize}
@@ -191,6 +227,8 @@ function UIDataTableToolbar<TData>({
           )}
         </div>
       </div>
+
+      <UIDataTableActiveFilters fields={filterFields} values={filterValues} onChange={onFilterChange} />
     </div>
   );
 }

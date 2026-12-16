@@ -38,16 +38,25 @@ function UIDataTableRow<TData>({
 
   const isSelected = row.getIsSelected();
   const isExpanded = row.getIsExpanded();
+  const isStriped = striped && row.index % 2 !== 0;
+
+  // Sel yang menempel (pin & aksi) butuh warna solid, karena sel lain lewat di baliknya.
+  const getStickyBackground = () => {
+    if (isSelected) return "bg-blue-50 dark:bg-[#111d33]";
+    return `${isStriped ? "bg-[#fbfcfc] dark:bg-[#191815]" : "bg-white dark:bg-[#12110e]"} ${
+      highlightOnHover ? "group-hover:bg-[#f9fbff] dark:group-hover:bg-[#1e1d1a]" : ""
+    }`;
+  };
 
   return (
     <>
       <tr
         onClick={() => onRowClick?.(row.original)}
         className={`
-          border-b border-gray-100 transition-colors
-          ${striped && row.index % 2 !== 0 ? "bg-gray-50/60" : "bg-white"}
-          ${highlightOnHover ? "hover:bg-blue-50/40" : ""}
-          ${isSelected ? "bg-blue-50 hover:bg-blue-50" : ""}
+          group border-b border-gray-100 dark:border-white/10 transition-colors
+          ${isStriped ? "bg-gray-50/60 dark:bg-white/[0.03]" : "bg-white dark:bg-transparent"}
+          ${highlightOnHover ? "hover:bg-blue-50/40 dark:hover:bg-white/5" : ""}
+          ${isSelected ? "bg-blue-50 hover:bg-blue-50 dark:bg-digital-blue-500/15 dark:hover:bg-digital-blue-500/15" : ""}
           ${onRowClick ? "cursor-pointer" : ""}
         `}
       >
@@ -62,9 +71,10 @@ function UIDataTableRow<TData>({
                 left: isPinned === "left" ? `${cell.column.getStart("left")}px` : undefined,
                 right: isPinned === "right" ? `${cell.column.getAfter("right")}px` : undefined,
                 zIndex: isPinned ? 1 : undefined,
-                backgroundColor: isPinned ? (isSelected ? "#eff6ff" : "white") : undefined,
               }}
-              className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap"
+              className={`${cell.column.id === "__select__" ? "pl-3" : "px-3"} py-3 text-sm text-gray-700 dark:text-gray-200 whitespace-nowrap ${
+                isPinned ? getStickyBackground() : ""
+              }`}
             >
               {flexRender(cell.column.columnDef.cell, cell.getContext())}
             </td>
@@ -73,7 +83,13 @@ function UIDataTableRow<TData>({
 
         {/* Row Actions */}
         {rowActions.length > 0 && (
-          <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
+          <td
+            // Menu aksi yang terbuka harus tampil di atas sel aksi baris berikutnya.
+            className={`md:sticky right-0 px-2 py-3 text-right transition-colors ${
+              dropdownOpen ? "z-20" : "z-[1]"
+            } ${getStickyBackground()}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-end gap-1">
               {/* Visible actions */}
               {visibleActions.map((action, i) => (
@@ -83,7 +99,7 @@ function UIDataTableRow<TData>({
                   disabled={action.isDisabled?.(row.original)}
                   title={action.label}
                   className={`
-                    flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium
+                    flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium
                     transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer
                     ${action.colorPalette === "red"
                       ? "text-white bg-red-600 hover:bg-red-500"

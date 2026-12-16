@@ -1,87 +1,63 @@
-import { useCallback, useState } from "react";
-import { Edit, Trash } from "lucide-react";
+import { useState } from "react";
+import { Edit, Plus, Trash, Upload, UserCheck, UserX } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { createColumns } from "@/types/createColumns";
-import { RowAction, ServerSideParams } from "@/types/datatable.types";
-import { User } from "@/types/user.types";
-
-import { useUsers } from "@/hooks/api/users";
-import { usePageTitle } from "@/hooks/shared/usePageTitle";
-
+import BaseButton from "@/components/shared/atoms/BaseButton";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
-
+import { useBulkUpdateUsers, useUsers } from "@/hooks/api/users";
+import { usePageTitle } from "@/hooks/shared/usePageTitle";
+import { useUserPermissions } from "@/hooks/shared/useUserPermissions";
+import { createColumns } from "@/types/createColumns";
+import { ROLE_LABELS, ROLES } from "@/types/auth.types";
+import { BulkAction, RowAction, ServerSideParams, TableFilter } from "@/types/datatable.types";
+import { User } from "@/types/user.types";
+import { formatDate } from "@/utils/date.utils";
+import DeleteUserDialog from "../components/DeleteUserDialog";
+import ImportUsersDialog from "../components/ImportUsersDialog";
+import { UserRoleBadge, UserStatusBadge } from "../components/UserBadges";
 
 // ─── Columns ──────────────────────────────────────────────────────────────────
 
 const columns = createColumns<User>({
-  id: { header: "ID", size: 60 },
+  id: { header: "ID", size: 44 },
   name: {
     header: "Name",
-    cell: (info) => (
+    cell: ({ row: { original: user } }) => (
       <div className="flex items-center gap-2.5">
         <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-          {info.row.original.name.charAt(0)}
+          {user.name.charAt(0)}
         </div>
-        <span className="font-medium text-gray-800">{info.getValue()}</span>
+        <Link to={`/users/detail/${user.id}`} className="font-medium hover:text-digital-blue-500 hover:underline">
+          {user.name}
+        </Link>
       </div>
     ),
   },
-  email: {
-    header: "Email",
-    cell: (info) => <span className="text-gray-500 text-sm">{info.getValue()}</span>,
-  },
-  // role: {
-  //   header: "Role",
-  //   cell: (info) => {
-  //     const role = info.getValue() as string;
-  //     const colors: Record<string, string> = {
-  //       admin: "bg-purple-100 text-purple-700",
-  //       editor: "bg-blue-100 text-blue-700",
-  //       viewer: "bg-gray-100 text-gray-600",
-  //     };
-  //     return (
-  //       <span className={`px-2 py-0.5 rounded-md text-xs font-medium capitalize ${colors[role]}`}>
-  //         {role}
-  //       </span>
-  //     );
-  //   },
-  // },
-  // status: {
-  //   header: "Status",
-  //   cell: (info) => {
-  //     const active = info.getValue() === "active";
-  //     return (
-  //       <div className="flex items-center gap-1.5">
-  //         <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300"}`} />
-  //         <span className={`text-xs font-medium capitalize ${active ? "text-green-700" : "text-gray-400"}`}>
-  //           {info.getValue()}
-  //         </span>
-  //       </div>
-  //     );
-  //   },
-  // },
+  email: { header: "Email" },
+  role: { header: "Role", size: 110, cell: ({ row }) => <UserRoleBadge role={row.original.role} /> },
+  status: { header: "Status", size: 90, cell: ({ row }) => <UserStatusBadge status={row.original.status} /> },
+  join_date: { header: "Joined", size: 110, cell: ({ row }) => formatDate(row.original.join_date) },
 });
 
-// ─── Row Actions ──────────────────────────────────────────────────────────────
+// ─── Filters ──────────────────────────────────────────────────────────────────
 
-const rowActions: RowAction<User>[] = [
+const filters: TableFilter[] = [
   {
-    label: "Edit",
-    icon: (
-      <Edit size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "yellow",
-    onClick: (row) => console.log("Edit:", row),
+    key: "role",
+    label: "Role",
+    type: "select",
+    options: ROLES.map((role) => ({ label: ROLE_LABELS[role], value: role })),
   },
   {
-    label: "Delete",
-    icon: (
-      <Trash size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "red",
-    isDisabled: (row) => row.role === "admin",
-    onClick: (row) => console.log("Delete:", row),
+    key: "status",
+    label: "Status",
+    type: "select",
+    options: [
+      { label: "Active", value: "active" },
+      { label: "Inactive", value: "inactive" },
+    ],
   },
+  { key: "join_date", label: "Joined", type: "dateRange" },
 ];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -89,6 +65,11 @@ const rowActions: RowAction<User>[] = [
 export default function CmsUsersList() {
   usePageTitle("Users");
 
+  const navigate = useNavigate();
+  const { canEdit, canDelete } = useUserPermissions();
+  const [deletion, setDeletion] = useState<{ users: User[]; onDeleted?: () => void }>({ users: [] });
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
   const [params, setParams] = useState<ServerSideParams>({
     page: 1,
     pageSize: 10,
@@ -96,42 +77,87 @@ export default function CmsUsersList() {
     sorting: [],
   });
 
-  const { data, isLoading, isFetching } = useUsers(params);
+  const { data, error, isFetching, refetch } = useUsers(params);
+  const { mutate: updateUsers } = useBulkUpdateUsers();
 
-  const handleParamsChange = useCallback((newParams: ServerSideParams) => {
-    setParams(newParams);
-  }, []);
+  const askToDelete = (users: User[], onDeleted?: () => void) => {
+    setDeletion({ users, onDeleted });
+    setIsDeleteOpen(true);
+  };
+
+  const setStatus = (status: User["status"]) => (users: User[], clearSelection: () => void) =>
+    updateUsers({ users, payload: { status } }, { onSuccess: clearSelection });
+
+  const bulkActions: BulkAction<User>[] = [
+    { label: "Activate", icon: <UserCheck />, onClick: setStatus("active") },
+    { label: "Deactivate", icon: <UserX />, onClick: setStatus("inactive") },
+    { label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete },
+  ];
+
+  const rowActions: RowAction<User>[] = [
+    {
+      label: "Edit",
+      icon: <Edit size={14} strokeWidth={2} className="w-3.5 h-3.5" />,
+      colorPalette: "yellow",
+      isDisabled: (user) => !canEdit(user),
+      onClick: (user) => navigate(`/users/update/${user.id}`),
+    },
+    {
+      label: "Delete",
+      icon: <Trash size={14} strokeWidth={2} className="w-3.5 h-3.5" />,
+      colorPalette: "red",
+      isDisabled: (user) => !canDelete(user),
+      onClick: (user) => askToDelete([user]),
+    },
+  ];
 
   return (
-    <>
-      <div className="bg-white dark:bg-[#12110e] rounded-2xl p-6 shadow-sm border border-gray-100">
-        <AppDataTable<User>
-          title=""
-          data={data?.data.data ?? []}
-          totalRows={data?.data.meta.total ?? 0}
-          loading={isLoading || isFetching}
-          columns={columns}
-          rowKey="id"
-          serverSide
-          onParamsChange={handleParamsChange}
-          searchable
-          searchPlaceholder="Search name or email..."
-          sortable
-          pagination
-          defaultPageSize={10}
-          pageSizeOptions={[10, 25, 50]}
-          columnToggle
-          exportCsv
-          exportPdf
-          // exportFilename="users.csv"
-          columnPinning
-          multiSelect
-          rowActions={rowActions}
-          maxVisibleRowActions={2}
-          highlightOnHover
-          onRowSelect={(rows) => console.log("Selected:", rows)}
-        />
-      </div>
-    </>
+    <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 dark:border-white/10 dark:bg-[#12110e]">
+      <AppDataTable<User>
+        data={data?.data.data ?? []}
+        totalRows={data?.data.meta.total ?? 0}
+        loading={isFetching}
+        error={error}
+        onRetry={() => void refetch()}
+        columns={columns}
+        rowKey="id"
+        serverSide
+        onParamsChange={setParams}
+        searchable
+        searchPlaceholder="Search name or email..."
+        filters={filters}
+        sortable
+        pagination
+        defaultPageSize={10}
+        pageSizeOptions={[10, 25, 50]}
+        columnToggle
+        exportCsv
+        exportPdf
+        columnPinning
+        rowActions={rowActions}
+        bulkActions={bulkActions}
+        // Akun sendiri dan role yang lebih tinggi tidak boleh ikut aksi massal
+        isRowSelectable={canDelete}
+        highlightOnHover
+        rightToolbarContent={
+          <>
+            <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/users/create")}>
+              Add user
+            </BaseButton>
+            <BaseButton variant="outline" leftIcon={<Upload />} onClick={() => setIsImportOpen(true)}>
+              Import
+            </BaseButton>
+          </>
+        }
+      />
+
+      <DeleteUserDialog
+        users={deletion.users}
+        onDeleted={deletion.onDeleted}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+      />
+      <ImportUsersDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+    </div>
   );
 }

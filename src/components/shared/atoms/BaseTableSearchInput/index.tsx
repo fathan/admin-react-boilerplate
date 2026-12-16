@@ -20,6 +20,8 @@ const BaseTableSearchInput: React.FC<BaseTableSearchInputProps> = ({
   }, [externalValue]);
 
   useEffect(() => {
+    if (value === externalValue) return;
+
     const timeout = setTimeout(() => onChange(value), debounce);
     return () => clearTimeout(timeout);
   }, [value]);

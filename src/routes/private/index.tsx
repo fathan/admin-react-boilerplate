@@ -1,8 +1,9 @@
 import { Navigate } from "react-router-dom";
 
 import CmsLayout from "@/components/layouts/CmsLayout";
-import GuestRoute from "../guards/GuestRoute";
-// import ProtectedRoute from "../guards/ProtectedRoute";
+import ErrorPage from "@/components/layouts/ErrorPage";
+import ProtectedRoute from "../guards/ProtectedRoute";
+import RoleRoute from "../guards/RoleRoute";
 
 import { dashboardRoutes } from "./dashboard.routes";
 import { documentationRoutes } from "./documentation.routes";
@@ -18,7 +19,7 @@ import { menusRoutes } from "./menus.routes";
 import { visitorsRoutes } from "./visitors.routes";
 
 export const privateRoutes = {
-  element: <GuestRoute />,
+  element: <ProtectedRoute />,
   children: [
     {
       path: "/",
@@ -28,18 +29,25 @@ export const privateRoutes = {
           index: true,
           element: <Navigate to="dashboard" replace />
         },
-        dashboardRoutes,
-        documentationRoutes,
-        usersRoutes,
-        postsRoutes,
-        pagesRoutes,
-        tagsRoutes,
-        rolesRoutes,
-        categoriesRoutes,
-        commentsRoutes,
-        mediasRoutes,
-        menusRoutes,
-        visitorsRoutes
+        {
+          element: <RoleRoute />,
+          // Di dalam CmsLayout, jadi menu tetap bisa dipakai saat sebuah halaman gagal.
+          errorElement: <ErrorPage />,
+          children: [
+            dashboardRoutes,
+            documentationRoutes,
+            usersRoutes,
+            postsRoutes,
+            pagesRoutes,
+            tagsRoutes,
+            rolesRoutes,
+            categoriesRoutes,
+            commentsRoutes,
+            mediasRoutes,
+            menusRoutes,
+            visitorsRoutes
+          ]
+        }
       ]
     }
   ]

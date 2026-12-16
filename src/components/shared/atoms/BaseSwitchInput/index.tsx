@@ -16,12 +16,14 @@ type BaseSwitchInputProps<T extends FieldValues> = {
   error?: string;
   helperText?: ReactNode;
   isRequired?: boolean;
+  disabled?: boolean;
 };
 
 export function BaseSwitchInput<T extends FieldValues>({
   label,
   name,
   control,
+  disabled = false,
 }: BaseSwitchInputProps<T>) {
 
   const { field } = useController({
@@ -35,6 +37,7 @@ export function BaseSwitchInput<T extends FieldValues>({
     <>
       <Switch.Root
         checked={field.value ?? false}
+        disabled={disabled}
         onCheckedChange={(e) => field.onChange(e.checked)}
       >
         <Switch.HiddenInput
