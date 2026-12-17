@@ -41,6 +41,14 @@ const menus: MenuItem[] = [
         label: "Icon Button",
         path: "button/icon-button",
       },
+      {
+        label: "Button Group",
+        path: "button/button-group",
+      },
+      {
+        label: "Floating Button",
+        path: "button/floating-button",
+      },
     ],
   },
   {
@@ -180,6 +188,10 @@ const menus: MenuItem[] = [
         path: "misc/badge",
       },
       {
+        label: "Chip",
+        path: "misc/chip",
+      },
+      {
         label: "Clipboard",
         path: "misc/clipboard",
       },
@@ -246,6 +258,22 @@ const menus: MenuItem[] = [
       {
         label: "Phone Input",
         path: "misc/phone-input",
+      },
+      {
+        label: "Password Strength Input",
+        path: "misc/password-strength-input",
+      },
+      {
+        label: "OTP Input",
+        path: "misc/otp-input",
+      },
+      {
+        label: "Text Truncate",
+        path: "misc/text-truncate",
+      },
+      {
+        label: "QR Code",
+        path: "misc/qr-code",
       },
       {
         label: "Progress Bar",
@@ -386,6 +414,22 @@ const menus: MenuItem[] = [
       {
         label: "Import Excel",
         path: "other/import-excel",
+      },
+      {
+        label: "Carousel",
+        path: "other/carousel",
+      },
+      {
+        label: "Marquee",
+        path: "other/marquee",
+      },
+      {
+        label: "Tree",
+        path: "other/tree",
+      },
+      {
+        label: "Tour",
+        path: "other/tour",
       }
     ]
   },
@@ -453,7 +497,7 @@ export default function Documentation() {
                     cursor="pointer"
                     onClick={() => navigate(node.id)}
                     bg={
-                      location.pathname.includes(node.id)
+                      location.pathname.endsWith(`/${node.id}`)
                         ? "blue.50"
                         : "transparent"
                     }
@@ -461,12 +505,12 @@ export default function Documentation() {
                     <LuFile />
                     <TreeView.ItemText
                       fontWeight={
-                        location.pathname.includes(node.id)
+                        location.pathname.endsWith(`/${node.id}`)
                           ? "semibold"
                           : "normal"
                       }
                       color={
-                        location.pathname.includes(node.id)
+                        location.pathname.endsWith(`/${node.id}`)
                           ? "blue.600"
                           : "gray.600"
                       }

@@ -10,10 +10,14 @@ import {
   isToday,
   startOfMonth,
   startOfWeek,
+  type Locale,
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import BaseIconButton from "@/components/shared/atoms/BaseIconButton";
+import { getHolidaysOn, type AppCalendarHoliday } from "./utils";
+
+export type { AppCalendarHoliday } from "./utils";
 
 export interface AppCalendarEvent {
   id: string;
@@ -34,14 +38,25 @@ export interface AppCalendarProps {
   weekStartsOn?: 0 | 1;
   /** Maksimal event yang ditampilkan per hari sebelum disingkat "+N". Default: `2`. */
   maxEventsPerDay?: number;
+  /** Hari libur nasional, cuti bersama, atau libur perusahaan. */
+  holidays?: AppCalendarHoliday[];
+  /** Hari libur mingguan: `0` = Minggu sampai `6` = Sabtu. Tanggalnya berwarna merah. Default: `[]`. */
+  weekendDays?: number[];
+  /** Tanggal `holidays` dan `weekendDays` tidak bisa dipilih. Default: `false`. */
+  disableHolidays?: boolean;
+  /** Tampilkan daftar libur bulan ini di bawah kalender. Default: `true`. */
+  showHolidayList?: boolean;
+  /** Bahasa tanggal dari `date-fns/locale`, mis. `id`. Default: Inggris. */
+  locale?: Locale;
   className?: string;
 }
 
+const HOLIDAY_CLASS = "text-red-600 dark:text-red-400";
 const WEEKDAY_REFERENCE = new Date(2024, 0, 1); // Senin, hanya untuk label header
 
 /**
  * Organism: kalender bulanan dengan navigasi bulan, pemilihan tanggal,
- * dan penanda event per hari. Dibangun dengan date-fns.
+ * penanda event per hari, dan hari libur. Dibangun dengan date-fns.
  */
 const AppCalendar = ({
   value,
@@ -50,6 +65,11 @@ const AppCalendar = ({
   events = [],
   weekStartsOn = 1,
   maxEventsPerDay = 2,
+  holidays = [],
+  weekendDays = [],
+  disableHolidays = false,
+  showHolidayList = true,
+  locale,
   className = "",
 }: AppCalendarProps) => {
   const [internal, setInternal] = useState<Date | null>(defaultValue);
@@ -67,6 +87,19 @@ const AppCalendar = ({
     const first = startOfWeek(WEEKDAY_REFERENCE, { weekStartsOn });
     return eachDayOfInterval({ start: first, end: new Date(first.getTime() + 6 * 86400000) });
   }, [weekStartsOn]);
+
+  const monthLabel = format(viewMonth, "MMMM yyyy", { locale });
+
+  const monthHolidays = holidays.flatMap((holiday) => {
+    const holidayDays = days.filter((day) => isSameMonth(day, viewMonth) && getHolidaysOn([holiday], day).length > 0);
+    const [first] = holidayDays;
+    const last = holidayDays[holidayDays.length - 1];
+    if (!first || !last) return [];
+
+    const range = `${isSameDay(first, last) ? "" : `${format(first, "d")}–`}${format(last, "d MMMM", { locale })}`;
+    return [{ ...holiday, first, range }];
+  });
+  monthHolidays.sort((a, b) => a.first.getTime() - b.first.getTime());
 
   const handleSelect = (day: Date) => {
     if (value === undefined) setInternal(day);
@@ -92,7 +125,7 @@ const AppCalendar = ({
             onClick={() => setViewMonth((m) => addMonths(m, 1))}
           />
         </div>
-        <h3 className="font-semibold text-gray-900">{format(viewMonth, "MMMM yyyy")}</h3>
+        <h3 className="font-semibold text-gray-900 dark:text-gray-100">{monthLabel}</h3>
         <button
           type="button"
           onClick={() => setViewMonth(startOfMonth(new Date()))}
@@ -102,10 +135,10 @@ const AppCalendar = ({
         </button>
       </div>
 
-      <div role="grid" aria-label={format(viewMonth, "MMMM yyyy")} className="grid grid-cols-7 gap-1">
+      <div role="grid" aria-label={monthLabel} className="grid grid-cols-7 gap-1">
         {weekdayLabels.map((day) => (
           <div key={day.toISOString()} role="columnheader" className="py-1 text-center text-xs font-medium text-gray-500">
-            {format(day, "EEE")}
+            {format(day, "EEE", { locale })}
           </div>
         ))}
 
@@ -115,25 +148,44 @@ const AppCalendar = ({
           const dayEvents = events.filter((event) => isSameDay(event.date, day));
           const shown = dayEvents.slice(0, maxEventsPerDay);
           const hidden = dayEvents.length - shown.length;
+          const dayHolidays = getHolidaysOn(holidays, day);
+          const isDayOff = dayHolidays.length > 0 || weekendDays.includes(day.getDay());
+          const isDisabled = disableHolidays && isDayOff;
+          const dayLabel = [
+            format(day, "PPP", { locale }),
+            ...(dayHolidays.length > 0 ? [`libur: ${dayHolidays.map((holiday) => holiday.name).join(", ")}`] : []),
+          ].join(", ");
 
           return (
             <button
               key={day.toISOString()}
               type="button"
-              aria-label={format(day, "PPP")}
+              aria-label={dayLabel}
               aria-pressed={isSelected}
+              disabled={isDisabled}
               onClick={() => handleSelect(day)}
               className={`flex flex-col items-stretch gap-0.5 min-h-[72px] rounded-md p-1 text-left text-sm transition-colors ${
-                isSelected ? "bg-blue-600 text-white" : "hover:bg-gray-100"
-              } ${inMonth ? "" : "opacity-40"}`}
+                isSelected ? "bg-blue-600 text-white" : isDisabled ? "bg-gray-50 dark:bg-white/5" : "hover:bg-gray-100 dark:hover:bg-white/10"
+              } ${isDisabled ? "cursor-not-allowed" : ""} ${inMonth ? "" : "opacity-40"}`}
             >
               <span
                 className={`self-end inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
                   isToday(day) && !isSelected ? "ring-1 ring-blue-500 font-semibold" : ""
-                }`}
+                } ${isDayOff && !isSelected ? HOLIDAY_CLASS : ""}`}
+                style={isSelected ? undefined : { color: dayHolidays[0]?.color }}
               >
                 {format(day, "d")}
               </span>
+              {dayHolidays.map((holiday) => (
+                <span
+                  key={holiday.name}
+                  title={holiday.name}
+                  className={`truncate px-1 text-[11px] ${isSelected ? "" : HOLIDAY_CLASS}`}
+                  style={isSelected ? undefined : { color: holiday.color }}
+                >
+                  {holiday.name}
+                </span>
+              ))}
               {shown.map((event) => (
                 <span
                   key={event.id}
@@ -149,6 +201,19 @@ const AppCalendar = ({
           );
         })}
       </div>
+
+      {showHolidayList && monthHolidays.length > 0 && (
+        <ul aria-label="Hari libur" className="flex flex-col gap-1 text-sm">
+          {monthHolidays.map(({ name, range, color }) => (
+            <li key={`${range}-${name}`} className="flex gap-3">
+              <span className={`w-32 shrink-0 ${HOLIDAY_CLASS}`} style={{ color }}>
+                {range}
+              </span>
+              <span>{name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };

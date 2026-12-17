@@ -9,6 +9,8 @@ import DocButtonActionButton from "@/pages/cms/Documentation/components/Button/c
 import DocButtonBasic from "@/pages/cms/Documentation/components/Button/components/Basic";
 import DocButtonCloseButton from "@/pages/cms/Documentation/components/Button/components/CloseButton";
 import DocButtonIconButton from "@/pages/cms/Documentation/components/Button/components/IconButton";
+import DocButtonGroup from "@/pages/cms/Documentation/components/Button/components/ButtonGroup";
+import DocButtonFloating from "@/pages/cms/Documentation/components/Button/components/FloatingButton";
 
 import DocForm from "@/pages/cms/Documentation/components/Form";
 import DocFormBasic from "@/pages/cms/Documentation/components/Form/components/FormBasic";
@@ -40,6 +42,10 @@ import DocMiscNikInput from "@/pages/cms/Documentation/components/Misc/component
 import DocMiscRupiahInput from "@/pages/cms/Documentation/components/Misc/components/RupiahInput";
 import DocMiscInputGroup from "@/pages/cms/Documentation/components/Misc/components/InputGroup";
 import DocMiscPhoneInput from "@/pages/cms/Documentation/components/Misc/components/PhoneInput";
+import DocMiscPasswordStrengthInput from "@/pages/cms/Documentation/components/Misc/components/PasswordStrengthInput";
+import DocMiscOtpInput from "@/pages/cms/Documentation/components/Misc/components/OtpInput";
+import DocMiscTextTruncate from "@/pages/cms/Documentation/components/Misc/components/TextTruncate";
+import DocMiscQrCode from "@/pages/cms/Documentation/components/Misc/components/QrCode";
 import DocMiscClipboard from "@/pages/cms/Documentation/components/Misc/components/Clipboard";
 import DocMiscImages from "@/pages/cms/Documentation/components/Misc/components/Images";
 import DocMiscLabel from "@/pages/cms/Documentation/components/Misc/components/Label";
@@ -90,6 +96,10 @@ import DocOtherDrawer from "@/pages/cms/Documentation/components/Other/component
 import DocOtherPdfPreview from "@/pages/cms/Documentation/components/Other/components/PdfPreview";
 import DocOtherImageGallery from "@/pages/cms/Documentation/components/Other/components/ImageGallery";
 import DocOtherImportExcel from "@/pages/cms/Documentation/components/Other/components/ImportExcel";
+import DocOtherCarousel from "@/pages/cms/Documentation/components/Other/components/Carousel";
+import DocOtherMarquee from "@/pages/cms/Documentation/components/Other/components/Marquee";
+import DocOtherTree from "@/pages/cms/Documentation/components/Other/components/Tree";
+import DocOtherTour from "@/pages/cms/Documentation/components/Other/components/Tour";
 
 import DocIntegrationApi from "@/pages/cms/Documentation/components/IntegrationApi";
 import DocIntegrationApiList from "@/pages/cms/Documentation/components/IntegrationApi/List";
@@ -134,6 +144,14 @@ export const documentationRoutes = {
         {
           path: "icon-button",
           element: <DocButtonIconButton />
+        },
+        {
+          path: "button-group",
+          element: <DocButtonGroup />
+        },
+        {
+          path: "floating-button",
+          element: <DocButtonFloating />
         }
       ]
     },
@@ -371,6 +389,22 @@ export const documentationRoutes = {
           element: <DocMiscPhoneInput />
         },
         {
+          path: "password-strength-input",
+          element: <DocMiscPasswordStrengthInput />
+        },
+        {
+          path: "otp-input",
+          element: <DocMiscOtpInput />
+        },
+        {
+          path: "text-truncate",
+          element: <DocMiscTextTruncate />
+        },
+        {
+          path: "qr-code",
+          element: <DocMiscQrCode />
+        },
+        {
           path: "images",
           element: <DocMiscImages />
         },
@@ -511,6 +545,22 @@ export const documentationRoutes = {
         {
           path: "import-excel",
           element: <DocOtherImportExcel />
+        },
+        {
+          path: "carousel",
+          element: <DocOtherCarousel />
+        },
+        {
+          path: "marquee",
+          element: <DocOtherMarquee />
+        },
+        {
+          path: "tree",
+          element: <DocOtherTree />
+        },
+        {
+          path: "tour",
+          element: <DocOtherTour />
         }
       ]
     }

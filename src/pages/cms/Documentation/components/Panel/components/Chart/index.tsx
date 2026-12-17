@@ -1,80 +1,117 @@
-import { Stack } from "@chakra-ui/react";
+import { useState } from "react";
+import { Stack, Text } from "@chakra-ui/react";
 
-import AppChart from "@/components/shared/organisms/AppChart";
+import AppChart, { type AppChartPoint } from "@/components/shared/organisms/AppChart";
 import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
+import { DocPropsTable, type DocPropsRow } from "@/pages/cms/Documentation/components/Shared/DocPropsTable";
 
-const DAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun"];
+const YEARLY_SERIES = [
+  { name: "2025", values: [40, 55, 38, 62, 58, 70] },
+  { name: "2026", values: [48, 60, 52, 70, 75, 82] },
+];
+const CHANNELS = [
+  { label: "Online", value: 540 },
+  { label: "Toko", value: 310 },
+  { label: "Partner", value: 150 },
+];
+
+const rupiah = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const formatRupiah = (value: number) => rupiah.format(value);
+
+const PROPS_ROWS: DocPropsRow[] = [
+  { name: "type", type: '"line" | "area" | "bar" | "radar" | "pie" | "doughnut" | "polarArea"', defaultValue: "wajib diisi", note: "Jenis grafik." },
+  { name: "labels", type: "string[]", note: "Label kategori. Wajib untuk line, area, bar, dan radar." },
+  { name: "series", type: "AppChartSeries[]", note: "Satu atau lebih deret nilai. Wajib untuk line, area, bar, dan radar." },
+  { name: "data", type: "{ label, value, color? }[]", note: "Irisan grafik. Wajib untuk pie, doughnut, dan polarArea." },
+  { name: "isStacked", type: "boolean", defaultValue: "false", note: "Tumpuk semua series. Untuk line, area, dan bar." },
+  { name: "isHorizontal", type: "boolean", defaultValue: "false", note: "Batang mendatar." },
+  { name: "isSmooth", type: "boolean", defaultValue: "false", note: "Garis melengkung." },
+  { name: "height", type: "number", defaultValue: "280", note: "Tinggi dalam piksel. Lebar mengikuti kontainer." },
+  { name: "title", type: "string", note: "Judul di atas grafik." },
+  { name: "showLegend", type: "boolean", defaultValue: "true", note: "Tampilkan legenda. Klik legenda menyembunyikan series." },
+  { name: "legendPosition", type: '"top" | "right" | "bottom" | "left"', defaultValue: '"bottom"', note: "Posisi legenda." },
+  { name: "showGrid", type: "boolean", defaultValue: "true", note: "Tampilkan garis bantu." },
+  { name: "formatValue", type: "(value: number) => string", note: "Format angka di sumbu dan tooltip." },
+  { name: "onPointClick", type: "({ label, seriesName, value }) => void", note: "Dipanggil saat titik, batang, atau irisan diklik." },
+  { name: "options", type: "ChartOptions", note: "Opsi asli Chart.js, digabung dengan opsi bawaan." },
+  { name: "ariaLabel", type: "string", defaultValue: '"Grafik"', note: "Nama grafik untuk pembaca layar." },
+  { name: "className", type: "string", note: "Class tambahan." },
+];
+
+const SERIES_ROWS: DocPropsRow[] = [
+  { name: "name", type: "string", defaultValue: "wajib diisi", note: "Nama di legenda dan tooltip." },
+  { name: "values", type: "number[]", defaultValue: "wajib diisi", note: "Nilai per label, urutannya mengikuti labels." },
+  { name: "color", type: "string", defaultValue: "dari palet", note: "Warna CSS, mis. #ef4444." },
+  { name: "type", type: '"line" | "bar"', note: "Jenis khusus untuk series ini, untuk grafik kombinasi." },
+];
 
 const DocPanelChart = () => {
+  const [point, setPoint] = useState<AppChartPoint | null>(null);
+
   return (
     <Stack gap={6}>
       <DocExample
-        title="1. Line chart"
+        title="1. Line dan area"
         description={
           <>
-            Grafik garis untuk melihat tren. Isi <code>labels</code> untuk sumbu X dan <code>series</code> untuk
-            satu atau lebih garis. Setiap series punya <code>name</code> dan <code>values</code>.
+            <code>AppChart</code> memakai{" "}
+            <a href="https://www.chartjs.org/" target="_blank" rel="noreferrer" className="text-blue-600 underline">
+              Chart.js
+            </a>
+            . Arahkan kursor untuk melihat tooltip, dan klik legenda untuk menyembunyikan satu series.
           </>
         }
         code={`import AppChart from "@/components/shared/organisms/AppChart";
 
 <AppChart
   type="line"
-  labels={["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]}
+  labels={["Jan", "Feb", "Mar", "Apr", "Mei", "Jun"]}
   series={[
-    { name: "Penjualan", values: [120, 180, 150, 210, 260, 240, 300] },
-    { name: "Target", values: [150, 160, 170, 180, 190, 200, 210], color: "#ef4444" },
+    { name: "2025", values: [40, 55, 38, 62, 58, 70] },
+    { name: "2026", values: [48, 60, 52, 70, 75, 82] },
   ]}
-  ariaLabel="Grafik penjualan mingguan"
-/>`}
+  ariaLabel="Penjualan per bulan"
+/>
+
+<AppChart type="area" labels={labels} series={series} isSmooth />`}
       >
-        <AppChart
-          type="line"
-          labels={DAYS}
-          series={[
-            { name: "Penjualan", values: [120, 180, 150, 210, 260, 240, 300] },
-            { name: "Target", values: [150, 160, 170, 180, 190, 200, 210], color: "#ef4444" },
-          ]}
-          ariaLabel="Grafik penjualan mingguan"
-        />
+        <AppChart type="line" labels={MONTHS} series={YEARLY_SERIES} ariaLabel="Penjualan per bulan" />
+        <AppChart type="area" labels={MONTHS} series={YEARLY_SERIES} isSmooth ariaLabel="Penjualan per bulan, area" />
       </DocExample>
 
       <DocExample
-        title="2. Bar chart"
+        title="2. Bar"
         description={
           <>
-            Grafik batang untuk membandingkan nilai antar kategori. Gunakan beberapa series untuk membandingkan periode.
+            <code>isStacked</code> menumpuk series, dan <code>isHorizontal</code> membuat batang mendatar.
           </>
         }
-        code={`<AppChart
-  type="bar"
-  labels={["Jan", "Feb", "Mar", "Apr"]}
-  series={[
-    { name: "2025", values: [40, 55, 38, 62] },
-    { name: "2026", values: [48, 60, 52, 70] },
-  ]}
-/>`}
+        code={`<AppChart type="bar" labels={labels} series={series} />
+<AppChart type="bar" labels={labels} series={series} isStacked />
+<AppChart type="bar" labels={labels} series={series} isHorizontal />`}
       >
-        <AppChart
-          type="bar"
-          labels={["Jan", "Feb", "Mar", "Apr"]}
-          series={[
-            { name: "2025", values: [40, 55, 38, 62] },
-            { name: "2026", values: [48, 60, 52, 70] },
-          ]}
-        />
+        <AppChart type="bar" labels={MONTHS} series={YEARLY_SERIES} ariaLabel="Perbandingan 2025 dan 2026" />
+        <div className="grid gap-6 xl:grid-cols-2">
+          <AppChart type="bar" labels={MONTHS} series={YEARLY_SERIES} isStacked ariaLabel="Batang bertumpuk" />
+          <AppChart type="bar" labels={MONTHS} series={YEARLY_SERIES} isHorizontal ariaLabel="Batang mendatar" />
+        </div>
       </DocExample>
 
       <DocExample
-        title="3. Pie chart"
+        title="3. Pie, doughnut, dan polar area"
         description={
           <>
-            Diagram lingkaran untuk proporsi. Isi <code>data</code> dengan <code>label</code> dan <code>value</code>{" "}
-            untuk setiap irisan.
+            Isi <code>data</code> dengan irisannya. Legenda dan tooltip pie serta doughnut menampilkan persentase.
           </>
         }
         code={`<AppChart
-  type="pie"
+  type="doughnut"
   data={[
     { label: "Online", value: 540 },
     { label: "Toko", value: 310 },
@@ -82,51 +119,104 @@ const DocPanelChart = () => {
   ]}
 />`}
       >
-        <AppChart
-          type="pie"
-          data={[
-            { label: "Online", value: 540 },
-            { label: "Toko", value: 310 },
-            { label: "Partner", value: 150 },
-          ]}
-        />
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <AppChart type="pie" data={CHANNELS} title="Pie" ariaLabel="Penjualan per kanal, pie" />
+          <AppChart type="doughnut" data={CHANNELS} title="Doughnut" ariaLabel="Penjualan per kanal, doughnut" />
+          <AppChart type="polarArea" data={CHANNELS} title="Polar area" ariaLabel="Penjualan per kanal, polar area" />
+        </div>
       </DocExample>
 
       <DocExample
-        title="4. Warna, tinggi, dan legenda"
+        title="4. Radar dan kombinasi"
         description={
           <>
-            Warna default mengikuti palet. Timpa dengan <code>color</code> per series atau irisan. <code>height</code>{" "}
-            default 280 piksel. <code>showLegend={"{false}"}</code> menyembunyikan legenda.
+            Radar membandingkan beberapa aspek sekaligus. Isi <code>type</code> di salah satu series untuk menggabungkan
+            batang dan garis.
           </>
         }
-        code={`<AppChart type="bar" labels={labels} series={series} height={200} showLegend={false} />`}
+        code={`<AppChart type="radar" labels={["Kualitas", "Harga", "Layanan", "Kecepatan", "Desain"]} series={series} />
+
+<AppChart
+  type="bar"
+  labels={labels}
+  series={[
+    { name: "Penjualan", values: [48, 60, 52, 70, 75, 82] },
+    { name: "Target", values: [50, 55, 60, 65, 70, 75], type: "line", color: "#ef4444" },
+  ]}
+/>`}
+      >
+        <div className="grid gap-6 xl:grid-cols-2">
+          <AppChart
+            type="radar"
+            labels={["Kualitas", "Harga", "Layanan", "Kecepatan", "Desain"]}
+            series={[
+              { name: "Produk A", values: [8, 6, 7, 9, 7] },
+              { name: "Produk B", values: [6, 9, 8, 6, 5] },
+            ]}
+            ariaLabel="Perbandingan produk"
+          />
+          <AppChart
+            type="bar"
+            labels={MONTHS}
+            series={[
+              { name: "Penjualan", values: [48, 60, 52, 70, 75, 82] },
+              { name: "Target", values: [50, 55, 60, 65, 70, 75], type: "line", color: "#ef4444" },
+            ]}
+            ariaLabel="Penjualan dan target"
+          />
+        </div>
+      </DocExample>
+
+      <DocExample
+        title="5. Format angka dan klik"
+        description={
+          <>
+            <code>formatValue</code> mengubah angka di sumbu dan tooltip. <code>onPointClick</code> membawa data yang
+            diklik, mis. untuk membuka halaman rincian.
+          </>
+        }
+        code={`const rupiah = new Intl.NumberFormat("id-ID", {
+  style: "currency",
+  currency: "IDR",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+<AppChart
+  type="bar"
+  labels={labels}
+  series={[{ name: "Pendapatan", values: [12000000, 18500000, 15250000] }]}
+  formatValue={(value) => rupiah.format(value)}
+  onPointClick={({ label, value }) => openDetail(label, value)}
+/>`}
       >
         <AppChart
           type="bar"
-          labels={["Q1", "Q2", "Q3"]}
-          series={[{ name: "Pendapatan", values: [30, 45, 38], color: "#10b981" }]}
-          height={200}
-          showLegend={false}
+          labels={["Jan", "Feb", "Mar"]}
+          series={[{ name: "Pendapatan", values: [12_000_000, 18_500_000, 15_250_000], color: "#10b981" }]}
+          formatValue={formatRupiah}
+          onPointClick={setPoint}
+          ariaLabel="Pendapatan per bulan"
         />
+        <Text fontSize="sm" color="gray.500">
+          {point ? `${point.seriesName}, ${point.label}: ${formatRupiah(point.value)}` : "Klik salah satu batang"}
+        </Text>
       </DocExample>
 
       <DocExample
-        title="5. Props"
-        description="Ringkasan props AppChart. Bentuk props bergantung pada type."
-        code={`type AppChartProps = {
-  height?: number;        // default 280
-  showLegend?: boolean;   // default true
-  ariaLabel?: string;     // default "Grafik"
-  className?: string;
-} & (
-  | { type: "line" | "bar"; labels: string[]; series: { name: string; values: number[]; color?: string }[] }
-  | { type: "pie"; data: { label: string; value: number; color?: string }[] }
-);`}
+        title="6. Parameter"
+        description="Semua props AppChart dan isi satu series."
+        code={`// Opsi Chart.js lain lewat options, mis. batas sumbu Y
+<AppChart type="line" labels={labels} series={series} options={{ scales: { y: { max: 100 } } }} />`}
       >
+        <DocPropsTable caption="Props AppChart" rows={PROPS_ROWS} />
+        <DocPropsTable caption="AppChartSeries" rows={SERIES_ROWS} />
         <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
-          <li>Grafik dibuat dengan SVG sendiri, tanpa library chart tambahan.</li>
-          <li>Pastikan jumlah <code>values</code> sama dengan jumlah <code>labels</code> agar garis dan batang sejajar.</li>
+          <li>Warna teks dan garis mengikuti mode terang/gelap.</li>
+          <li>
+            Isi grafik tidak terbaca oleh pembaca layar. Beri <code>ariaLabel</code> yang jelas, dan tampilkan angka
+            penting di teks atau tabel.
+          </li>
         </ul>
       </DocExample>
     </Stack>

@@ -10,6 +10,20 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   };
 }
 
+// Idem untuk IntersectionObserver; dibutuhkan UICarousel.
+globalThis.IntersectionObserver ??= class IntersectionObserver {
+  readonly root = null;
+  readonly rootMargin = "";
+  readonly scrollMargin = "";
+  readonly thresholds = [];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+};
+
 // jsdom tidak punya Element.scrollTo; dibutuhkan Chakra Select saat dibuka.
 Element.prototype.scrollTo ??= () => undefined;
 

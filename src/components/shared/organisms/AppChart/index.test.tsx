@@ -1,63 +1,29 @@
-import { screen } from "@testing-library/react"
-import { describe, it, expect } from "vitest"
-import AppChart, { CHART_PALETTE, niceMax } from "."
-import { renderWithProviders } from "@/test/test-utils"
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
-describe("niceMax", () => {
-  it("rounds the axis maximum up to a readable value", () => {
-    expect(niceMax(873)).toBe(1000)
-    expect(niceMax(42)).toBe(50)
-    expect(niceMax(0)).toBe(1)
-    expect(niceMax(3)).toBe(5)
-  })
-})
+import { renderWithProviders } from "@/test/test-utils";
+import AppChart from ".";
+
+// jsdom tidak punya canvas 2D. Isi grafik diuji lewat `buildChartConfig`.
+vi.mock("react-chartjs-2", () => ({
+  Chart: ({ type, "aria-label": ariaLabel }: { type: string; "aria-label": string }) => (
+    <canvas role="img" aria-label={ariaLabel} data-type={type} />
+  ),
+}));
 
 describe("AppChart", () => {
-  it("renders a line chart with a legend entry per series", () => {
+  it("draws a named chart", () => {
     renderWithProviders(
-      <AppChart
-        type="line"
-        labels={["Sen", "Sel", "Rab"]}
-        series={[
-          { name: "Penjualan", values: [10, 20, 15] },
-          { name: "Target", values: [12, 18, 20], color: "#ef4444" },
-        ]}
-      />
-    )
+      <AppChart type="line" labels={["Jan"]} series={[{ name: "A", values: [1] }]} ariaLabel="Grafik penjualan" />
+    );
 
-    expect(screen.getByRole("img", { name: "Grafik" })).toBeInTheDocument()
-    expect(screen.getByText("Penjualan")).toBeInTheDocument()
-    expect(screen.getByText("Target")).toBeInTheDocument()
-  })
+    expect(screen.getByRole("img", { name: "Grafik penjualan" })).toHaveAttribute("data-type", "line");
+  });
 
-  it("renders a bar chart and uses the palette when no color is given", () => {
-    const { container } = renderWithProviders(
-      <AppChart type="bar" labels={["A", "B"]} series={[{ name: "Q1", values: [5, 8] }]} />
-    )
+  it("shows a message when there is no data", () => {
+    renderWithProviders(<AppChart type="pie" data={[]} />);
 
-    const bars = container.querySelectorAll("rect")
-    expect(bars).toHaveLength(2)
-    expect(bars[0]).toHaveAttribute("fill", CHART_PALETTE[0])
-  })
-
-  it("renders pie percentages in the legend", () => {
-    renderWithProviders(
-      <AppChart
-        type="pie"
-        data={[
-          { label: "Online", value: 3 },
-          { label: "Offline", value: 1 },
-        ]}
-      />
-    )
-
-    expect(screen.getByText("Online (75%)")).toBeInTheDocument()
-    expect(screen.getByText("Offline (25%)")).toBeInTheDocument()
-  })
-
-  it("shows an empty message when there is no data", () => {
-    renderWithProviders(<AppChart type="pie" data={[{ label: "X", value: 0 }]} />)
-
-    expect(screen.getByText("Tidak ada data")).toBeInTheDocument()
-  })
-})
+    expect(screen.getByText("Tidak ada data")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+});

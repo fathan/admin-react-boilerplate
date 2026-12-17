@@ -112,20 +112,37 @@ const VisibilityTrigger = React.forwardRef<HTMLButtonElement, ButtonProps>(
 interface PasswordStrengthMeterProps extends StackProps {
   max?: number
   value: number
+  /**
+   * Text below the meter. Defaults to Low, Medium, or High based on the value.
+   */
+  label?: string
 }
 
 export const PasswordStrengthMeter = React.forwardRef<
   HTMLDivElement,
   PasswordStrengthMeterProps
 >(function PasswordStrengthMeter(props, ref) {
-  const { max = 4, value, ...rest } = props
-
-  const percent = (value / max) * 100
-  const { label, colorPalette } = getColorPalette(percent)
+  const defaults = getColorPalette((props.value / (props.max ?? 4)) * 100)
+  const {
+    max = 4,
+    value,
+    label = defaults.label,
+    colorPalette = defaults.colorPalette,
+    "aria-label": ariaLabel = "Password strength",
+    ...rest
+  } = props
 
   return (
     <Stack align="flex-end" gap="1" ref={ref} {...rest}>
-      <HStack width="full" {...rest}>
+      <HStack
+        width="full"
+        role="meter"
+        aria-label={ariaLabel}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={label || undefined}
+      >
         {Array.from({ length: max }).map((_, index) => (
           <Box
             key={index}
@@ -142,7 +159,9 @@ export const PasswordStrengthMeter = React.forwardRef<
           />
         ))}
       </HStack>
-      {label && <HStack textStyle="xs">{label}</HStack>}
+      <HStack textStyle="xs" minH="1lh" aria-live="polite">
+        {label}
+      </HStack>
     </Stack>
   )
 })

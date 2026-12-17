@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { Timeline, type TimelineRootProps } from "@chakra-ui/react";
 
 export type BaseTimelineStatus = "default" | "info" | "success" | "warning" | "error";
 
@@ -9,57 +10,67 @@ export interface BaseTimelineItem {
   /** Keterangan waktu, mis. `"12 Jan 2026, 10:30"`. */
   time?: string;
   status?: BaseTimelineStatus;
-  /** Ikon kustom di dalam penanda. Jika kosong, titik berwarna dipakai. */
+  /** Ikon atau angka di dalam penanda. Jika kosong, titik berwarna dipakai. */
   icon?: ReactNode;
+  /** Isi tambahan di bawah deskripsi, mis. kartu, gambar, atau tombol. */
+  content?: ReactNode;
 }
 
 export interface BaseTimelineProps {
   items: BaseTimelineItem[];
+  /** Gaya penanda. Default: `"solid"`. */
+  variant?: TimelineRootProps["variant"];
+  /** Ukuran penanda dan judul. Default: `"lg"`. */
+  size?: TimelineRootProps["size"];
+  /** Posisi isi terhadap garis. `alternate` bergantian kanan dan kiri. Default: `"end"`. */
+  contentPlacement?: "start" | "end" | "alternate";
   className?: string;
 }
 
-const markerClass: Record<BaseTimelineStatus, string> = {
-  default: "bg-gray-400",
-  info: "bg-blue-500",
-  success: "bg-green-500",
-  warning: "bg-yellow-500",
-  error: "bg-red-500",
+const COLOR_PALETTES: Record<BaseTimelineStatus, string> = {
+  default: "gray",
+  info: "blue",
+  success: "green",
+  warning: "yellow",
+  error: "red",
 };
 
 /**
  * Atom riwayat/aktivitas vertikal, mis. status pesanan atau log perubahan.
  */
-const BaseTimeline = ({ items, className = "" }: BaseTimelineProps) => {
+const BaseTimeline = ({
+  items,
+  variant = "solid",
+  size = "lg",
+  contentPlacement = "end",
+  className,
+}: BaseTimelineProps) => {
   return (
-    <ol className={`flex flex-col ${className}`}>
+    <Timeline.Root as="ol" variant={variant} size={size} className={className}>
       {items.map((item, index) => {
-        const status = item.status ?? "default";
-        const isLast = index === items.length - 1;
+        const isStart = contentPlacement === "start" || (contentPlacement === "alternate" && index % 2 === 1);
+        const spacer = contentPlacement === "alternate" && <Timeline.Content flex={1} aria-hidden />;
+        const content = (
+          <Timeline.Content flex={1} minW={0} gap={0.5} textAlign={isStart ? "end" : undefined}>
+            <Timeline.Title justifyContent={isStart ? "flex-end" : undefined}>{item.title}</Timeline.Title>
+            {item.description && <Timeline.Description textStyle="sm">{item.description}</Timeline.Description>}
+            {item.time && <Timeline.Description>{item.time}</Timeline.Description>}
+            {item.content && <div className="mt-2">{item.content}</div>}
+          </Timeline.Content>
+        );
 
         return (
-          <li key={item.id ?? index} className="relative flex gap-4 pb-6 last:pb-0">
-            {!isLast && (
-              <span
-                aria-hidden="true"
-                className="absolute left-[11px] top-6 bottom-0 w-px bg-gray-200"
-              />
-            )}
-            <span
-              className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white text-xs ${markerClass[status]}`}
-            >
-              {item.icon ?? null}
-            </span>
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <div className="font-medium text-gray-900">{item.title}</div>
-              {item.description && (
-                <div className="text-sm text-gray-600">{item.description}</div>
-              )}
-              {item.time && <div className="text-xs text-gray-400">{item.time}</div>}
-            </div>
-          </li>
+          <Timeline.Item key={item.id ?? index} as="li" colorPalette={COLOR_PALETTES[item.status ?? "default"]}>
+            {isStart ? content : spacer}
+            <Timeline.Connector>
+              <Timeline.Separator />
+              <Timeline.Indicator>{item.icon}</Timeline.Indicator>
+            </Timeline.Connector>
+            {isStart ? spacer : content}
+          </Timeline.Item>
         );
       })}
-    </ol>
+    </Timeline.Root>
   );
 };
 

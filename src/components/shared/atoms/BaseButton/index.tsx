@@ -13,14 +13,13 @@ export interface BaseButtonProps extends Omit<ButtonProps, "loading"> {
 }
 
 /**
- * Atom tombol utama. Wrapper tipis di atas Chakra `Button` dengan default
- * `variant="solid"` dan `size="md"`, plus dukungan ikon kiri/kanan dan loading.
+ * Atom tombol utama. Wrapper tipis di atas Chakra `Button`, plus dukungan ikon
+ * kiri/kanan dan loading. Default-nya `variant="solid"` dan `size="md"`, atau
+ * mengikuti `BaseButtonGroup` jika berada di dalamnya.
  * Semua prop Chakra `Button` tetap diteruskan, dan `ref` sudah diteruskan.
  */
 const BaseButton = forwardRef<HTMLButtonElement, BaseButtonProps>(function BaseButton(
   {
-    variant = "solid",
-    size = "md",
     leftIcon,
     rightIcon,
     isLoading = false,
@@ -33,8 +32,6 @@ const BaseButton = forwardRef<HTMLButtonElement, BaseButtonProps>(function BaseB
   return (
     <Button
       ref={ref}
-      variant={variant}
-      size={size}
       loading={isLoading}
       loadingText={loadingText}
       {...rest}
