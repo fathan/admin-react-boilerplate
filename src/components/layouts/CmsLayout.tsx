@@ -3,7 +3,12 @@ import { Outlet, ScrollRestoration } from "react-router-dom"
 import Header from "./Header"
 import Sidebar from "./Sidebar"
 import MobileSidebar from "./Sidebar/MobileSidebar"
+import AppIdleTimeout from "@/components/shared/organisms/AppIdleTimeout";
 import { useAppStore } from "@/stores/appStore";
+
+/** Logout otomatis setelah 15 menit tidak aktif, dengan peringatan 1 menit sebelumnya. */
+const IDLE_TIMEOUT_SECONDS = 15 * 60;
+const IDLE_PROMPT_SECONDS = 60;
 
 export default function CmsLayout() {
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
@@ -49,6 +54,8 @@ export default function CmsLayout() {
 
       {/* Halaman baru mulai dari atas; tombol Back kembali ke posisi sebelumnya */}
       <ScrollRestoration />
+
+      <AppIdleTimeout timeout={IDLE_TIMEOUT_SECONDS} promptBefore={IDLE_PROMPT_SECONDS} />
     </div>
   )
 }

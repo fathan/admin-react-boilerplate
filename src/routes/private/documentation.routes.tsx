@@ -38,7 +38,12 @@ import DocMiscTimePicker from "@/pages/cms/Documentation/components/Misc/compone
 import DocMiscColorPicker from "@/pages/cms/Documentation/components/Misc/components/ColorPicker";
 import DocMiscTimeline from "@/pages/cms/Documentation/components/Misc/components/Timeline";
 import DocMiscClock from "@/pages/cms/Documentation/components/Misc/components/Clock";
+import DocMiscRelativeTime from "@/pages/cms/Documentation/components/Misc/components/RelativeTime";
+import DocMiscCountdown from "@/pages/cms/Documentation/components/Misc/components/Countdown";
+import DocMiscPermissionGate from "@/pages/cms/Documentation/components/Misc/components/PermissionGate";
+import DocMiscNumberFormat from "@/pages/cms/Documentation/components/Misc/components/NumberFormat";
 import DocMiscNikInput from "@/pages/cms/Documentation/components/Misc/components/NikInput";
+import DocMiscNpwpInput from "@/pages/cms/Documentation/components/Misc/components/NpwpInput";
 import DocMiscRupiahInput from "@/pages/cms/Documentation/components/Misc/components/RupiahInput";
 import DocMiscInputGroup from "@/pages/cms/Documentation/components/Misc/components/InputGroup";
 import DocMiscPhoneInput from "@/pages/cms/Documentation/components/Misc/components/PhoneInput";
@@ -100,13 +105,20 @@ import DocOtherCarousel from "@/pages/cms/Documentation/components/Other/compone
 import DocOtherMarquee from "@/pages/cms/Documentation/components/Other/components/Marquee";
 import DocOtherTree from "@/pages/cms/Documentation/components/Other/components/Tree";
 import DocOtherTour from "@/pages/cms/Documentation/components/Other/components/Tour";
+import DocOtherIdleTimeout from "@/pages/cms/Documentation/components/Other/components/IdleTimeout";
 
 import DocIntegrationApi from "@/pages/cms/Documentation/components/IntegrationApi";
+import DocIntegrationApiOverview from "@/pages/cms/Documentation/components/IntegrationApi/Overview";
 import DocIntegrationApiList from "@/pages/cms/Documentation/components/IntegrationApi/List";
+import DocIntegrationApiDetail from "@/pages/cms/Documentation/components/IntegrationApi/Detail";
 import DocIntegrationApiCreate from "@/pages/cms/Documentation/components/IntegrationApi/Create";
 import DocIntegrationApiUpdate from "@/pages/cms/Documentation/components/IntegrationApi/Update";
+import DocIntegrationApiDelete from "@/pages/cms/Documentation/components/IntegrationApi/Delete";
 import DocIntegrationApiSendJsonData from "@/pages/cms/Documentation/components/IntegrationApi/SendJsonData";
 import DocIntegrationApiSendFormData from "@/pages/cms/Documentation/components/IntegrationApi/SendFormData";
+import DocIntegrationApiErrorHandling from "@/pages/cms/Documentation/components/IntegrationApi/ErrorHandling";
+import DocIntegrationApiCache from "@/pages/cms/Documentation/components/IntegrationApi/Cache";
+import DocIntegrationApiNewResource from "@/pages/cms/Documentation/components/IntegrationApi/NewResource";
 import DocStateManagement from "@/pages/cms/Documentation/components/StateManagement";
 import DocStateManagementBasic from "@/pages/cms/Documentation/components/StateManagement/components/Basic";
 import DocStateManagementPersistant from "@/pages/cms/Documentation/components/StateManagement/components/Persistant";
@@ -160,11 +172,19 @@ export const documentationRoutes = {
       element: <DocIntegrationApi />,
       children: [
         { index: true,
-          element: <Navigate to="list" replace />
+          element: <Navigate to="overview" replace />
+        },
+        {
+          path: "overview",
+          element: <DocIntegrationApiOverview />
         },
         {
           path: "list",
           element: <DocIntegrationApiList />
+        },
+        {
+          path: "detail",
+          element: <DocIntegrationApiDetail />
         },
         {
           path: "create",
@@ -175,12 +195,28 @@ export const documentationRoutes = {
           element: <DocIntegrationApiUpdate />
         },
         {
-          path: "send-form-data",
-          element: <DocIntegrationApiSendFormData />
+          path: "delete",
+          element: <DocIntegrationApiDelete />
         },
         {
           path: "send-json-data",
           element: <DocIntegrationApiSendJsonData />
+        },
+        {
+          path: "send-form-data",
+          element: <DocIntegrationApiSendFormData />
+        },
+        {
+          path: "error-handling",
+          element: <DocIntegrationApiErrorHandling />
+        },
+        {
+          path: "cache",
+          element: <DocIntegrationApiCache />
+        },
+        {
+          path: "new-resource",
+          element: <DocIntegrationApiNewResource />
         }
       ]
     },
@@ -373,8 +409,28 @@ export const documentationRoutes = {
           element: <DocMiscClock />
         },
         {
+          path: "relative-time",
+          element: <DocMiscRelativeTime />
+        },
+        {
+          path: "countdown",
+          element: <DocMiscCountdown />
+        },
+        {
+          path: "permission-gate",
+          element: <DocMiscPermissionGate />
+        },
+        {
+          path: "number-format",
+          element: <DocMiscNumberFormat />
+        },
+        {
           path: "nik-input",
           element: <DocMiscNikInput />
+        },
+        {
+          path: "npwp-input",
+          element: <DocMiscNpwpInput />
         },
         {
           path: "rupiah-input",
@@ -561,6 +617,10 @@ export const documentationRoutes = {
         {
           path: "tour",
           element: <DocOtherTour />
+        },
+        {
+          path: "idle-timeout",
+          element: <DocOtherIdleTimeout />
         }
       ]
     }

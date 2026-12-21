@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalProvider } from "@/providers/modal.providers";
 import { useAppStore } from "@/stores/appStore";
@@ -160,5 +160,23 @@ describe("page errors", () => {
     expect(router.state.location.pathname).toBe("/categories");
     expect(await screen.findByText("Isi kategori")).toBeInTheDocument();
     vi.restoreAllMocks();
+  });
+});
+
+describe("idle timeout", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("warns after 14 minutes without activity", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"], shouldAdvanceTime: true });
+    open("/dashboard");
+    expect(screen.queryByText("Sesi akan berakhir")).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(14 * 60 * 1000);
+    });
+
+    expect(await screen.findByText("Sesi akan berakhir")).toBeInTheDocument();
   });
 });

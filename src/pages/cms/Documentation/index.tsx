@@ -56,8 +56,16 @@ const menus: MenuItem[] = [
     path: "integration-api",
     children: [
       {
+        label: "Overview",
+        path: "integration-api/overview",
+      },
+      {
         label: "List",
         path: "integration-api/list",
+      },
+      {
+        label: "Detail",
+        path: "integration-api/detail",
       },
       {
         label: "Create",
@@ -68,12 +76,28 @@ const menus: MenuItem[] = [
         path: "integration-api/update",
       },
       {
-        label: "Send Form Data",
-        path: "integration-api/send-form-data",
+        label: "Delete",
+        path: "integration-api/delete",
       },
       {
         label: "Send Json Data",
         path: "integration-api/send-json-data",
+      },
+      {
+        label: "Send Form Data",
+        path: "integration-api/send-form-data",
+      },
+      {
+        label: "Error Handling",
+        path: "integration-api/error-handling",
+      },
+      {
+        label: "Cache & Query Keys",
+        path: "integration-api/cache",
+      },
+      {
+        label: "Resource Baru",
+        path: "integration-api/new-resource",
       },
     ],
   },
@@ -244,8 +268,28 @@ const menus: MenuItem[] = [
         path: "misc/clock",
       },
       {
+        label: "Relative Time",
+        path: "misc/relative-time",
+      },
+      {
+        label: "Countdown",
+        path: "misc/countdown",
+      },
+      {
+        label: "Permission Gate",
+        path: "misc/permission-gate",
+      },
+      {
+        label: "Number Format",
+        path: "misc/number-format",
+      },
+      {
         label: "NIK Input",
         path: "misc/nik-input",
+      },
+      {
+        label: "NPWP Input",
+        path: "misc/npwp-input",
       },
       {
         label: "Rupiah Input",
@@ -430,6 +474,10 @@ const menus: MenuItem[] = [
       {
         label: "Tour",
         path: "other/tour",
+      },
+      {
+        label: "Idle Timeout",
+        path: "other/idle-timeout",
       }
     ]
   },

@@ -14,6 +14,10 @@ export const getUserRole = (user: { role?: string } | null | undefined): Role =>
 export const hasAccess = (roles: Role[] | undefined, userRole: Role): boolean =>
   !roles?.length || roles.includes(userRole);
 
+/** `true` jika role setingkat atau lebih tinggi dari `minRole`, mis. admin memenuhi `minRole` editor. */
+export const isRoleAtLeast = (userRole: Role, minRole: Role): boolean =>
+  ROLES.indexOf(userRole) <= ROLES.indexOf(minRole);
+
 /** Role yang boleh diberikan user ini ke user lain: setingkat atau di bawahnya. */
 export const getAssignableRoles = (userRole: Role): Role[] => ROLES.slice(ROLES.indexOf(userRole));
 

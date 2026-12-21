@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { navGroups } from "@/components/layouts/Sidebar/menu";
-import { canAccessPath, canManageRole, getAssignableRoles, getUserRole, hasAccess } from "./access.utils";
+import { canAccessPath, canManageRole, getAssignableRoles, getUserRole, hasAccess, isRoleAtLeast } from "./access.utils";
 
 describe("getUserRole", () => {
   it("returns the role sent by the API", () => {
@@ -24,6 +24,14 @@ describe("hasAccess", () => {
   it("allows only the listed roles", () => {
     expect(hasAccess(["admin"], "admin")).toBe(true);
     expect(hasAccess(["admin"], "viewer")).toBe(false);
+  });
+});
+
+describe("isRoleAtLeast", () => {
+  it("accepts the same or a higher role", () => {
+    expect(isRoleAtLeast("editor", "editor")).toBe(true);
+    expect(isRoleAtLeast("superadmin", "editor")).toBe(true);
+    expect(isRoleAtLeast("viewer", "editor")).toBe(false);
   });
 });
 
