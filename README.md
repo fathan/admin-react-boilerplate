@@ -37,6 +37,10 @@ API tiruan hanya aktif di `npm run dev` dan tidak pernah ikut ke hasil build.
 
 ## Build Production
 
+Isi `VITE_API_URL` di `.env.production` dan `.env.staging` dengan alamat backend. Bawaannya `/api`, yang diteruskan
+ke backend oleh `nginx.conf`. Build dibatalkan kalau alamatnya localhost, atau `VITE_DEBUG` / `VITE_API_MOCK` masih
+`true`. Untuk build yang memakai backend lokal, jalankan `npm run build:dev`.
+
 ### 1. Build project:
 
 ```

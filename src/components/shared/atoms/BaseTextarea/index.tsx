@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import {
   Textarea,
   TextareaProps,
@@ -11,17 +12,18 @@ type BaseTextAreaProps = TextareaProps & {
   registration?: UseFormRegisterReturn;
 };
 
-export function BaseTextArea({
+export const BaseTextArea = forwardRef<HTMLTextAreaElement, BaseTextAreaProps>(function BaseTextArea({
   label,
   name,
   registration,
   ...textareaProps
-}: BaseTextAreaProps) {
+}, ref) {
   const id = useFieldControlId(name);
 
   return (
     <>
       <Textarea
+        ref={ref}
         id={id}
         name={name}
         {...registration}
@@ -29,4 +31,4 @@ export function BaseTextArea({
       />
     </>
   );
-}
+});

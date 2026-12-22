@@ -1,7 +1,6 @@
 import { act, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { Provider } from "@/components/ui/provider"
 import i18n from "@/i18n/config"
 import { renderWithProviders } from "@/test/test-utils"
 import BaseCountdown from "."
@@ -140,11 +139,7 @@ describe("BaseCountdown", () => {
     advance(4 * SECOND)
     expect(screen.getByText("0:06")).toBeInTheDocument()
 
-    rerender(
-      <Provider>
-        <BaseCountdown duration={30} />
-      </Provider>
-    )
+    rerender(<BaseCountdown duration={30} />)
     expect(screen.getByText("0:30")).toBeInTheDocument()
   })
 

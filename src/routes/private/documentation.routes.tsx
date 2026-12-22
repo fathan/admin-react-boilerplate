@@ -469,6 +469,10 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Skeleton"))
         },
         {
+          path: "loading-page",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/LoadingPage"))
+        },
+        {
           path: "loader-spiner",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/LoaderSpiner"))
         }
@@ -538,6 +542,10 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Calendar"))
         },
         {
+          path: "chat-bubble",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/ChatBubble"))
+        },
+        {
           path: "comment-thread",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/CommentThread"))
         },
@@ -585,6 +593,10 @@ export const documentationRoutes = {
         {
           path: "menu",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Menu"))
+        },
+        {
+          path: "hover-3d-card",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Hover3DCard"))
         },
         {
           path: "hover-card",

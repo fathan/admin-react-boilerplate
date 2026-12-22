@@ -2,7 +2,6 @@ import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { Provider } from "@/components/ui/provider"
 import i18n from "@/i18n/config"
 import { renderWithProviders } from "@/test/test-utils"
 import BaseNumberFormat from "."
@@ -148,11 +147,7 @@ describe("BaseNumberFormat", () => {
       frames(500)
       expect(screen.getByTestId("angka")).toHaveTextContent(/^100$/)
 
-      rerender(
-        <Provider>
-          <BaseNumberFormat value={200} animate={400} data-testid="angka" />
-        </Provider>
-      )
+      rerender(<BaseNumberFormat value={200} animate={400} data-testid="angka" />)
       frames(100)
       const moving = Number(screen.getByTestId("angka").querySelector("[aria-hidden]")?.textContent)
       expect(moving).toBeGreaterThan(100)

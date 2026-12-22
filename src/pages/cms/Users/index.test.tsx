@@ -90,7 +90,8 @@ describe("users list", () => {
     fireEvent.change(screen.getByLabelText("Joined to"), { target: { value: "2026-05-31" } });
 
     await waitFor(() => expect(screen.queryByRole("link", { name: "Dev Viewer" })).not.toBeInTheDocument());
-    expect(await findRow("Andi Pratama")).toBeInTheDocument();
+    // Baris bisa diganti saat data dimuat ulang, jadi dicari lagi di setiap percobaan
+    await waitFor(() => expect(screen.getByRole("link", { name: "Andi Pratama" })).toBeInTheDocument());
   });
 
   it("protects the signed-in user and higher roles", async () => {

@@ -65,3 +65,31 @@ body {
     animation: none;
   }
 }
+
+/* AppLoadingPage: isi muncul setelah jeda, dan logo berdenyut pelan. */
+.loading-page-content {
+  animation: loading-page-in 200ms ease-out both;
+}
+
+.loading-page-logo {
+  animation: loading-page-logo 1.6s ease-in-out infinite;
+}
+
+@keyframes loading-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes loading-page-logo {
+  50% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-page-logo {
+    animation: none;
+  }
+}

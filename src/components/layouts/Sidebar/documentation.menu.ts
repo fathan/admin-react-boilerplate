@@ -150,6 +150,7 @@ export const documentationMenu: NavChild[] = [
       { label: 'Calendar', path: '/documentations/panel/calendar' },
       { label: 'Card', path: '/documentations/panel/card' },
       { label: 'Chart', path: '/documentations/panel/chart' },
+      { label: 'Chat Bubble', path: '/documentations/panel/chat-bubble' },
       { label: 'Comment Thread', path: '/documentations/panel/comment-thread' },
       { label: 'Command Palette', path: '/documentations/panel/command-palette' },
       { label: 'Diff Viewer', path: '/documentations/panel/diff-viewer' },
@@ -199,6 +200,7 @@ export const documentationMenu: NavChild[] = [
         children: [
           { label: 'Empty Data', path: '/documentations/misc/empty-data' },
           { label: 'Loader Spiner', path: '/documentations/misc/loader-spiner' },
+          { label: 'Loading Page', path: '/documentations/misc/loading-page' },
           { label: 'Progress Bar', path: '/documentations/misc/progress-bar' },
           { label: 'Skeleton', path: '/documentations/misc/skeleton' },
           { label: 'Tooltip', path: '/documentations/misc/tooltip' },
@@ -222,6 +224,7 @@ export const documentationMenu: NavChild[] = [
       { label: 'Dialog', path: '/documentations/other/dialog' },
       { label: 'Drawer', path: '/documentations/other/drawer' },
       { label: 'Dropdown Menu', path: '/documentations/other/dropdown-menu' },
+      { label: 'Hover 3D Card', path: '/documentations/other/hover-3d-card' },
       { label: 'Hover Card', path: '/documentations/other/hover-card' },
       { label: 'Idle Timeout', path: '/documentations/other/idle-timeout' },
       { label: 'Image Cropper', path: '/documentations/other/image-cropper' },

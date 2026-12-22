@@ -114,5 +114,8 @@
     "vite": "^5.4.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.0.18"
+  },
+  "overrides": {
+    "lodash": "^4.18.1"
   }
 }
