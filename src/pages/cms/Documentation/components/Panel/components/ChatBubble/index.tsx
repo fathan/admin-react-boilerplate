@@ -73,6 +73,8 @@ const ROOM_PROPS: DocPropsRow[] = [
   { name: "typingUsers, onTyping", type: "ChatUser[], () => void", note: "Orang yang sedang mengetik, dan kabar bahwa pengguna mengetik." },
   { name: "members", type: "ChatUser[]", note: "Nama yang ditebalkan saat disebut dengan @." },
   { name: "firstUnreadId", type: "string", note: 'Letak batas "Pesan baru". Percakapan terbuka di sini.' },
+  { name: "focusMessageId", type: "string", note: "Gulir ke pesan ini dan sorot sebentar, mis. dari hasil pencarian." },
+  { name: "onBack", type: "() => void", note: "Tombol kembali ke daftar. Di UIChatLayout, hanya tampil di tempat sempit." },
   { name: "onLoadOlder, isLoadingOlder", type: "() => void, boolean", note: "Tombol untuk memuat pesan lama. Posisi gulir tidak bergeser." },
   { name: "isLoading", type: "boolean", defaultValue: "false", note: "Tampilkan skeleton." },
   { name: "inputProps", type: "object", note: "Pengaturan kolom tulis, mis. hasAttachments." },

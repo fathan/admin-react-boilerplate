@@ -151,6 +151,7 @@ export const documentationMenu: NavChild[] = [
       { label: 'Card', path: '/documentations/panel/card' },
       { label: 'Chart', path: '/documentations/panel/chart' },
       { label: 'Chat Bubble', path: '/documentations/panel/chat-bubble' },
+      { label: 'Chat List', path: '/documentations/panel/chat-list' },
       { label: 'Comment Thread', path: '/documentations/panel/comment-thread' },
       { label: 'Command Palette', path: '/documentations/panel/command-palette' },
       { label: 'Diff Viewer', path: '/documentations/panel/diff-viewer' },

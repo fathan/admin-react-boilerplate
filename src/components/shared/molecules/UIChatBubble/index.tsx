@@ -1,21 +1,17 @@
 import type { ReactNode } from "react";
 import { format, isValid } from "date-fns";
 import {
-  AlertCircle,
   Ban,
-  Check,
-  CheckCheck,
-  Clock,
   Forward,
   MoreHorizontal,
   Pin,
   Reply,
   SmilePlus,
   Star,
-  type LucideIcon,
 } from "lucide-react";
 
 import BaseAvatar from "@/components/shared/atoms/BaseAvatar";
+import BaseChatStatus, { type ChatStatus } from "@/components/shared/atoms/BaseChatStatus";
 import BaseLoadingDots from "@/components/shared/atoms/BaseLoadingDots";
 import UIChatAttachment, { type ChatAttachment } from "@/components/shared/molecules/UIChatAttachment";
 import UIDropdownMenu, { type UIDropdownMenuItem } from "@/components/shared/molecules/UIDropdownMenu";
@@ -25,7 +21,7 @@ import { QUICK_EMOJIS } from "@/components/shared/molecules/UIEmojiPicker/emojis
 import { ChatText } from "./ChatText";
 import { CollapsibleText } from "./CollapsibleText";
 
-export type ChatBubbleStatus = "sending" | "sent" | "delivered" | "read" | "failed";
+export type ChatBubbleStatus = ChatStatus;
 
 export interface ChatBubbleReaction {
   emoji: string;
@@ -86,14 +82,6 @@ export interface UIChatBubbleProps {
   className?: string;
 }
 
-const STATUS: Record<ChatBubbleStatus, { icon: LucideIcon; label: string; className: string }> = {
-  sending: { icon: Clock, label: "Mengirim", className: "" },
-  sent: { icon: Check, label: "Terkirim", className: "" },
-  delivered: { icon: CheckCheck, label: "Diterima", className: "" },
-  read: { icon: CheckCheck, label: "Dibaca", className: "text-digital-blue-600 dark:text-digital-blue-300" },
-  failed: { icon: AlertCircle, label: "Gagal dikirim", className: "text-red-600 dark:text-red-400" },
-};
-
 const ACTION_CLASS =
   "flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10";
 const MAX_READERS = 5;
@@ -138,7 +126,7 @@ const UIChatBubble = ({
   const isOutgoing = direction === "outgoing";
   const date = sentAt === undefined ? null : new Date(sentAt);
   const time = date && isValid(date) ? date : null;
-  const statusInfo = isOutgoing && status && !isDeleted ? STATUS[status] : null;
+  const visibleStatus = isOutgoing && !isDeleted ? status : undefined;
   const sender = isOutgoing ? "kamu" : author?.name;
 
   const hasMedia = !!media || attachments.length > 0;
@@ -330,7 +318,7 @@ const UIChatBubble = ({
           </div>
         )}
 
-        {!isTyping && (time || statusInfo || isEdited || isPinned || isStarred) && (
+        {!isTyping && (time || visibleStatus || isEdited || isPinned || isStarred) && (
           <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
             {isPinned && !isDeleted && (
               <span>
@@ -346,12 +334,7 @@ const UIChatBubble = ({
             )}
             {isEdited && !isDeleted && <span>Diedit</span>}
             {time && <time dateTime={time.toISOString()}>{format(time, "HH:mm")}</time>}
-            {statusInfo && (
-              <span className={`inline-flex items-center gap-1 ${statusInfo.className}`}>
-                <statusInfo.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className={status === "failed" ? "" : "sr-only"}>{statusInfo.label}</span>
-              </span>
-            )}
+            {visibleStatus && <BaseChatStatus status={visibleStatus} hasLabel={visibleStatus === "failed"} />}
             {status === "failed" && isOutgoing && onRetry && (
               <button type="button" onClick={onRetry} className="cursor-pointer font-medium underline">
                 Kirim ulang

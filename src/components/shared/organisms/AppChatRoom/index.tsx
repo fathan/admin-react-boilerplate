@@ -1,5 +1,5 @@
-import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { ArrowDown, Copy, Pencil, Pin, Reply, Search, Star, Trash2 } from "lucide-react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowLeft, Copy, Pencil, Pin, Reply, Search, Star, Trash2 } from "lucide-react";
 
 import BaseAvatar from "@/components/shared/atoms/BaseAvatar";
 import BaseButton from "@/components/shared/atoms/BaseButton";
@@ -30,6 +30,8 @@ export interface AppChatRoomProps {
   /** Keterangan di bawah judul, mis. `"Online"` atau `"5 anggota"`. */
   subtitle?: ReactNode;
   avatar?: string;
+  /** Tombol kembali ke daftar. Di dalam `UIChatLayout`, hanya tampil saat daftarnya tersembunyi. */
+  onBack?: () => void;
   /** Tombol tambahan di kanan atas. */
   headerActions?: ReactNode;
   /** Kosongkan untuk mode baca saja. */
@@ -50,6 +52,8 @@ export interface AppChatRoomProps {
   members?: ChatUser[];
   /** Batas "Pesan baru". Percakapan terbuka di pesan ini. */
   firstUnreadId?: string;
+  /** Gulir ke pesan ini dan sorot sebentar, mis. dari hasil pencarian di `AppChatList`. */
+  focusMessageId?: string;
   /** Jika diisi, tombol untuk memuat pesan lama tampil di atas. */
   onLoadOlder?: () => void;
   isLoadingOlder?: boolean;
@@ -82,6 +86,7 @@ const AppChatRoom = ({
   title,
   subtitle,
   avatar,
+  onBack,
   headerActions,
   onSend,
   onEdit,
@@ -95,6 +100,7 @@ const AppChatRoom = ({
   onTyping,
   members = [],
   firstUnreadId,
+  focusMessageId,
   onLoadOlder,
   isLoadingOlder = false,
   isLoading = false,
@@ -115,6 +121,10 @@ const AppChatRoom = ({
 
   const { listRef, contentRef, handleScroll, isAtBottom, newCount, highlightedId, scrollToBottom, scrollToMessage } =
     useChatScroll(messages, currentUser.id, firstUnreadId);
+
+  useEffect(() => {
+    if (focusMessageId) scrollToMessage(focusMessageId);
+  }, [focusMessageId, scrollToMessage]);
 
   const messagesById = useMemo(() => new Map(messages.map((message) => [message.id, message])), [messages]);
   const mentionNames = useMemo(() => members.map((member) => member.name), [members]);
@@ -265,6 +275,11 @@ const AppChatRoom = ({
       className={`flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#12110e] ${className}`}
     >
       <header className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-white/10">
+        {onBack && (
+          <span className="-ml-2 [@container_(min-width:44rem)]:hidden">
+            <BaseIconButton ariaLabel="Kembali ke daftar chat" size="sm" variant="ghost" icon={<ArrowLeft />} onClick={onBack} />
+          </span>
+        )}
         <BaseAvatar name={title} src={avatar} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold">{title}</h3>

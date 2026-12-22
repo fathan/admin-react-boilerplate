@@ -546,6 +546,10 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/ChatBubble"))
         },
         {
+          path: "chat-list",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/ChatList"))
+        },
+        {
           path: "comment-thread",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/CommentThread"))
         },

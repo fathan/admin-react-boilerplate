@@ -132,6 +132,33 @@ describe("AppChatRoom", () => {
     expect(screen.queryByRole("button", { name: "Ke pesan terbaru" })).not.toBeInTheDocument();
   });
 
+  it("scrolls to a message chosen elsewhere", () => {
+    const { update } = setup();
+    const log = screen.getByRole("log");
+    Object.defineProperties(log, {
+      scrollHeight: { configurable: true, value: 1000 },
+      clientHeight: { configurable: true, value: 200 },
+    });
+    vi.spyOn(log, "getBoundingClientRect").mockReturnValue({ top: 0 } as DOMRect);
+    const target = log.querySelector('[data-message-id="1"]');
+    if (!target) throw new Error("Pesan tidak ada");
+    vi.spyOn(target, "getBoundingClientRect").mockReturnValue({ top: -700 } as DOMRect);
+
+    update({ focusMessageId: "1" });
+    // Dari dasar (1000) naik 700, lalu 100 lagi supaya pesannya di tengah
+    expect(log.scrollTop).toBe(200);
+  });
+
+  it("shows a back button only when it has somewhere to go", async () => {
+    const onBack = vi.fn();
+    const { update } = setup();
+    expect(screen.queryByRole("button", { name: "Kembali ke daftar chat" })).not.toBeInTheDocument();
+
+    update({ onBack });
+    await userEvent.click(screen.getByRole("button", { name: "Kembali ke daftar chat" }));
+    expect(onBack).toHaveBeenCalled();
+  });
+
   it("is read only without callbacks", () => {
     setup({ onSend: undefined, onEdit: undefined, onDelete: undefined });
 
