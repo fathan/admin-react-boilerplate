@@ -83,6 +83,7 @@ const BaseRelativeTime = ({
         <time
           dateTime={result.date.toISOString()}
           // Supaya tooltip juga bisa dibuka dengan keyboard
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={showTooltip ? 0 : undefined}
         >
           {children ? children(result) : result.text}

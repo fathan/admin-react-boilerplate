@@ -82,7 +82,17 @@ const OrgNodeCard = ({ node, expanded }: { node: OrgNode; expanded: boolean }) =
       className={`w-56 rounded-xl border border-gray-200 bg-white p-4 shadow-sm ${
         onNodeClick ? "cursor-pointer hover:shadow-md" : ""
       }`}
+      role={onNodeClick ? "button" : undefined}
+      tabIndex={onNodeClick ? 0 : undefined}
+      aria-label={onNodeClick ? node.name : undefined}
       onClick={onNodeClick ? () => onNodeClick(node) : undefined}
+      onKeyDown={(event) => {
+        // Abaikan tombol yang ditekan di elemen lain di dalam kartu, mis. "Sembunyikan"
+        if (!onNodeClick || event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onNodeClick(node);
+      }}
     >
       {renderNode ? (
         renderNode(node)

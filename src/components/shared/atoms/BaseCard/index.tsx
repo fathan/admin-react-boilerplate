@@ -1,4 +1,4 @@
-import { ReactNode, FC } from "react";
+import { ReactNode, FC, KeyboardEvent } from "react";
 import { X } from "lucide-react"; // pastikan install lucide-react
 
 export interface BaseCardProps {
@@ -54,8 +54,20 @@ const BaseCard: FC<BaseCardProps> & {
     ? `cursor-pointer transform transition-all duration-300 ${ withHover ? 'hover:shadow-xl hover:scale-[1.02]' : '' }`
     : "";
 
+  const isInteractive = clickable && !!onClick;
+
+  // Enter dan Space bekerja seperti tombol, kecuali fokusnya di elemen lain di dalam kartu.
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+    event.preventDefault();
+    onClick?.();
+  };
+
   return (
     <div
+      role={isInteractive ? "button" : undefined}
+      tabIndex={isInteractive ? 0 : undefined}
+      onKeyDown={isInteractive ? handleKeyDown : undefined}
       className={`${variantClass} ${clickableClass} ${roundedClass} ${paddingClass} ${marginClass} ${className} relative`}
       onClick={clickable ? onClick : undefined}
     >

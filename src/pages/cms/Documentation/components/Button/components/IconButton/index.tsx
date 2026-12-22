@@ -1,4 +1,4 @@
-import { Stack, Text } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
 import { Plus, Save, Trash2, User, Users } from "lucide-react";
 
 import BaseIcon from "@/components/shared/atoms/BaseIcon";

@@ -9,6 +9,7 @@ export interface BaseLinkProps extends ChakraLinkProps {
   icon?: ReactNode; // icon optional
   iconPosition?: "left" | "right";
   variant?: "underline" | "plain";
+  /** Kosong berarti mengikuti ukuran teks di sekitarnya. */
   size?: "sm" | "md" | "lg";
   className?: string;
 }
@@ -20,7 +21,7 @@ const BaseLink: FC<BaseLinkProps> = ({
   icon,
   iconPosition = "left",
   variant = "plain",
-  size = "md",
+  size,
   className = "",
   ...rest
 }) => {
@@ -30,6 +31,7 @@ const BaseLink: FC<BaseLinkProps> = ({
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
       variant={variant}
+      textStyle={size}
       className={`inline-flex items-center space-x-1 text-blue-600 hover:text-blue-800 ${className}`}
       {...rest}
     >

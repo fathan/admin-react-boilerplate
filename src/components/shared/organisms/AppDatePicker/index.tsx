@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FocusEvent } from "react";
 import { Controller } from "react-hook-form";
 import {
   DatePicker,
@@ -87,10 +87,6 @@ const DatePickerCore = ({
     onChange?.(next);
   };
 
-  const handleFocusChange = (details: { focused: boolean }) => {
-    if (!details.focused) onBlur?.();
-  };
-
   const isUnavailable = isDateUnavailable
     ? (date: DateValue) => isDateUnavailable(toJsDate(date))
     : undefined;
@@ -100,7 +96,9 @@ const DatePickerCore = ({
     name,
     value: dateValues,
     onValueChange: handleValueChange,
-    onFocusChange: handleFocusChange,
+    onOpenChange: (details) => {
+      if (!details.open) onBlur?.();
+    },
     selectionMode,
     maxSelectedDates,
     min: min !== undefined ? toDateValue(min) : undefined,
@@ -167,6 +165,11 @@ const DatePickerCore = ({
     );
   };
 
+  // Field dianggap ditinggalkan saat fokus keluar dari input dan tombolnya, selama kalender tertutup.
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!api.open && !event.currentTarget.contains(event.relatedTarget)) onBlur?.();
+  };
+
   const clearValue = () => api.clearValue();
   // Tombol hapus hanya muncul ketika ada tanggal yang terisi
   const hasValue = dateValues.length > 0;
@@ -174,7 +177,7 @@ const DatePickerCore = ({
   return (
     <UIFormField label={label} error={error} helperText={helperText} isRequired={isRequired} className={className}>
       <DatePicker.RootProvider value={api} w="full">
-        <DatePicker.Control>
+        <DatePicker.Control onBlur={handleBlur}>
           {renderField()}
           <DatePicker.IndicatorGroup>
             {isClearable && hasValue && (

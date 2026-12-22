@@ -14,8 +14,6 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppDataTableProps, DataTableColumnDef, TableFilterValues } from "@/types/datatable.types";
@@ -334,9 +332,11 @@ export function useDataTable<TData extends object>({
 
   /** ── Export Pdf ───────────────────────────────────────────────────────── */
   const exportPdf = useCallback(
-    (filename = "document.pdf") => {
+    async (filename = "document.pdf") => {
+      // Library PDF besar, jadi baru diunduh saat export pertama.
+      const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
       const doc = new jsPDF();
-      
+
       autoTable(doc, {
         head: [
           table

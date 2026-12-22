@@ -58,13 +58,20 @@ function UIDataTableHeader<TData>({
                 <div className="flex items-center group">
                   {header.isPlaceholder ? null : (
                     <>
-                      <span
-                        onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
-                        className="flex items-center gap-1"
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {canSort && <BaseTableSortIcon direction={sorted} />}
-                      </span>
+                      {canSort ? (
+                        <button
+                          type="button"
+                          onClick={header.column.getToggleSortingHandler()}
+                          className="flex cursor-pointer items-center gap-1 uppercase tracking-wider"
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <BaseTableSortIcon direction={sorted} />
+                        </button>
+                      ) : (
+                        <span className="flex items-center gap-1">
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                        </span>
+                      )}
 
                       {/* Pin button: melayang, supaya tidak menambah lebar kolom saat tak terlihat */}
                       {columnPinning && !["__select__", "__expand__", "__actions__"].includes(header.column.id) && (

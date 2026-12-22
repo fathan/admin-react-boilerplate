@@ -50,7 +50,7 @@ const UILanguageSwitcher: React.FC<UILanguageSwitcherProps> = ({ align = "end", 
       {open && (
         <>
           {/* Backdrop */}
-          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div aria-hidden="true" className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
 
           <div
             role="listbox"

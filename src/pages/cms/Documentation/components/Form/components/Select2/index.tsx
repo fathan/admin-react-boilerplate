@@ -418,7 +418,7 @@ const [city, setCity] = useState<Select2Value>(null);
           placeholder={provinsi ? "Pilih kota" : "Pilih provinsi dulu"}
           options={CITY_OPTIONS}
           enabled={!!provinsi}
-          resetOn={provinsi?.value}
+          resetOn={Array.isArray(provinsi) ? undefined : provinsi?.value}
           value={kota}
           onChange={setKota}
         />

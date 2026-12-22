@@ -1,18 +1,17 @@
 import { Navigate } from "react-router-dom";
 
-import CmsMedia from "@/pages/cms/Media";
-import CmsMediaList from "@/pages/cms/Media/List";
+import { lazyPage } from "../lazyPage";
 
 export const mediasRoutes = {
   path: "media",
-  element: <CmsMedia />,
+  lazy: lazyPage(() => import("@/pages/cms/Media")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsMediaList />
+      lazy: lazyPage(() => import("@/pages/cms/Media/List"))
     },
   ]
 }

@@ -160,6 +160,8 @@ const AppCommandPalette = ({
                         {command.group}
                       </p>
                     )}
+                    {/* Fokus tetap di input; opsi dipilih lewat aria-activedescendant dan tombol panah */}
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus */}
                     <div
                       id={`command-${command.id}`}
                       role="option"

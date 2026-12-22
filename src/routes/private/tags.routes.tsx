@@ -1,18 +1,17 @@
 import { Navigate } from "react-router-dom";
 
-import CmsTags from "@/pages/cms/Tags";
-import CmsTagsList from "@/pages/cms/Tags/List";
+import { lazyPage } from "../lazyPage";
 
 export const tagsRoutes = {
   path: "tags",
-  element: <CmsTags />,
+  lazy: lazyPage(() => import("@/pages/cms/Tags")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsTagsList />
+      lazy: lazyPage(() => import("@/pages/cms/Tags/List"))
     },
   ]
 }

@@ -1,32 +1,29 @@
 import { Navigate } from "react-router-dom";
-import CmsUsers from "@/pages/cms/Users";
-import CmsUsersList from "@/pages/cms/Users/List";
-import CmsUsersCreate from "@/pages/cms/Users/Create";
-import CmsUsersUpdate from "@/pages/cms/Users/Update";
-import CmsUsersDetail from "@/pages/cms/Users/Detail";
+
+import { lazyPage } from "../lazyPage";
 
 export const usersRoutes = {
   path: "users",
-  element: <CmsUsers />,
+  lazy: lazyPage(() => import("@/pages/cms/Users")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsUsersList />
+      lazy: lazyPage(() => import("@/pages/cms/Users/List"))
     },
     {
       path: "create",
-      element: <CmsUsersCreate />
+      lazy: lazyPage(() => import("@/pages/cms/Users/Create"))
     },
     {
       path: "detail/:id",
-      element: <CmsUsersDetail />
+      lazy: lazyPage(() => import("@/pages/cms/Users/Detail"))
     },
     {
       path: "update/:id",
-      element: <CmsUsersUpdate />
+      lazy: lazyPage(() => import("@/pages/cms/Users/Update"))
     },
   ]
 }

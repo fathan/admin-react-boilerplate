@@ -15,6 +15,36 @@ interface Row {
 const columns = createColumns<Row>({ id: { header: "ID" }, name: { header: "Name" } });
 const rows = Array.from({ length: 10 }, (_, index) => ({ id: index + 1, name: `Row ${index + 1}` }));
 
+const { savePdf } = vi.hoisted(() => ({ savePdf: vi.fn() }));
+vi.mock("jspdf", () => ({ jsPDF: class { save = savePdf } }));
+vi.mock("jspdf-autotable", () => ({ default: vi.fn() }));
+
+describe("AppDataTable export", () => {
+  it("saves a PDF with the given file name", async () => {
+    renderWithProviders(
+      <AppDataTable data={rows} columns={columns} rowKey="id" searchable exportPdf exportFilename="users.pdf" />
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /export/i }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "PDF" }));
+
+    await waitFor(() => expect(savePdf).toHaveBeenCalledWith("users.pdf"));
+  });
+});
+
+describe("AppDataTable sorting", () => {
+  it("sorts from the column header with the keyboard", async () => {
+    renderWithProviders(<AppDataTable data={rows} columns={columns} rowKey="id" sortable />);
+    const firstRow = () => screen.getAllByRole("row")[1]!;
+    expect(within(firstRow()).getByText("Row 1")).toBeInTheDocument();
+
+    screen.getByRole("button", { name: "ID" }).focus();
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() => expect(firstRow()).toHaveTextContent("Row 10"));
+  });
+});
+
 describe("AppDataTable (server side)", () => {
   it("goes back to the first page when the search changes", async () => {
     const onParamsChange = vi.fn();

@@ -132,7 +132,7 @@ function UIDataTableRow<TData>({
 
                   {dropdownOpen && (
                     <>
-                      <div className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
+                      <div aria-hidden="true" className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
                       <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
                         {overflowActions.map((action, i) => (
                           <button

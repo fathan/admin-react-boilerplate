@@ -1,6 +1,6 @@
-import Dashboard from "@/pages/cms/Dashboard";
+import { lazyPage } from "../lazyPage";
 
 export const dashboardRoutes = {
   path: "dashboard",
-  element: <Dashboard />,
+  lazy: lazyPage(() => import("@/pages/cms/Dashboard")),
 }

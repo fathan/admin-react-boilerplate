@@ -1,33 +1,29 @@
 import { Navigate } from "react-router-dom";
 
-import CmsCategories from "@/pages/cms/Categories";
-import CmsCategoriesList from "@/pages/cms/Categories/List";
-import CmsCategoriesCreate from "@/pages/cms/Categories/Create";
-import CmsCategoriesUpdate from "@/pages/cms/Categories/Update";
-import CmsCategoriesDetail from "@/pages/cms/Categories/Detail";
+import { lazyPage } from "../lazyPage";
 
 export const categoriesRoutes = {
   path: "categories",
-  element: <CmsCategories />,
+  lazy: lazyPage(() => import("@/pages/cms/Categories")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsCategoriesList />
+      lazy: lazyPage(() => import("@/pages/cms/Categories/List"))
     },
     {
       path: "create",
-      element: <CmsCategoriesCreate />
+      lazy: lazyPage(() => import("@/pages/cms/Categories/Create"))
     },
     {
       path: "detail/:id",
-      element: <CmsCategoriesDetail />
+      lazy: lazyPage(() => import("@/pages/cms/Categories/Detail"))
     },
     {
       path: "update/:id",
-      element: <CmsCategoriesUpdate />
+      lazy: lazyPage(() => import("@/pages/cms/Categories/Update"))
     },
   ]
 }

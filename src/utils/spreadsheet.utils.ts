@@ -26,7 +26,7 @@ const detectDelimiter = (text: string) => {
 
 const readCsv = async (file: File): Promise<unknown[][]> => {
   const { default: Papa } = await import("papaparse");
-  const text = (await file.text()).replace(/^﻿/, "");
+  const text = (await file.text()).replace(/^\uFEFF/, "");
 
   return Papa.parse<string[]>(text, { delimiter: detectDelimiter(text) }).data;
 };

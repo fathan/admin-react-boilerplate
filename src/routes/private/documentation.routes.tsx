@@ -1,518 +1,369 @@
 import { Navigate } from "react-router-dom";
 
-import Documentation from "@/pages/cms/Documentation";
-
-import DocEmailTemplate from "@/pages/cms/Documentation/components/EmailTemplate";
-import DocI18n from "@/pages/cms/Documentation/components/I18n";
-
-import DocButton from "@/pages/cms/Documentation/components/Button";
-import DocButtonActionButton from "@/pages/cms/Documentation/components/Button/components/ActionButton";
-import DocButtonBasic from "@/pages/cms/Documentation/components/Button/components/Basic";
-import DocButtonCloseButton from "@/pages/cms/Documentation/components/Button/components/CloseButton";
-import DocButtonIconButton from "@/pages/cms/Documentation/components/Button/components/IconButton";
-import DocButtonGroup from "@/pages/cms/Documentation/components/Button/components/ButtonGroup";
-import DocButtonFloating from "@/pages/cms/Documentation/components/Button/components/FloatingButton";
-
-import DocForm from "@/pages/cms/Documentation/components/Form";
-import DocFormBasic from "@/pages/cms/Documentation/components/Form/components/FormBasic";
-import DocFormInputTypes from "@/pages/cms/Documentation/components/Form/components/InputTypes";
-import DocInputText from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TextInput";
-import DocInputEmail from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/EmailInput";
-import DocInputUrl from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/UrlInput";
-import DocInputTel from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TelInput";
-import DocInputSearch from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SearchInput";
-import DocInputPassword from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/PasswordInput";
-import DocInputNumber from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/NumberInput";
-import DocInputRange from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RangeInput";
-import DocInputDate from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/DateInput";
-import DocInputDatetime from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/DatetimeInput";
-import DocInputMonth from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/MonthInput";
-import DocInputWeek from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/WeekInput";
-import DocInputTime from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TimeInput";
-import DocInputColor from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/ColorInput";
-import DocInputFile from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/FileInput";
-import DocInputTextarea from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TextareaInput";
-import DocInputCheckbox from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/CheckboxInput";
-import DocInputSwitch from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SwitchInput";
-import DocInputRadio from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RadioInput";
-import DocInputSelect from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SelectInput";
-import DocInputRating from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RatingInput";
-import DocInputColorPicker from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/ColorPicker";
-import DocInputInputGroup from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/InputGroup";
-import DocInputNikInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/NikInput";
-import DocInputNpwpInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/NpwpInput";
-import DocInputOtpInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/OtpInput";
-import DocInputPasswordStrengthInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/PasswordStrengthInput";
-import DocInputPhoneInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/PhoneInput";
-import DocInputRupiahInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RupiahInput";
-import DocInputSegmentedControl from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SegmentedControl";
-import DocInputSignaturePad from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SignaturePad";
-import DocInputSlider from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/Slider";
-import DocInputTimePicker from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TimePicker";
-import DocFormHtml5Input from "@/pages/cms/Documentation/components/Form/components/Html5Input";
-import DocFormValidation from "@/pages/cms/Documentation/components/Form/components/FormValidation";
-import DocFormEditor from "@/pages/cms/Documentation/components/Form/components/Editor";
-import DocFormComplex from "@/pages/cms/Documentation/components/Form/components/FormComplex";
-import DocFormSelect2 from "@/pages/cms/Documentation/components/Form/components/Select2";
-import DocFormDatePicker from "@/pages/cms/Documentation/components/Form/components/DatePicker";
-import DocFormUnsavedChanges from "@/pages/cms/Documentation/components/Form/components/UnsavedChanges";
-import DocFormRegionSelect from "@/pages/cms/Documentation/components/Form/components/RegionSelect";
-
-import DocMiscAvatar from "@/pages/cms/Documentation/components/Misc/components/Avatar";
-import DocMiscBadge from "@/pages/cms/Documentation/components/Misc/components/Badge";
-import DocMisc from "@/pages/cms/Documentation/components/Misc";
-import DocMiscChip from "@/pages/cms/Documentation/components/Misc/components/Chip";
-import DocMiscCodeSnippet from "@/pages/cms/Documentation/components/Misc/components/CodeSnippet";
-import DocMiscEmptyData from "@/pages/cms/Documentation/components/Misc/components/EmptyData";
-import DocMiscLink from "@/pages/cms/Documentation/components/Misc/components/Link";
-import DocMiscProgressBar from "@/pages/cms/Documentation/components/Misc/components/ProgressBar";
-import DocMiscTag from "@/pages/cms/Documentation/components/Misc/components/Tag";
-import DocMiscTooltip from "@/pages/cms/Documentation/components/Misc/components/Tooltip";
-import DocMiscKbd from "@/pages/cms/Documentation/components/Misc/components/Kbd";
-import DocMiscAvatarGroup from "@/pages/cms/Documentation/components/Misc/components/AvatarGroup";
-import DocMiscTimeline from "@/pages/cms/Documentation/components/Misc/components/Timeline";
-import DocMiscClock from "@/pages/cms/Documentation/components/Misc/components/Clock";
-import DocMiscRelativeTime from "@/pages/cms/Documentation/components/Misc/components/RelativeTime";
-import DocMiscCountdown from "@/pages/cms/Documentation/components/Misc/components/Countdown";
-import DocMiscPermissionGate from "@/pages/cms/Documentation/components/Misc/components/PermissionGate";
-import DocMiscNumberFormat from "@/pages/cms/Documentation/components/Misc/components/NumberFormat";
-import DocMiscTextTruncate from "@/pages/cms/Documentation/components/Misc/components/TextTruncate";
-import DocMiscQrCode from "@/pages/cms/Documentation/components/Misc/components/QrCode";
-import DocMiscClipboard from "@/pages/cms/Documentation/components/Misc/components/Clipboard";
-import DocMiscImages from "@/pages/cms/Documentation/components/Misc/components/Images";
-import DocMiscLabel from "@/pages/cms/Documentation/components/Misc/components/Label";
-import DocMiscSkeleton from "@/pages/cms/Documentation/components/Misc/components/Skeleton";
-import DocMiscLoaderSpiner from "@/pages/cms/Documentation/components/Misc/components/LoaderSpiner";
-
-import DocPanel from "@/pages/cms/Documentation/components/Panel";
-import DocPanelAccordion from "@/pages/cms/Documentation/components/Panel/components/Accordion";
-import DocPanelCard from "@/pages/cms/Documentation/components/Panel/components/Card";
-import DocPanelDivider from "@/pages/cms/Documentation/components/Panel/components/Divider";
-import DocPanelTabs from "@/pages/cms/Documentation/components/Panel/components/Tabs";
-import DocPanelStatCard from "@/pages/cms/Documentation/components/Panel/components/StatCard";
-import DocPanelQuickAction from "@/pages/cms/Documentation/components/Panel/components/QuickAction";
-import DocPanelActivityFeed from "@/pages/cms/Documentation/components/Panel/components/ActivityFeed";
-import DocPanelPageHeader from "@/pages/cms/Documentation/components/Panel/components/PageHeader";
-import DocPanelSidebar from "@/pages/cms/Documentation/components/Panel/components/Sidebar";
-import DocPanelNavbar from "@/pages/cms/Documentation/components/Panel/components/Navbar";
-import DocPanelCommandPalette from "@/pages/cms/Documentation/components/Panel/components/CommandPalette";
-import DocPanelNotificationCenter from "@/pages/cms/Documentation/components/Panel/components/NotificationCenter";
-import DocPanelChart from "@/pages/cms/Documentation/components/Panel/components/Chart";
-import DocPanelCalendar from "@/pages/cms/Documentation/components/Panel/components/Calendar";
-import DocPanelOrgChart from "@/pages/cms/Documentation/components/Panel/components/OrgChart";
-import DocPanelCommentThread from "@/pages/cms/Documentation/components/Panel/components/CommentThread";
-import DocPanelApprovalFlow from "@/pages/cms/Documentation/components/Panel/components/ApprovalFlow";
-import DocPanelDiffViewer from "@/pages/cms/Documentation/components/Panel/components/DiffViewer";
-import DocPanelAttendanceCard from "@/pages/cms/Documentation/components/Panel/components/AttendanceCard";
-
-import DocMessages from "@/pages/cms/Documentation/components/Messages";
-import DocMessagesAlert from "@/pages/cms/Documentation/components/Messages/components/Alert";
-import DocMessagesToasts from "@/pages/cms/Documentation/components/Messages/components/Toasts";
-
-import DocTable from "@/pages/cms/Documentation/components/Table";
-import DocTableBasic from "@/pages/cms/Documentation/components/Table/components/Basic";
-import DocTableDatatable from "@/pages/cms/Documentation/components/Table/components/Datatable";
-
-import DocTableDatatableClientSide from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ClientSide";
-import DocTableDatatableServerSide from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ServerSide";
-import DocTableDatatableColMixin from "@/pages/cms/Documentation/components/Table/components/Datatable/components/ColMixin";
-import DocTableDatatableFilter from "@/pages/cms/Documentation/components/Table/components/Datatable/components/Filter";
-import DocTableDatatableBulkAction from "@/pages/cms/Documentation/components/Table/components/Datatable/components/BulkAction";
-
-import DocOther from "@/pages/cms/Documentation/components/Other";
-import DocOtherDialog from "@/pages/cms/Documentation/components/Other/components/Dialog";
-import DocOtherDropdownMenu from "@/pages/cms/Documentation/components/Other/components/DropdownMenu";
-import DocOtherPopover from "@/pages/cms/Documentation/components/Other/components/Popover";
-import DocOtherStepper from "@/pages/cms/Documentation/components/Other/components/Stepper";
-import DocOtherMenu from "@/pages/cms/Documentation/components/Other/components/Menu";
-import DocOtherHoverCard from "@/pages/cms/Documentation/components/Other/components/HoverCard";
-import DocOtherSearchField from "@/pages/cms/Documentation/components/Other/components/SearchField";
-import DocOtherDrawer from "@/pages/cms/Documentation/components/Other/components/Drawer";
-import DocOtherPdfPreview from "@/pages/cms/Documentation/components/Other/components/PdfPreview";
-import DocOtherImageGallery from "@/pages/cms/Documentation/components/Other/components/ImageGallery";
-import DocOtherImageCropper from "@/pages/cms/Documentation/components/Other/components/ImageCropper";
-import DocOtherTransferList from "@/pages/cms/Documentation/components/Other/components/TransferList";
-import DocOtherImportExcel from "@/pages/cms/Documentation/components/Other/components/ImportExcel";
-import DocOtherCarousel from "@/pages/cms/Documentation/components/Other/components/Carousel";
-import DocOtherMarquee from "@/pages/cms/Documentation/components/Other/components/Marquee";
-import DocOtherTree from "@/pages/cms/Documentation/components/Other/components/Tree";
-import DocOtherTour from "@/pages/cms/Documentation/components/Other/components/Tour";
-import DocOtherIdleTimeout from "@/pages/cms/Documentation/components/Other/components/IdleTimeout";
-
-import DocIntegrationApi from "@/pages/cms/Documentation/components/IntegrationApi";
-import DocIntegrationApiOverview from "@/pages/cms/Documentation/components/IntegrationApi/Overview";
-import DocIntegrationApiList from "@/pages/cms/Documentation/components/IntegrationApi/List";
-import DocIntegrationApiDetail from "@/pages/cms/Documentation/components/IntegrationApi/Detail";
-import DocIntegrationApiCreate from "@/pages/cms/Documentation/components/IntegrationApi/Create";
-import DocIntegrationApiUpdate from "@/pages/cms/Documentation/components/IntegrationApi/Update";
-import DocIntegrationApiDelete from "@/pages/cms/Documentation/components/IntegrationApi/Delete";
-import DocIntegrationApiSendJsonData from "@/pages/cms/Documentation/components/IntegrationApi/SendJsonData";
-import DocIntegrationApiSendFormData from "@/pages/cms/Documentation/components/IntegrationApi/SendFormData";
-import DocIntegrationApiErrorHandling from "@/pages/cms/Documentation/components/IntegrationApi/ErrorHandling";
-import DocIntegrationApiCache from "@/pages/cms/Documentation/components/IntegrationApi/Cache";
-import DocIntegrationApiNewResource from "@/pages/cms/Documentation/components/IntegrationApi/NewResource";
-import DocStateManagement from "@/pages/cms/Documentation/components/StateManagement";
-import DocStateManagementBasic from "@/pages/cms/Documentation/components/StateManagement/components/Basic";
-import DocStateManagementPersistant from "@/pages/cms/Documentation/components/StateManagement/components/Persistant";
+import { lazyPage } from "../lazyPage";
 
 export const documentationRoutes = {
   path: "documentations",
-  element: <Documentation />,
+  lazy: lazyPage(() => import("@/pages/cms/Documentation")),
   children: [
     { index: true,
       element: <Navigate to="button" replace />
     },
     {
       path: 'i18n',
-      element: <DocI18n />
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/I18n"))
+    },
+    {
+      path: "auth-pages",
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/AuthPages"))
     },
     {
       path: "email-template",
-      element: <DocEmailTemplate />
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/EmailTemplate"))
     },
     {
       path: "button",
-      element: <DocButton />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button")),
       children: [
         { index: true,
           element: <Navigate to="basic" replace />
         },
         {
           path: "basic",
-          element: <DocButtonBasic />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button/components/Basic"))
         },
         {
           path: "action-button",
-          element: <DocButtonActionButton />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button/components/ActionButton"))
         },
         {
           path: "close-button",
-          element: <DocButtonCloseButton />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button/components/CloseButton"))
         },
         {
           path: "icon-button",
-          element: <DocButtonIconButton />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button/components/IconButton"))
         },
         {
           path: "button-group",
-          element: <DocButtonGroup />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button/components/ButtonGroup"))
         },
         {
           path: "floating-button",
-          element: <DocButtonFloating />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button/components/FloatingButton"))
         }
       ]
     },
     {
       path: "integration-api",
-      element: <DocIntegrationApi />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi")),
       children: [
         { index: true,
           element: <Navigate to="overview" replace />
         },
         {
           path: "overview",
-          element: <DocIntegrationApiOverview />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/Overview"))
         },
         {
           path: "list",
-          element: <DocIntegrationApiList />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/List"))
         },
         {
           path: "detail",
-          element: <DocIntegrationApiDetail />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/Detail"))
         },
         {
           path: "create",
-          element: <DocIntegrationApiCreate />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/Create"))
         },
         {
           path: "update",
-          element: <DocIntegrationApiUpdate />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/Update"))
         },
         {
           path: "delete",
-          element: <DocIntegrationApiDelete />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/Delete"))
         },
         {
           path: "send-json-data",
-          element: <DocIntegrationApiSendJsonData />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/SendJsonData"))
         },
         {
           path: "send-form-data",
-          element: <DocIntegrationApiSendFormData />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/SendFormData"))
         },
         {
           path: "error-handling",
-          element: <DocIntegrationApiErrorHandling />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/ErrorHandling"))
         },
         {
           path: "cache",
-          element: <DocIntegrationApiCache />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/Cache"))
         },
         {
           path: "new-resource",
-          element: <DocIntegrationApiNewResource />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi/NewResource"))
         }
       ]
     },
     {
       path: "form",
-      element: <DocForm />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form")),
       children: [
         { index: true,
           element: <Navigate to="basic" replace />
         },
         {
           path: "basic",
-          element: <DocFormBasic />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormBasic"))
         },
         {
           path: "input-types",
-          element: <DocFormInputTypes />,
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes")),
           children: [
             { index: true,
               element: <Navigate to="text" replace />
             },
             {
               path: "text",
-              element: <DocInputText />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/TextInput"))
             },
             {
               path: "email",
-              element: <DocInputEmail />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/EmailInput"))
             },
             {
               path: "url",
-              element: <DocInputUrl />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/UrlInput"))
             },
             {
               path: "tel",
-              element: <DocInputTel />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/TelInput"))
             },
             {
               path: "search",
-              element: <DocInputSearch />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/SearchInput"))
             },
             {
               path: "password",
-              element: <DocInputPassword />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/PasswordInput"))
             },
             {
               path: "number",
-              element: <DocInputNumber />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/NumberInput"))
             },
             {
               path: "range",
-              element: <DocInputRange />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/RangeInput"))
             },
             {
               path: "date",
-              element: <DocInputDate />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/DateInput"))
             },
             {
               path: "datetime",
-              element: <DocInputDatetime />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/DatetimeInput"))
             },
             {
               path: "month",
-              element: <DocInputMonth />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/MonthInput"))
             },
             {
               path: "week",
-              element: <DocInputWeek />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/WeekInput"))
             },
             {
               path: "time",
-              element: <DocInputTime />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/TimeInput"))
             },
             {
               path: "color",
-              element: <DocInputColor />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/ColorInput"))
             },
             {
               path: "file",
-              element: <DocInputFile />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/FileInput"))
             },
             {
               path: "textarea",
-              element: <DocInputTextarea />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/TextareaInput"))
             },
             {
               path: "checkbox",
-              element: <DocInputCheckbox />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/CheckboxInput"))
             },
             {
               path: "switch",
-              element: <DocInputSwitch />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/SwitchInput"))
             },
             {
               path: "radio",
-              element: <DocInputRadio />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/RadioInput"))
             },
             {
               path: "select",
-              element: <DocInputSelect />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/SelectInput"))
             },
             {
               path: "rating",
-              element: <DocInputRating />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/RatingInput"))
             },
             {
               path: "color-picker",
-              element: <DocInputColorPicker />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/ColorPicker"))
             },
             {
               path: "input-group",
-              element: <DocInputInputGroup />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/InputGroup"))
             },
             {
               path: "nik-input",
-              element: <DocInputNikInput />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/NikInput"))
             },
             {
               path: "npwp-input",
-              element: <DocInputNpwpInput />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/NpwpInput"))
             },
             {
               path: "otp-input",
-              element: <DocInputOtpInput />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/OtpInput"))
             },
             {
               path: "password-strength-input",
-              element: <DocInputPasswordStrengthInput />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/PasswordStrengthInput"))
             },
             {
               path: "phone-input",
-              element: <DocInputPhoneInput />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/PhoneInput"))
             },
             {
               path: "rupiah-input",
-              element: <DocInputRupiahInput />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/RupiahInput"))
             },
             {
               path: "segmented-control",
-              element: <DocInputSegmentedControl />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/SegmentedControl"))
             },
             {
               path: "signature-pad",
-              element: <DocInputSignaturePad />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/SignaturePad"))
             },
             {
               path: "slider",
-              element: <DocInputSlider />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/Slider"))
             },
             {
               path: "time-picker",
-              element: <DocInputTimePicker />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes/components/TimePicker"))
             }
           ]
         },
         {
           path: "html5-input",
-          element: <DocFormHtml5Input />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/Html5Input"))
         },
         {
           path: "validation",
-          element: <DocFormValidation />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormValidation"))
         },
         {
           path: "editor",
-          element: <DocFormEditor />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/Editor"))
         },
         {
           path: "complex",
-          element: <DocFormComplex />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormComplex"))
         },
         {
           path: "select2",
-          element: <DocFormSelect2 />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/Select2"))
         },
         {
           path: "datepicker",
-          element: <DocFormDatePicker />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/DatePicker"))
         },
         {
           path: "region-select",
-          element: <DocFormRegionSelect />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/RegionSelect"))
         },
         {
           path: "unsaved-changes",
-          element: <DocFormUnsavedChanges />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/UnsavedChanges"))
         }
       ]
     },
     {
       path: "state-management",
-      element: <DocStateManagement />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/StateManagement")),
       children: [
         { index: true,
           element: <Navigate to="basic" replace />
         },
         {
           path: "basic",
-          element: <DocStateManagementBasic />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/StateManagement/components/Basic"))
         },
         {
           path: "persistant",
-          element: <DocStateManagementPersistant />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/StateManagement/components/Persistant"))
         }
       ]
     },
     {
       path: "messages",
-      element: <DocMessages />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Messages")),
       children: [
         { index: true,
           element: <Navigate to="alert" replace />
         },
         {
           path: "alert",
-          element: <DocMessagesAlert />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Messages/components/Alert"))
         },
         {
           path: "toasts",
-          element: <DocMessagesToasts />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Messages/components/Toasts"))
         }
       ]
     },
     {
       path: "table",
-      element: <DocTable />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table")),
       children: [
         { index: true,
           element: <Navigate to="basic" replace />
         },
         {
           path: "basic",
-          element: <DocTableBasic />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Basic"))
         },
         {
           path: "datatable",
-          element: <DocTableDatatable />,
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable")),
           children: [
             { index: true,
               element: <Navigate to="client-side" replace />
             },
             {
               path: "client-side",
-              element: <DocTableDatatableClientSide />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable/components/ClientSide"))
             },
             {
               path: "server-side",
-              element: <DocTableDatatableServerSide />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable/components/ServerSide"))
             },
             {
               path: "col-mixin",
-              element: <DocTableDatatableColMixin />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable/components/ColMixin"))
             },
             {
               path: "filter",
-              element: <DocTableDatatableFilter />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable/components/Filter"))
             },
             {
               path: "bulk-action",
-              element: <DocTableDatatableBulkAction />
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable/components/BulkAction"))
             }
           ]
         }
@@ -520,272 +371,272 @@ export const documentationRoutes = {
     },
     {
       path: "misc",
-      element: <DocMisc />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc")),
       children: [
         { index: true,
           element: <Navigate to="avatar" replace />
         },
         {
           path: "avatar",
-          element: <DocMiscAvatar />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Avatar"))
         },
         {
           path: "badge",
-          element: <DocMiscBadge />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Badge"))
         },
         {
           path: "chip",
-          element: <DocMiscChip />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Chip"))
         },
         {
           path: "code-snippet",
-          element: <DocMiscCodeSnippet />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/CodeSnippet"))
         },
         {
           path: "clipboard",
-          element: <DocMiscClipboard />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Clipboard"))
         },
         {
           path: "empty-data",
-          element: <DocMiscEmptyData />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/EmptyData"))
         },
         {
           path: "link",
-          element: <DocMiscLink />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Link"))
         },
         {
           path: "progress-bar",
-          element: <DocMiscProgressBar />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/ProgressBar"))
         },
         {
           path: "tag",
-          element: <DocMiscTag />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Tag"))
         },
         {
           path: "tooltip",
-          element: <DocMiscTooltip />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Tooltip"))
         },
         {
           path: "kbd",
-          element: <DocMiscKbd />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Kbd"))
         },
         {
           path: "avatar-group",
-          element: <DocMiscAvatarGroup />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/AvatarGroup"))
         },
         {
           path: "timeline",
-          element: <DocMiscTimeline />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Timeline"))
         },
         {
           path: "clock",
-          element: <DocMiscClock />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Clock"))
         },
         {
           path: "relative-time",
-          element: <DocMiscRelativeTime />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/RelativeTime"))
         },
         {
           path: "countdown",
-          element: <DocMiscCountdown />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Countdown"))
         },
         {
           path: "permission-gate",
-          element: <DocMiscPermissionGate />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/PermissionGate"))
         },
         {
           path: "number-format",
-          element: <DocMiscNumberFormat />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/NumberFormat"))
         },
         {
           path: "text-truncate",
-          element: <DocMiscTextTruncate />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/TextTruncate"))
         },
         {
           path: "qr-code",
-          element: <DocMiscQrCode />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/QrCode"))
         },
         {
           path: "images",
-          element: <DocMiscImages />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Images"))
         },
         {
           path: "label",
-          element: <DocMiscLabel />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Label"))
         },
         {
           path: "skeleton",
-          element: <DocMiscSkeleton />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/Skeleton"))
         },
         {
           path: "loader-spiner",
-          element: <DocMiscLoaderSpiner />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc/components/LoaderSpiner"))
         }
       ]
     },
     {
       path: "panel",
-      element: <DocPanel />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel")),
       children: [
         { index: true,
           element: <Navigate to="accordion" replace />
         },
         {
           path: "accordion",
-          element: <DocPanelAccordion />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Accordion"))
         },
         {
           path: "card",
-          element: <DocPanelCard />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Card"))
         },
         {
           path: "divider",
-          element: <DocPanelDivider />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Divider"))
         },
         {
           path: "tabs",
-          element: <DocPanelTabs />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Tabs"))
         },
         {
           path: "stat-card",
-          element: <DocPanelStatCard />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/StatCard"))
         },
         {
           path: "quick-action",
-          element: <DocPanelQuickAction />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/QuickAction"))
         },
         {
           path: "activity-feed",
-          element: <DocPanelActivityFeed />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/ActivityFeed"))
         },
         {
           path: "page-header",
-          element: <DocPanelPageHeader />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/PageHeader"))
         },
         {
           path: "sidebar",
-          element: <DocPanelSidebar />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Sidebar"))
         },
         {
           path: "navbar",
-          element: <DocPanelNavbar />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Navbar"))
         },
         {
           path: "command-palette",
-          element: <DocPanelCommandPalette />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/CommandPalette"))
         },
         {
           path: "notification-center",
-          element: <DocPanelNotificationCenter />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/NotificationCenter"))
         },
         {
           path: "chart",
-          element: <DocPanelChart />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Chart"))
         },
         {
           path: "calendar",
-          element: <DocPanelCalendar />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/Calendar"))
         },
         {
           path: "comment-thread",
-          element: <DocPanelCommentThread />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/CommentThread"))
         },
         {
           path: "approval-flow",
-          element: <DocPanelApprovalFlow />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/ApprovalFlow"))
         },
         {
           path: "diff-viewer",
-          element: <DocPanelDiffViewer />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/DiffViewer"))
         },
         {
           path: "org-chart",
-          element: <DocPanelOrgChart />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/OrgChart"))
         },
         {
           path: "attendance-card",
-          element: <DocPanelAttendanceCard />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/AttendanceCard"))
         }
       ]
     },
     {
       path: "other",
-      element: <DocOther />,
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other")),
       children: [
         { index: true,
           element: <Navigate to="modal" replace />
         },
         {
           path: "dialog",
-          element: <DocOtherDialog />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Dialog"))
         },
         {
           path: "dropdown-menu",
-          element: <DocOtherDropdownMenu />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/DropdownMenu"))
         },
         {
           path: "popover",
-          element: <DocOtherPopover />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Popover"))
         },
         {
           path: "stepper",
-          element: <DocOtherStepper />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Stepper"))
         },
         {
           path: "menu",
-          element: <DocOtherMenu />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Menu"))
         },
         {
           path: "hover-card",
-          element: <DocOtherHoverCard />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/HoverCard"))
         },
         {
           path: "search-field",
-          element: <DocOtherSearchField />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/SearchField"))
         },
         {
           path: "drawer",
-          element: <DocOtherDrawer />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Drawer"))
         },
         {
           path: "pdf-preview",
-          element: <DocOtherPdfPreview />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/PdfPreview"))
         },
         {
           path: "image-cropper",
-          element: <DocOtherImageCropper />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/ImageCropper"))
         },
         {
           path: "transfer-list",
-          element: <DocOtherTransferList />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/TransferList"))
         },
         {
           path: "image-gallery",
-          element: <DocOtherImageGallery />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/ImageGallery"))
         },
         {
           path: "import-excel",
-          element: <DocOtherImportExcel />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/ImportExcel"))
         },
         {
           path: "carousel",
-          element: <DocOtherCarousel />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Carousel"))
         },
         {
           path: "marquee",
-          element: <DocOtherMarquee />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Marquee"))
         },
         {
           path: "tree",
-          element: <DocOtherTree />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Tree"))
         },
         {
           path: "tour",
-          element: <DocOtherTour />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Tour"))
         },
         {
           path: "idle-timeout",
-          element: <DocOtherIdleTimeout />
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/IdleTimeout"))
         }
       ]
     }

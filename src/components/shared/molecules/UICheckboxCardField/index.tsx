@@ -16,10 +16,7 @@ export function CheckboxCardField<T extends FieldValues>({
   error,
   ...rest
 }: CheckboxCardFieldProps<T>) {
-  const {
-    field,
-    fieldState: { },
-  } = useController({ name, control });
+  const { field } = useController({ name, control });
 
   const checked = Array.isArray(field.value)
     ? field.value?.includes(value)

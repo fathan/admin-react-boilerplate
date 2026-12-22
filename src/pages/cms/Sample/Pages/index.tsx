@@ -1,5 +1,5 @@
 import React from 'react';
-import PageList from '@/components/fragments/Pages/PageList';
+import PageList from '@/pages/cms/Pages/List';
 import AppEditor from '@/components/shared/organisms/AppEditor';
 
 const Pages = () => {

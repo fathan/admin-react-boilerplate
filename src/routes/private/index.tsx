@@ -4,6 +4,7 @@ import CmsLayout from "@/components/layouts/CmsLayout";
 import ErrorPage from "@/components/layouts/ErrorPage";
 import ProtectedRoute from "../guards/ProtectedRoute";
 import RoleRoute from "../guards/RoleRoute";
+import { authPreviewRoutes } from "../public/auth.routes";
 
 import { dashboardRoutes } from "./dashboard.routes";
 import { documentationRoutes } from "./documentation.routes";
@@ -21,6 +22,7 @@ import { visitorsRoutes } from "./visitors.routes";
 export const privateRoutes = {
   element: <ProtectedRoute />,
   children: [
+    authPreviewRoutes,
     {
       path: "/",
       element: <CmsLayout />,

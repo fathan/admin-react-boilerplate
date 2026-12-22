@@ -21,7 +21,7 @@ export function BaseNumberInput({
   name,
   error,
   helperText,
-  isRequired = false,
+  isRequired,
   registration,
   ...inputProps
 }: BaseNumberInputProps) {

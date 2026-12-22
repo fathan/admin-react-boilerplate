@@ -19,6 +19,7 @@ const optionSchema = z.object({
   value: z.string(),
 });
 
+// `: boolean` menjaga tipe `country` tetap bisa null, sesuai nilai awal form.
 export const formSchema = z.object({
   name: z
     .string()
@@ -34,7 +35,7 @@ export const formSchema = z.object({
     .max(100, "Maksimal 100 tahun"),
   description: z.string().max(200, "Maksimal 200 karakter"),
   gender: z.string().min(1, "Pilih jenis kelamin"),
-  country: optionSchema.nullable().refine((value) => value !== null, {
+  country: optionSchema.nullable().refine((value): boolean => value !== null, {
     message: "Pilih negara",
   }),
   isActive: z.boolean(),

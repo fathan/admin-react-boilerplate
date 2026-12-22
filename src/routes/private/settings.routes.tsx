@@ -1,6 +1,6 @@
-import Settings from "@/pages/cms/Sample/Settings";
+import { lazyPage } from "../lazyPage";
 
 export const settingsRoutes = {
   path: "settings",
-  element: <Settings />
+  lazy: lazyPage(() => import("@/pages/cms/Sample/Settings"))
 }

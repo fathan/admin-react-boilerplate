@@ -83,7 +83,7 @@ const BaseProgressBar = forwardRef<HTMLDivElement, BaseProgressBarProps>(
               x: indeterminate ? ["-100%", "100%"] : 0,
             }}
             transition={{
-              duration: indeterminate ? 1.2 : 0.6,
+              duration: indeterminate ? 1.2 : animated ? 0.6 : 0,
               repeat: indeterminate ? Infinity : 0,
               ease: "easeInOut",
             }}

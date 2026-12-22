@@ -1,6 +1,5 @@
 import React from 'react';
-import { File as FileIcon, Folder, MoreVertical, Image, Upload, FolderPlus, Download, Grid2X2, List as ListIcon } from 'lucide-react';
-import { useDropzone } from 'react-dropzone';
+import { Upload, FolderPlus, Download, Grid2X2, List as ListIcon, type LucideIcon } from 'lucide-react';
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import FileListItem from './FileListItem';
@@ -23,6 +22,27 @@ const files: FileItem[] = [
   { id: '4', name: 'banner.jpg', type: 'image', size: '1.8 MB', modified: '2024-03-12' },
 ];
 
+interface ActionButtonProps {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  primary?: boolean;
+}
+
+const ActionButton = ({ icon: Icon, label, onClick, primary = false }: ActionButtonProps) => (
+  <button
+    onClick={onClick}
+    className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
+      primary
+        ? 'bg-blue-600 text-white hover:bg-blue-700'
+        : 'border border-gray-300 hover:bg-gray-50'
+    }`}
+  >
+    <Icon className="w-4 h-4" />
+    <span>{label}</span>
+  </button>
+);
+
 const FileList = () => {
   const [items, setItems] = React.useState(files);
   const [selectedItems, setSelectedItems] = React.useState<string[]>([]);
@@ -30,17 +50,15 @@ const FileList = () => {
   const [viewMode, setViewMode] = React.useState<'list' | 'grid'>('list');
 
   const onDrop = React.useCallback((acceptedFiles: File[]) => {
-    const newFiles = acceptedFiles.map(file => ({
+    const newFiles = acceptedFiles.map((file): FileItem => ({
       id: Math.random().toString(36).substr(2, 9),
       name: file.name,
       type: file.type.startsWith('image/') ? 'image' : 'file',
       size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-      modified: new Date().toISOString().split('T')[0],
+      modified: new Date().toISOString().slice(0, 10),
     }));
     setItems(prev => [...prev, ...newFiles]);
   }, []);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop });
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -50,7 +68,7 @@ const FileList = () => {
         const newIndex = items.findIndex(item => item.id === over.id);
         const newItems = [...items];
         const [removed] = newItems.splice(oldIndex, 1);
-        newItems.splice(newIndex, 0, removed);
+        if (removed) newItems.splice(newIndex, 0, removed);
         return newItems;
       });
     }
@@ -84,20 +102,6 @@ const FileList = () => {
   const handleCopy = () => {
     console.log('Copying items:', selectedItems);
   };
-
-  const ActionButton = ({ icon: Icon, label, onClick, primary = false }) => (
-    <button
-      onClick={onClick}
-      className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
-        primary
-          ? 'bg-blue-600 text-white hover:bg-blue-700'
-          : 'border border-gray-300 hover:bg-gray-50'
-      }`}
-    >
-      <Icon className="w-4 h-4" />
-      <span>{label}</span>
-    </button>
-  );
 
   return (
     <div className="border border-gray-200 rounded-lg">

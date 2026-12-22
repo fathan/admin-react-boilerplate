@@ -20,20 +20,20 @@ const Settings = () => {
             <h2 className="text-lg font-semibold mb-4">General Settings</h2>
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="site-name" className="block text-sm font-medium text-gray-700 mb-1">
                   Site Name
                 </label>
-                <input
+                <input id="site-name"
                   type="text"
                   className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   defaultValue="My Website"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="site-description" className="block text-sm font-medium text-gray-700 mb-1">
                   Site Description
                 </label>
-                <textarea
+                <textarea id="site-description"
                   className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   rows={3}
                   defaultValue="A brief description of your website"
@@ -46,10 +46,10 @@ const Settings = () => {
             <h2 className="text-lg font-semibold mb-4">Email Settings</h2>
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="smtp-host" className="block text-sm font-medium text-gray-700 mb-1">
                   SMTP Host
                 </label>
-                <input
+                <input id="smtp-host"
                   type="text"
                   className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="smtp.example.com"
@@ -57,20 +57,20 @@ const Settings = () => {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="smtp-port" className="block text-sm font-medium text-gray-700 mb-1">
                     SMTP Port
                   </label>
-                  <input
+                  <input id="smtp-port"
                     type="text"
                     className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="587"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="smtp-encryption" className="block text-sm font-medium text-gray-700 mb-1">
                     Encryption
                   </label>
-                  <select className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select id="smtp-encryption" className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option>TLS</option>
                     <option>SSL</option>
                     <option>None</option>
@@ -84,20 +84,20 @@ const Settings = () => {
             <h2 className="text-lg font-semibold mb-4">Social Media</h2>
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="facebook-url" className="block text-sm font-medium text-gray-700 mb-1">
                   Facebook URL
                 </label>
-                <input
+                <input id="facebook-url"
                   type="text"
                   className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="https://facebook.com/..."
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="twitter-url" className="block text-sm font-medium text-gray-700 mb-1">
                   Twitter URL
                 </label>
-                <input
+                <input id="twitter-url"
                   type="text"
                   className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="https://twitter.com/..."

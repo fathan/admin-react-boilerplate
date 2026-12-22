@@ -33,7 +33,7 @@ describe("usePersistDemoStore", () => {
 
   it("removeCar updates the stored list", () => {
     usePersistDemoStore.getState().addCar("Jazz", "Biru");
-    const id = usePersistDemoStore.getState().cars[0].id;
+    const id = usePersistDemoStore.getState().cars[0]!.id;
 
     usePersistDemoStore.getState().removeCar(id);
 

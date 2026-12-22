@@ -12,7 +12,13 @@ import { mockUsers, resetMockUsers, setMockUsers } from "@/mocks/users";
 import { usersRoutes } from "@/routes/private/users.routes";
 import { userService } from "@/services/user.service";
 import { useAuthStore } from "@/stores/authStore";
-import { renderWithProviders } from "@/test/test-utils";
+import { renderWithProviders, waitForRouter } from "@/test/test-utils";
+
+// Dimuat di awal, supaya waktu unduh modulnya tidak dihitung ke batas waktu tes.
+import "@/pages/cms/Users/Create";
+import "@/pages/cms/Users/Detail";
+import "@/pages/cms/Users/List";
+import "@/pages/cms/Users/Update";
 import type { Role } from "@/types/auth.types";
 
 // Halaman, hook, service, dan interceptor yang asli; hanya servernya yang tiruan.
@@ -20,8 +26,9 @@ import type { Role } from "@/types/auth.types";
 const signInAs = (role: Role) =>
   useAuthStore.getState().setAuth(`mock-token-${role}`, MOCK_ACCOUNTS.find((user) => user.role === role)!);
 
-const open = (path: string) => {
+const open = async (path: string) => {
   const router = createMemoryRouter([{ path: "/", children: [usersRoutes] }], { initialEntries: [path] });
+  await waitForRouter(router);
 
   renderWithProviders(
     <QueryClientProvider client={queryClient}>
@@ -54,7 +61,7 @@ beforeEach(() => {
 
 describe("users list", () => {
   it("shows users with their role and status", async () => {
-    open("/users/list");
+    await open("/users/list");
 
     const row = await findRow("Andi Pratama");
     expect(within(row).getByText("Viewer")).toBeInTheDocument();
@@ -63,7 +70,7 @@ describe("users list", () => {
 
   it("shows why loading failed and can try again", async () => {
     const list = vi.spyOn(userService, "list").mockRejectedValueOnce({ message: "Akses ditutup", status: 403 });
-    open("/users/list");
+    await open("/users/list");
 
     expect(await screen.findByText("Akses ditutup")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -73,7 +80,7 @@ describe("users list", () => {
   });
 
   it("filters by role, status, and join date", async () => {
-    open("/users/list");
+    await open("/users/list");
     await findRow("Andi Pratama");
 
     await userEvent.click(screen.getByRole("button", { name: "Filter" }));
@@ -88,7 +95,7 @@ describe("users list", () => {
 
   it("protects the signed-in user and higher roles", async () => {
     signInAs("admin");
-    open("/users/list");
+    await open("/users/list");
 
     const superadmin = within(await findRow("Dev Superadmin"));
     expect(superadmin.getByRole("button", { name: "Edit" })).toBeDisabled();
@@ -104,7 +111,7 @@ describe("bulk actions", () => {
   const select = async (name: string) => userEvent.click(within(await findRow(name)).getByRole("checkbox"));
 
   it("deactivates the selected users", async () => {
-    open("/users/list");
+    await open("/users/list");
     await select("Budi Santoso");
     await select("Citra Lestari");
     await userEvent.click(screen.getByRole("button", { name: "Deactivate" }));
@@ -115,7 +122,7 @@ describe("bulk actions", () => {
   });
 
   it("asks once before deleting several users", async () => {
-    open("/users/list");
+    await open("/users/list");
     await select("Budi Santoso");
     await select("Citra Lestari");
     const toolbarDelete = screen.getAllByRole("button", { name: "Delete" })[0]!;
@@ -130,7 +137,7 @@ describe("bulk actions", () => {
   });
 
   it("reports how many succeeded when some fail", async () => {
-    open("/users/list");
+    await open("/users/list");
     await select("Budi Santoso");
     await select("Citra Lestari");
     setMockUsers(mockUsers.filter((user) => user.name !== "Citra Lestari")); // sudah dihapus orang lain
@@ -141,7 +148,7 @@ describe("bulk actions", () => {
   });
 
   it("does not let the signed-in user be selected", async () => {
-    open("/users/list");
+    await open("/users/list");
 
     expect(within(await findRow("Dev Superadmin")).getByRole("checkbox")).toBeDisabled();
   });
@@ -150,7 +157,7 @@ describe("bulk actions", () => {
 describe("import users", () => {
   it("imports the valid rows and explains the rows refused by the server", async () => {
     signInAs("admin");
-    open("/users/list");
+    await open("/users/list");
     await findRow("Andi Pratama");
     await userEvent.click(screen.getByRole("button", { name: "Import" }));
 
@@ -183,7 +190,7 @@ describe("import users", () => {
 
 describe("create user", () => {
   it("creates a user and returns to the list", async () => {
-    const router = open("/users/create");
+    const router = await open("/users/create");
 
     await userEvent.type(screen.getByLabelText(/name/i), "Rina Baru");
     await userEvent.type(screen.getByLabelText(/email/i), "rina@example.com");
@@ -197,7 +204,7 @@ describe("create user", () => {
   });
 
   it("creates active users by default, or inactive when switched off", async () => {
-    open("/users/create");
+    await open("/users/create");
 
     const status = screen.getByRole("checkbox", { name: "Status" });
     expect(status).toBeChecked();
@@ -214,7 +221,7 @@ describe("create user", () => {
 
   it("explains what is missing before sending anything", async () => {
     const create = vi.spyOn(userService, "create");
-    open("/users/create");
+    await open("/users/create");
 
     await userEvent.click(screen.getByRole("button", { name: "Create user" }));
 
@@ -227,7 +234,7 @@ describe("create user", () => {
   });
 
   it("shows a server validation message on its field and keeps the input", async () => {
-    const router = open("/users/create");
+    const router = await open("/users/create");
 
     await userEvent.type(screen.getByLabelText(/name/i), "Rina Baru");
     await userEvent.type(screen.getByLabelText(/email/i), "andi.pratama@example.com");
@@ -244,7 +251,7 @@ describe("create user", () => {
 
   it("offers only roles the signed-in user may assign", async () => {
     signInAs("admin");
-    open("/users/create");
+    await open("/users/create");
 
     await userEvent.click(screen.getByRole("combobox", { name: /role/i }));
 
@@ -258,7 +265,7 @@ describe("create user", () => {
 
 describe("unsaved changes", () => {
   it("warns before leaving a changed form, but not after saving it", async () => {
-    const router = open("/users/update/5");
+    const router = await open("/users/update/5");
     await userEvent.type(await screen.findByLabelText(/name/i), " Baru");
 
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -275,7 +282,7 @@ describe("unsaved changes", () => {
 describe("update user", () => {
   it("fills in the current data and keeps the password when left blank", async () => {
     const update = vi.spyOn(userService, "update");
-    const router = open("/users/update/5");
+    const router = await open("/users/update/5");
 
     const name = await screen.findByLabelText(/name/i);
     expect(name).toHaveValue("Andi Pratama");
@@ -298,7 +305,7 @@ describe("update user", () => {
   });
 
   it("activates and deactivates a user", async () => {
-    open("/users/update/5");
+    await open("/users/update/5");
 
     const status = await screen.findByRole("checkbox", { name: "Status" });
     expect(status).not.toBeChecked(); // Andi Pratama sedang nonaktif
@@ -309,7 +316,7 @@ describe("update user", () => {
   });
 
   it("does not let users deactivate their own account", async () => {
-    open("/users/update/1");
+    await open("/users/update/1");
 
     expect(await screen.findByRole("checkbox", { name: "Status" })).toBeDisabled();
     expect(screen.getByText("You cannot deactivate your own account")).toBeInTheDocument();
@@ -317,7 +324,7 @@ describe("update user", () => {
 
   it("does not open the form for a higher role", async () => {
     signInAs("admin");
-    open("/users/update/1");
+    await open("/users/update/1");
 
     expect(await screen.findByRole("heading", { name: "Akses ditolak" })).toBeInTheDocument();
     expect(screen.queryByLabelText(/email/i)).not.toBeInTheDocument();
@@ -326,7 +333,7 @@ describe("update user", () => {
 
 describe("user detail", () => {
   it("shows the user", async () => {
-    open("/users/detail/5");
+    await open("/users/detail/5");
 
     expect(await screen.findByRole("heading", { name: "Andi Pratama" })).toBeInTheDocument();
     expect(screen.getByText("andi.pratama@example.com")).toBeInTheDocument();
@@ -334,7 +341,7 @@ describe("user detail", () => {
   });
 
   it("says so when the user does not exist", async () => {
-    open("/users/detail/9999");
+    await open("/users/detail/9999");
 
     expect(await screen.findByText("User not found")).toBeInTheDocument();
   });
@@ -342,7 +349,7 @@ describe("user detail", () => {
 
 describe("delete user", () => {
   it("asks first, and keeps the user when cancelled", async () => {
-    open("/users/list");
+    await open("/users/list");
 
     await userEvent.click(within(await findRow("Andi Pratama")).getByRole("button", { name: "Delete" }));
     const dialog = within(await screen.findByRole("dialog"));
@@ -353,7 +360,7 @@ describe("delete user", () => {
   });
 
   it("removes the user after confirmation", async () => {
-    open("/users/list");
+    await open("/users/list");
 
     await userEvent.click(within(await findRow("Andi Pratama")).getByRole("button", { name: "Delete" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }));
@@ -363,7 +370,7 @@ describe("delete user", () => {
   });
 
   it("returns to the list after deleting from the detail page", async () => {
-    const router = open("/users/detail/5");
+    const router = await open("/users/detail/5");
 
     await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }));

@@ -23,7 +23,7 @@ describe("FormBasic formSchema", () => {
     const result = formSchema.safeParse({ ...validData, age: 16 });
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0].message).toBe("Minimal 17 tahun");
+    expect(result.error?.issues[0]?.message).toBe("Minimal 17 tahun");
   });
 
   it("requires a country and agreement to terms", () => {

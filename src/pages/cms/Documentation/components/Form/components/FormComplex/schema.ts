@@ -6,7 +6,7 @@ import type { FormComplexValues } from "@/types/form-complex.types";
  * Validasi hanya ada di tab "Data Diri" (5 field wajib).
  * Tab lain sengaja tanpa validasi.
  */
-export const formComplexSchema: z.ZodType<FormComplexValues> = z.object({
+export const formComplexSchema: z.ZodType<FormComplexValues, FormComplexValues> = z.object({
   personal: z.object({
     fullName: z.string().trim().min(1, "Nama lengkap wajib diisi"),
     email: z.string().trim().min(1, "Email wajib diisi"),

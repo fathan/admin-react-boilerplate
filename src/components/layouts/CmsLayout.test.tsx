@@ -148,8 +148,10 @@ describe("header", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Search menu" }));
 
-    expect(await screen.findByRole("option", { name: "Comments" })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: "All Posts" })).not.toBeInTheDocument();
+    // Mencari teks di daftar jauh lebih cepat daripada menghitung nama semua `option`.
+    const results = within(await screen.findByRole("listbox"));
+    expect(results.getByText("Comments")).toBeInTheDocument();
+    expect(results.queryByText("All Posts")).not.toBeInTheDocument();
   });
 
   it("shows who is signed in", async () => {

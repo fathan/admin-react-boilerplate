@@ -31,6 +31,7 @@ const BaseBadge: FC<BaseBadgeProps> & {
       colorPalette={colorPalette}
       variant={variant}
       size={size}
+      asChild={asChild}
       {...rest}
       display="inline-flex"
       alignItems="center"

@@ -1,18 +1,17 @@
 import { Navigate } from "react-router-dom";
 
-import CmsRoles from "@/pages/cms/Roles";
-import CmsRolesList from "@/pages/cms/Roles/List";
+import { lazyPage } from "../lazyPage";
 
 export const rolesRoutes = {
   path: "roles",
-  element: <CmsRoles />,
+  lazy: lazyPage(() => import("@/pages/cms/Roles")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsRolesList />
+      lazy: lazyPage(() => import("@/pages/cms/Roles/List"))
     },
   ]
 }

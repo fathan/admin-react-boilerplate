@@ -37,11 +37,32 @@ describe("AppDatePicker", () => {
     fireEvent.click(await screen.findByText("15"));
 
     await waitFor(() => expect(onChange).toHaveBeenCalled());
-    const picked = onChange.mock.calls[0][0] as Date;
+    const picked = onChange.mock.calls[0]![0] as Date;
     expect(picked).toBeInstanceOf(Date);
     expect(picked.getFullYear()).toBe(2026);
     expect(picked.getMonth()).toBe(0);
     expect(picked.getDate()).toBe(15);
+  });
+
+  it("calls onBlur when the field is left, not while moving inside it", () => {
+    const onBlur = vi.fn();
+    renderPicker(<AppDatePicker onBlur={onBlur} />);
+    const input = screen.getByRole("textbox");
+
+    fireEvent.blur(input, { relatedTarget: screen.getByRole("button", { name: "Buka kalender" }) });
+    expect(onBlur).not.toHaveBeenCalled();
+
+    fireEvent.blur(input, { relatedTarget: document.body });
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not call onBlur while browsing dates in the open calendar", async () => {
+    const onBlur = vi.fn();
+    renderPicker(<AppDatePicker defaultValue={new Date(2026, 0, 10)} onBlur={onBlur} locale="en-US" />);
+
+    openCalendar();
+    fireEvent.keyDown(await screen.findByRole("grid"), { key: "ArrowRight" });
+    expect(onBlur).not.toHaveBeenCalled();
   });
 
   it("multiple: picking days calls onChange with an array of Dates", async () => {
@@ -54,7 +75,7 @@ describe("AppDatePicker", () => {
     fireEvent.click(await screen.findByText("15"));
 
     await waitFor(() => expect(onChange).toHaveBeenCalled());
-    const picked = onChange.mock.calls[0][0] as Date[];
+    const picked = onChange.mock.calls[0]![0] as Date[];
     expect(Array.isArray(picked)).toBe(true);
     expect(picked).toHaveLength(1);
   });
@@ -153,7 +174,7 @@ describe("AppDatePicker", () => {
     fireEvent.click(await screen.findByText("Mar"));
 
     await waitFor(() => expect(onChange).toHaveBeenCalled());
-    const picked = onChange.mock.calls[0][0] as Date;
+    const picked = onChange.mock.calls[0]![0] as Date;
     expect(picked.getFullYear()).toBe(2026);
     expect(picked.getMonth()).toBe(2);
     expect(picked.getDate()).toBe(1);

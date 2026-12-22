@@ -1,12 +1,16 @@
 import { delay, http, HttpResponse, type HttpResponseResolver } from "msw";
 
 import type { ApiError, ApiResponse, PaginatedData } from "@/types/api.types";
+import type { AuthUser, RegisterPayload } from "@/types/auth.types";
 import type { CreateUserPayload, UpdateUserPayload, User } from "@/types/user.types";
 import { MOCK_ACCOUNTS, MOCK_PASSWORD } from "./accounts";
 import { mockUsers, setMockUsers } from "./users";
 
 const API_URL = import.meta.env.VITE_API_URL;
 const TOKEN_PREFIX = "mock-token-";
+
+/** Akun dari halaman register. Hilang saat halaman dimuat ulang. */
+const registeredAccounts: { user: AuthUser; password: string }[] = [];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -43,11 +47,33 @@ export const handlers = [
     await delay();
 
     const { email, password } = (await request.json()) as { email: string; password: string };
-    const user = MOCK_ACCOUNTS.find((account) => account.email === email);
+    const account = [
+      ...MOCK_ACCOUNTS.map((user) => ({ user, password: MOCK_PASSWORD })),
+      ...registeredAccounts,
+    ].find(({ user }) => user.email === email);
+    const user = account?.user;
 
-    if (!user || password !== MOCK_PASSWORD) return failure(401, "Email atau password salah");
+    if (!user || password !== account.password) return failure(401, "Email atau password salah");
 
     return success({ token: `${TOKEN_PREFIX}${user.role}`, user });
+  }),
+
+  http.post(`${API_URL}/cms/authentication/register`, async ({ request }) => {
+    await delay();
+
+    const { name, email, password } = (await request.json()) as RegisterPayload;
+    const isTaken = [...MOCK_ACCOUNTS, ...registeredAccounts.map(({ user }) => user)].some(
+      (user) => user.email === email
+    );
+    if (isTaken || isEmailTaken(email)) return emailTaken();
+
+    registeredAccounts.push({ user: { id: 1000 + registeredAccounts.length, name, email, role: "viewer" }, password });
+    return success(null, "Akun berhasil dibuat", 201);
+  }),
+
+  http.post(`${API_URL}/cms/authentication/forgot-password`, async () => {
+    await delay();
+    return success(null, "Link dikirim jika email terdaftar");
   }),
 
   http.post(`${API_URL}/cms/logout`, () => success(null, "Logout berhasil")),

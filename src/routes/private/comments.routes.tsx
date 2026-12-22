@@ -1,18 +1,17 @@
 import { Navigate } from "react-router-dom";
 
-import CmsComments from "@/pages/cms/Comments";
-import CmsCommentsList from "@/pages/cms/Comments/List";
+import { lazyPage } from "../lazyPage";
 
 export const commentsRoutes = {
   path: "comments",
-  element: <CmsComments />,
+  lazy: lazyPage(() => import("@/pages/cms/Comments")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsCommentsList />
+      lazy: lazyPage(() => import("@/pages/cms/Comments/List"))
     },
   ]
 }

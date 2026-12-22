@@ -1,33 +1,29 @@
 import { Navigate } from "react-router-dom";
 
-import CmsPosts from "@/pages/cms/Posts";
-import CmsPostsList from "@/pages/cms/Posts/List";
-import CmsPostsCreate from "@/pages/cms/Posts/Create";
-import CmsPostsUpdate from "@/pages/cms/Posts/Update";
-import CmsPostsDetail from "@/pages/cms/Posts/Detail";
+import { lazyPage } from "../lazyPage";
 
 export const postsRoutes = {
   path: "posts",
-  element: <CmsPosts />,
+  lazy: lazyPage(() => import("@/pages/cms/Posts")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsPostsList />
+      lazy: lazyPage(() => import("@/pages/cms/Posts/List"))
     },
     {
       path: "create",
-      element: <CmsPostsCreate />
+      lazy: lazyPage(() => import("@/pages/cms/Posts/Create"))
     },
     {
       path: "detail/:id",
-      element: <CmsPostsDetail />
+      lazy: lazyPage(() => import("@/pages/cms/Posts/Detail"))
     },
     {
       path: "update/:id",
-      element: <CmsPostsUpdate />
+      lazy: lazyPage(() => import("@/pages/cms/Posts/Update"))
     },
   ]
 }

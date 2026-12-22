@@ -13,7 +13,7 @@ import { toaster } from '@/components/ui/toaster';
 import { useLogin } from '@/hooks/api/auth';
 import { getErrorMessage } from '@/utils/error.utils';
 import { sleep } from '@/utils/global.utils';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import LoginBackdrop from './components/LoginBackdrop';
 
 const glassInputProps = {
@@ -81,10 +81,6 @@ export default function Login() {
       password: data.password,
     });
   };
-
-  useEffect(() => {
-    console.log(import.meta.env.MODE);
-  });
 
   return (
     <>

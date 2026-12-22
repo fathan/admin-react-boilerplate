@@ -29,11 +29,11 @@ describe("useStateDemoStore", () => {
     const [first, second] = useStateDemoStore.getState().items;
     expect(useStateDemoStore.getState().items).toHaveLength(2);
 
-    useStateDemoStore.getState().removeItem(first.id);
+    useStateDemoStore.getState().removeItem(first!.id);
 
     const remaining = useStateDemoStore.getState().items;
     expect(remaining).toHaveLength(1);
-    expect(remaining[0].id).toBe(second.id);
+    expect(remaining[0]!.id).toBe(second!.id);
   });
 
   it("reset restores the initial state", () => {

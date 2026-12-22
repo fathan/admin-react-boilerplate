@@ -1,18 +1,17 @@
 import { Navigate } from "react-router-dom";
 
-import CmsMenus from "@/pages/cms/Menus";
-import CmsMenusList from "@/pages/cms/Menus/List";
+import { lazyPage } from "../lazyPage";
 
 export const menusRoutes = {
   path: "menus",
-  element: <CmsMenus />,
+  lazy: lazyPage(() => import("@/pages/cms/Menus")),
   children: [
     { index: true,
       element: <Navigate to="list" replace />
     },
     {
       path: "list",
-      element: <CmsMenusList />
+      lazy: lazyPage(() => import("@/pages/cms/Menus/List"))
     },
   ]
 }

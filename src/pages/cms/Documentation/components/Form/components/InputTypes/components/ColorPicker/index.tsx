@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Stack, Text } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
 
 import BaseColorPicker from "@/components/shared/atoms/BaseColorPicker";
 import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";

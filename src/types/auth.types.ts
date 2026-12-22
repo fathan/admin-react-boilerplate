@@ -23,6 +23,17 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
 /** Isi `data` dari respons login. */
 export interface LoginResult {
   token: string;

@@ -85,6 +85,20 @@ describe("AppOrgChart", () => {
     expect(onNodeClick).toHaveBeenCalledWith(expect.objectContaining({ id: "cfo" }))
   })
 
+  it("opens a node with the keyboard, but not from the toggle inside it", async () => {
+    const user = userEvent.setup()
+    const onNodeClick = vi.fn()
+    renderWithProviders(<AppOrgChart data={data} onNodeClick={onNodeClick} />)
+
+    screen.getByRole("button", { name: "Lia Marlina" }).focus()
+    await user.keyboard("{Enter}")
+    expect(onNodeClick).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "cfo" }))
+
+    screen.getAllByRole("button", { name: "Sembunyikan" })[0]!.focus()
+    await user.keyboard("{Enter}")
+    expect(onNodeClick).toHaveBeenCalledTimes(1)
+  })
+
   it("renders deeply nested nodes without a depth limit", () => {
     let node: OrgNode = { id: "leaf", name: "Staf Level 40", position: "Staf" }
     for (let level = 39; level >= 1; level--) {

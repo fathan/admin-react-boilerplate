@@ -6,6 +6,7 @@ import UIDataTablePagination from "@/components/shared/molecules/UIDataTablePagi
 import UIDataTableRow from "@/components/shared/molecules/UIDataTableRow";
 import UIDataTableToolbar from "@/components/shared/molecules/UIDataTableToolbar";
 import UIErrorState from "@/components/shared/molecules/UIErrorState";
+import { toaster } from "@/components/ui/toaster";
 import { AppDataTableProps } from "@/types/datatable.types";
 
 /**
@@ -111,7 +112,11 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
           exportPdf={exportPdf}
           exportFilename={exportFilename}
           onExportCsv={() => handleExportCsv(exportFilename ?? "document.csv")}
-          onExportPdf={() => handleExportPdf(exportFilename ?? "document.pdf")}
+          onExportPdf={() =>
+            handleExportPdf(exportFilename ?? "document.pdf").catch(() =>
+              toaster.create({ title: "PDF could not be exported. Try again.", type: "error" })
+            )
+          }
           pagination={pagination}
           pageSizeOptions={pageSizeOptions}
           totalCount={totalCount}

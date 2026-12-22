@@ -2,6 +2,7 @@ import {
   Boxes,
   Database,
   FormInput,
+  KeyRound,
   Languages,
   LayoutPanelLeft,
   Mail,
@@ -21,6 +22,7 @@ import type { NavChild } from '.';
  */
 export const documentationMenu: NavChild[] = [
   { label: 'i18n', path: '/documentations/i18n', icon: Languages },
+  { label: 'Auth Pages', path: '/documentations/auth-pages', icon: KeyRound },
   { label: 'Email Template', path: '/documentations/email-template', icon: Mail },
   {
     label: 'State Management',

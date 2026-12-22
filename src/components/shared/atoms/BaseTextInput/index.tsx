@@ -17,7 +17,7 @@ type BaseTextInputProps = InputProps & {
 export function BaseTextInput({
   label,
   name,
-  isRequired = false,
+  isRequired,
   registration,
   type = "text",
   className,

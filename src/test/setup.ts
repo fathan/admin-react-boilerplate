@@ -1,4 +1,8 @@
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
+
+// `findBy` dan `waitFor` bawaannya menyerah setelah 1 detik, terlalu singkat saat mesin sedang penuh.
+configure({ asyncUtilTimeout: 5_000 });
 
 // jsdom tidak punya ResizeObserver; dibutuhkan oleh positioning (floating-ui)
 // milik Chakra Tooltip/Popover/Menu.

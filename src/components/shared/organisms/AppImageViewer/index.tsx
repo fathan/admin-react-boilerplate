@@ -73,6 +73,8 @@ const ImageStage = ({ image, isZoomed, onToggleZoom, onSwipe }: ImageStageProps)
           Image could not be loaded
         </div>
       ) : (
+        // Untuk keyboard, zoom ada di tombol "Zoom in"
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
         <img
           src={image.src}
           alt={image.alt}

@@ -1,6 +1,6 @@
-import FileManager from "@/pages/cms/Sample/FileManager";
+import { lazyPage } from "../lazyPage";
 
 export const filesRoutes = {
   path: "files",
-  element: <FileManager />
+  lazy: lazyPage(() => import("@/pages/cms/Sample/FileManager"))
 }

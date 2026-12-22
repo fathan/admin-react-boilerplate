@@ -1,4 +1,3 @@
-import React from 'react';
 import { Trash2, FolderInput, Copy, CheckSquare, Square, MoreVertical } from 'lucide-react';
 
 interface ToolbarProps {
