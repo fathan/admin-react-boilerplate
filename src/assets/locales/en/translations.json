@@ -33,6 +33,16 @@
     "hello": "Hello, {{name}}!",
     "welcome": "Welcome back, {{name}}!"
   },
+  "demo": {
+    "order_status": "Order received",
+    "order_status_paid": "Order paid",
+    "order_status_cancelled": "Order cancelled",
+    "terms": "By continuing, you agree to our <bold>terms</bold> and <docsLink>documentation</docsLink>.",
+    "price": "Price: {{value, currency(currency: IDR; maximumFractionDigits: 0)}}",
+    "stock": "Stock: {{value, number}}",
+    "date": "Date: {{value, datetime(dateStyle: long)}}",
+    "saved": "Changes saved"
+  },
   "item_count_one": "{{count}} item",
   "item_count_other": "{{count}} items"
 }

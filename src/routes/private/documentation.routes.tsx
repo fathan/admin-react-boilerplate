@@ -2,6 +2,7 @@ import { Navigate } from "react-router-dom";
 
 import Documentation from "@/pages/cms/Documentation";
 
+import DocEmailTemplate from "@/pages/cms/Documentation/components/EmailTemplate";
 import DocI18n from "@/pages/cms/Documentation/components/I18n";
 
 import DocButton from "@/pages/cms/Documentation/components/Button";
@@ -14,41 +15,67 @@ import DocButtonFloating from "@/pages/cms/Documentation/components/Button/compo
 
 import DocForm from "@/pages/cms/Documentation/components/Form";
 import DocFormBasic from "@/pages/cms/Documentation/components/Form/components/FormBasic";
+import DocFormInputTypes from "@/pages/cms/Documentation/components/Form/components/InputTypes";
+import DocInputText from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TextInput";
+import DocInputEmail from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/EmailInput";
+import DocInputUrl from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/UrlInput";
+import DocInputTel from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TelInput";
+import DocInputSearch from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SearchInput";
+import DocInputPassword from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/PasswordInput";
+import DocInputNumber from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/NumberInput";
+import DocInputRange from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RangeInput";
+import DocInputDate from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/DateInput";
+import DocInputDatetime from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/DatetimeInput";
+import DocInputMonth from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/MonthInput";
+import DocInputWeek from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/WeekInput";
+import DocInputTime from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TimeInput";
+import DocInputColor from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/ColorInput";
+import DocInputFile from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/FileInput";
+import DocInputTextarea from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TextareaInput";
+import DocInputCheckbox from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/CheckboxInput";
+import DocInputSwitch from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SwitchInput";
+import DocInputRadio from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RadioInput";
+import DocInputSelect from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SelectInput";
+import DocInputRating from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RatingInput";
+import DocInputColorPicker from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/ColorPicker";
+import DocInputInputGroup from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/InputGroup";
+import DocInputNikInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/NikInput";
+import DocInputNpwpInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/NpwpInput";
+import DocInputOtpInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/OtpInput";
+import DocInputPasswordStrengthInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/PasswordStrengthInput";
+import DocInputPhoneInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/PhoneInput";
+import DocInputRupiahInput from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/RupiahInput";
+import DocInputSegmentedControl from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SegmentedControl";
+import DocInputSignaturePad from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/SignaturePad";
+import DocInputSlider from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/Slider";
+import DocInputTimePicker from "@/pages/cms/Documentation/components/Form/components/InputTypes/components/TimePicker";
+import DocFormHtml5Input from "@/pages/cms/Documentation/components/Form/components/Html5Input";
 import DocFormValidation from "@/pages/cms/Documentation/components/Form/components/FormValidation";
 import DocFormEditor from "@/pages/cms/Documentation/components/Form/components/Editor";
 import DocFormComplex from "@/pages/cms/Documentation/components/Form/components/FormComplex";
 import DocFormSelect2 from "@/pages/cms/Documentation/components/Form/components/Select2";
 import DocFormDatePicker from "@/pages/cms/Documentation/components/Form/components/DatePicker";
 import DocFormUnsavedChanges from "@/pages/cms/Documentation/components/Form/components/UnsavedChanges";
+import DocFormRegionSelect from "@/pages/cms/Documentation/components/Form/components/RegionSelect";
 
 import DocMiscAvatar from "@/pages/cms/Documentation/components/Misc/components/Avatar";
 import DocMiscBadge from "@/pages/cms/Documentation/components/Misc/components/Badge";
 import DocMisc from "@/pages/cms/Documentation/components/Misc";
 import DocMiscChip from "@/pages/cms/Documentation/components/Misc/components/Chip";
+import DocMiscCodeSnippet from "@/pages/cms/Documentation/components/Misc/components/CodeSnippet";
 import DocMiscEmptyData from "@/pages/cms/Documentation/components/Misc/components/EmptyData";
 import DocMiscLink from "@/pages/cms/Documentation/components/Misc/components/Link";
 import DocMiscProgressBar from "@/pages/cms/Documentation/components/Misc/components/ProgressBar";
 import DocMiscTag from "@/pages/cms/Documentation/components/Misc/components/Tag";
 import DocMiscTooltip from "@/pages/cms/Documentation/components/Misc/components/Tooltip";
 import DocMiscKbd from "@/pages/cms/Documentation/components/Misc/components/Kbd";
-import DocMiscSlider from "@/pages/cms/Documentation/components/Misc/components/Slider";
-import DocMiscSegmentedControl from "@/pages/cms/Documentation/components/Misc/components/SegmentedControl";
 import DocMiscAvatarGroup from "@/pages/cms/Documentation/components/Misc/components/AvatarGroup";
-import DocMiscTimePicker from "@/pages/cms/Documentation/components/Misc/components/TimePicker";
-import DocMiscColorPicker from "@/pages/cms/Documentation/components/Misc/components/ColorPicker";
 import DocMiscTimeline from "@/pages/cms/Documentation/components/Misc/components/Timeline";
 import DocMiscClock from "@/pages/cms/Documentation/components/Misc/components/Clock";
 import DocMiscRelativeTime from "@/pages/cms/Documentation/components/Misc/components/RelativeTime";
 import DocMiscCountdown from "@/pages/cms/Documentation/components/Misc/components/Countdown";
 import DocMiscPermissionGate from "@/pages/cms/Documentation/components/Misc/components/PermissionGate";
 import DocMiscNumberFormat from "@/pages/cms/Documentation/components/Misc/components/NumberFormat";
-import DocMiscNikInput from "@/pages/cms/Documentation/components/Misc/components/NikInput";
-import DocMiscNpwpInput from "@/pages/cms/Documentation/components/Misc/components/NpwpInput";
-import DocMiscRupiahInput from "@/pages/cms/Documentation/components/Misc/components/RupiahInput";
-import DocMiscInputGroup from "@/pages/cms/Documentation/components/Misc/components/InputGroup";
-import DocMiscPhoneInput from "@/pages/cms/Documentation/components/Misc/components/PhoneInput";
-import DocMiscPasswordStrengthInput from "@/pages/cms/Documentation/components/Misc/components/PasswordStrengthInput";
-import DocMiscOtpInput from "@/pages/cms/Documentation/components/Misc/components/OtpInput";
 import DocMiscTextTruncate from "@/pages/cms/Documentation/components/Misc/components/TextTruncate";
 import DocMiscQrCode from "@/pages/cms/Documentation/components/Misc/components/QrCode";
 import DocMiscClipboard from "@/pages/cms/Documentation/components/Misc/components/Clipboard";
@@ -73,6 +100,9 @@ import DocPanelNotificationCenter from "@/pages/cms/Documentation/components/Pan
 import DocPanelChart from "@/pages/cms/Documentation/components/Panel/components/Chart";
 import DocPanelCalendar from "@/pages/cms/Documentation/components/Panel/components/Calendar";
 import DocPanelOrgChart from "@/pages/cms/Documentation/components/Panel/components/OrgChart";
+import DocPanelCommentThread from "@/pages/cms/Documentation/components/Panel/components/CommentThread";
+import DocPanelApprovalFlow from "@/pages/cms/Documentation/components/Panel/components/ApprovalFlow";
+import DocPanelDiffViewer from "@/pages/cms/Documentation/components/Panel/components/DiffViewer";
 import DocPanelAttendanceCard from "@/pages/cms/Documentation/components/Panel/components/AttendanceCard";
 
 import DocMessages from "@/pages/cms/Documentation/components/Messages";
@@ -100,6 +130,8 @@ import DocOtherSearchField from "@/pages/cms/Documentation/components/Other/comp
 import DocOtherDrawer from "@/pages/cms/Documentation/components/Other/components/Drawer";
 import DocOtherPdfPreview from "@/pages/cms/Documentation/components/Other/components/PdfPreview";
 import DocOtherImageGallery from "@/pages/cms/Documentation/components/Other/components/ImageGallery";
+import DocOtherImageCropper from "@/pages/cms/Documentation/components/Other/components/ImageCropper";
+import DocOtherTransferList from "@/pages/cms/Documentation/components/Other/components/TransferList";
 import DocOtherImportExcel from "@/pages/cms/Documentation/components/Other/components/ImportExcel";
 import DocOtherCarousel from "@/pages/cms/Documentation/components/Other/components/Carousel";
 import DocOtherMarquee from "@/pages/cms/Documentation/components/Other/components/Marquee";
@@ -133,6 +165,10 @@ export const documentationRoutes = {
     {
       path: 'i18n',
       element: <DocI18n />
+    },
+    {
+      path: "email-template",
+      element: <DocEmailTemplate />
     },
     {
       path: "button",
@@ -232,6 +268,151 @@ export const documentationRoutes = {
           element: <DocFormBasic />
         },
         {
+          path: "input-types",
+          element: <DocFormInputTypes />,
+          children: [
+            { index: true,
+              element: <Navigate to="text" replace />
+            },
+            {
+              path: "text",
+              element: <DocInputText />
+            },
+            {
+              path: "email",
+              element: <DocInputEmail />
+            },
+            {
+              path: "url",
+              element: <DocInputUrl />
+            },
+            {
+              path: "tel",
+              element: <DocInputTel />
+            },
+            {
+              path: "search",
+              element: <DocInputSearch />
+            },
+            {
+              path: "password",
+              element: <DocInputPassword />
+            },
+            {
+              path: "number",
+              element: <DocInputNumber />
+            },
+            {
+              path: "range",
+              element: <DocInputRange />
+            },
+            {
+              path: "date",
+              element: <DocInputDate />
+            },
+            {
+              path: "datetime",
+              element: <DocInputDatetime />
+            },
+            {
+              path: "month",
+              element: <DocInputMonth />
+            },
+            {
+              path: "week",
+              element: <DocInputWeek />
+            },
+            {
+              path: "time",
+              element: <DocInputTime />
+            },
+            {
+              path: "color",
+              element: <DocInputColor />
+            },
+            {
+              path: "file",
+              element: <DocInputFile />
+            },
+            {
+              path: "textarea",
+              element: <DocInputTextarea />
+            },
+            {
+              path: "checkbox",
+              element: <DocInputCheckbox />
+            },
+            {
+              path: "switch",
+              element: <DocInputSwitch />
+            },
+            {
+              path: "radio",
+              element: <DocInputRadio />
+            },
+            {
+              path: "select",
+              element: <DocInputSelect />
+            },
+            {
+              path: "rating",
+              element: <DocInputRating />
+            },
+            {
+              path: "color-picker",
+              element: <DocInputColorPicker />
+            },
+            {
+              path: "input-group",
+              element: <DocInputInputGroup />
+            },
+            {
+              path: "nik-input",
+              element: <DocInputNikInput />
+            },
+            {
+              path: "npwp-input",
+              element: <DocInputNpwpInput />
+            },
+            {
+              path: "otp-input",
+              element: <DocInputOtpInput />
+            },
+            {
+              path: "password-strength-input",
+              element: <DocInputPasswordStrengthInput />
+            },
+            {
+              path: "phone-input",
+              element: <DocInputPhoneInput />
+            },
+            {
+              path: "rupiah-input",
+              element: <DocInputRupiahInput />
+            },
+            {
+              path: "segmented-control",
+              element: <DocInputSegmentedControl />
+            },
+            {
+              path: "signature-pad",
+              element: <DocInputSignaturePad />
+            },
+            {
+              path: "slider",
+              element: <DocInputSlider />
+            },
+            {
+              path: "time-picker",
+              element: <DocInputTimePicker />
+            }
+          ]
+        },
+        {
+          path: "html5-input",
+          element: <DocFormHtml5Input />
+        },
+        {
           path: "validation",
           element: <DocFormValidation />
         },
@@ -250,6 +431,10 @@ export const documentationRoutes = {
         {
           path: "datepicker",
           element: <DocFormDatePicker />
+        },
+        {
+          path: "region-select",
+          element: <DocFormRegionSelect />
         },
         {
           path: "unsaved-changes",
@@ -353,6 +538,10 @@ export const documentationRoutes = {
           element: <DocMiscChip />
         },
         {
+          path: "code-snippet",
+          element: <DocMiscCodeSnippet />
+        },
+        {
           path: "clipboard",
           element: <DocMiscClipboard />
         },
@@ -381,24 +570,8 @@ export const documentationRoutes = {
           element: <DocMiscKbd />
         },
         {
-          path: "slider",
-          element: <DocMiscSlider />
-        },
-        {
-          path: "segmented-control",
-          element: <DocMiscSegmentedControl />
-        },
-        {
           path: "avatar-group",
           element: <DocMiscAvatarGroup />
-        },
-        {
-          path: "time-picker",
-          element: <DocMiscTimePicker />
-        },
-        {
-          path: "color-picker",
-          element: <DocMiscColorPicker />
         },
         {
           path: "timeline",
@@ -423,34 +596,6 @@ export const documentationRoutes = {
         {
           path: "number-format",
           element: <DocMiscNumberFormat />
-        },
-        {
-          path: "nik-input",
-          element: <DocMiscNikInput />
-        },
-        {
-          path: "npwp-input",
-          element: <DocMiscNpwpInput />
-        },
-        {
-          path: "rupiah-input",
-          element: <DocMiscRupiahInput />
-        },
-        {
-          path: "input-group",
-          element: <DocMiscInputGroup />
-        },
-        {
-          path: "phone-input",
-          element: <DocMiscPhoneInput />
-        },
-        {
-          path: "password-strength-input",
-          element: <DocMiscPasswordStrengthInput />
-        },
-        {
-          path: "otp-input",
-          element: <DocMiscOtpInput />
         },
         {
           path: "text-truncate",
@@ -542,6 +687,18 @@ export const documentationRoutes = {
           element: <DocPanelCalendar />
         },
         {
+          path: "comment-thread",
+          element: <DocPanelCommentThread />
+        },
+        {
+          path: "approval-flow",
+          element: <DocPanelApprovalFlow />
+        },
+        {
+          path: "diff-viewer",
+          element: <DocPanelDiffViewer />
+        },
+        {
           path: "org-chart",
           element: <DocPanelOrgChart />
         },
@@ -593,6 +750,14 @@ export const documentationRoutes = {
         {
           path: "pdf-preview",
           element: <DocOtherPdfPreview />
+        },
+        {
+          path: "image-cropper",
+          element: <DocOtherImageCropper />
+        },
+        {
+          path: "transfer-list",
+          element: <DocOtherTransferList />
         },
         {
           path: "image-gallery",

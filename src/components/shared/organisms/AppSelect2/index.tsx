@@ -611,7 +611,7 @@ const Select2Core = ({
     classNamePrefix: "app-select2",
     "aria-invalid": isInvalid || undefined,
     "aria-required": isRequired || undefined,
-    "aria-label": label ? undefined : placeholder,
+    "aria-label": label ?? placeholder,
     // Container react-select harus full width agar mengikuti lebar wrapper (className)
     className: "w-full",
   } as const;

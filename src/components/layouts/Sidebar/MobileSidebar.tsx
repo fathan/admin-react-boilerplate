@@ -49,7 +49,7 @@ const MobileSidebar = () => {
               }
             >
               {/* Di HP, header tidak punya ruang untuk dua pengaturan ini */}
-              <div className="flex shrink-0 items-center justify-between border-t border-gray-200 px-6 py-4 dark:border-white/10 sm:hidden">
+              <div className="flex shrink-0 items-center justify-between border-t border-gray-200 px-5 py-3 dark:border-white/10 sm:hidden">
                 <UILanguageSwitcher align="start" direction="up" />
                 <UIThemeSwitch />
               </div>

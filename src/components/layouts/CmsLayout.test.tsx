@@ -27,6 +27,7 @@ const open = (path: string) => {
               { path: "dashboard", element: <p>Isi dashboard</p> },
               { path: "categories", element: <p>Isi kategori</p> },
               { path: "posts/create", element: <p>Isi buat post</p> },
+              { path: "documentations/table/datatable/filter", element: <p>Isi filter</p> },
               { path: "rusak", element: <Broken /> },
             ],
           },
@@ -103,6 +104,31 @@ describe("sidebar", () => {
     await act(() => router.navigate("/posts/create"));
 
     expect(getSidebar().getByRole("button", { name: "Posts" })).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("nested documentation menu", () => {
+  const getSidebar = () => within(document.getElementById("cms-sidebar")!);
+
+  it("opens every level down to the current page", () => {
+    open("/documentations/table/datatable/filter");
+
+    for (const name of ["Documentations", "Tables", "Datatable"]) {
+      expect(getSidebar().getByRole("button", { name })).toHaveAttribute("aria-expanded", "true");
+    }
+    expect(getSidebar().getByRole("button", { name: "Misc" })).toHaveAttribute("aria-expanded", "false");
+    expect(getSidebar().getByRole("link", { name: "Filter" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("reaches a nested page by opening its parents", async () => {
+    const router = open("/dashboard");
+
+    for (const name of ["Documentations", "Tables", "Datatable"]) {
+      await userEvent.click(getSidebar().getByRole("button", { name }));
+    }
+    await userEvent.click(getSidebar().getByRole("link", { name: "Filter" }));
+
+    expect(router.state.location.pathname).toBe("/documentations/table/datatable/filter");
   });
 });
 

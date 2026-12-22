@@ -52,11 +52,11 @@ const IconGallery = () => {
         {matchCount > MAX_GALLERY_ICONS && ` (dibatasi ${MAX_GALLERY_ICONS}, persempit pencarian)`}
       </Text>
 
-      <div className="grid max-h-[420px] grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-3 overflow-y-auto p-1">
+      <div className="grid max-h-[420px] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3 overflow-y-auto p-1">
         {names.map((name) => {
           const LazyIcon = getLazyIcon(name);
           return (
-            <div key={name} className="flex min-w-0 flex-col items-center gap-1">
+            <div key={name} className="flex min-w-0 flex-col items-center gap-1 mb-4">
               <BaseIconButton
                 ariaLabel={name}
                 title={name}

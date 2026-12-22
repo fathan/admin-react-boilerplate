@@ -1,4 +1,4 @@
-import { DocCode } from "@/pages/cms/Documentation/components/Shared/DocCode";
+import UICodeSnippet from "@/components/shared/molecules/UICodeSnippet";
 
 type JsonPreviewProps = {
   value: unknown;
@@ -14,9 +14,7 @@ export const JsonPreview = ({ value, label, emptyText = "Belum ada data." }: Jso
     {value === undefined ? (
       <span className="text-sm text-gray-500">{emptyText}</span>
     ) : (
-      <div className="max-h-80 overflow-auto rounded-lg">
-        <DocCode code={JSON.stringify(value, null, 2)} language="json" />
-      </div>
+      <UICodeSnippet code={JSON.stringify(value, null, 2)} language="json" maxHeight="20rem" />
     )}
   </div>
 );

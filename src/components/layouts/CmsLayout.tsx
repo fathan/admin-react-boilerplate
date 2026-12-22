@@ -36,7 +36,7 @@ export default function CmsLayout() {
       {/* `min-w-0`: konten lebar (mis. tabel) digeser di dalam kotaknya, bukan melebarkan halaman */}
       <div
         className={`min-w-0 flex-1 transition-[margin-left] duration-300 ease-in-out motion-reduce:transition-none ${
-          isSidebarCollapsed ? "lg:ml-[77px]" : "lg:ml-72"
+          isSidebarCollapsed ? "lg:ml-[69px]" : "lg:ml-64"
         }`}
       >
         <Header />

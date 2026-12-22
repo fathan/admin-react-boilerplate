@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   User,
-  FileText,
   Shield,
   Users,
   FolderOpen,
@@ -18,6 +17,7 @@ import {
   Tags,
 } from 'lucide-react';
 import { NavGroup } from '.';
+import { documentationMenu } from './documentation.menu';
 
 export const navGroups: NavGroup[] = [
   {
@@ -147,13 +147,7 @@ export const navGroups: NavGroup[] = [
       {
         icon: FolderOpen,
         label: 'Documentations',
-        children: [
-          {
-            label: 'All Docs',
-            path: '/documentations',
-            icon: FileText,
-          },
-        ],
+        children: documentationMenu,
       },
     ],
   },

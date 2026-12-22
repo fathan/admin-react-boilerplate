@@ -33,6 +33,16 @@
     "hello": "Halo, {{name}}!",
     "welcome": "Selamat datang kembali, {{name}}!"
   },
+  "demo": {
+    "order_status": "Pesanan diterima",
+    "order_status_paid": "Pesanan dibayar",
+    "order_status_cancelled": "Pesanan dibatalkan",
+    "terms": "Dengan melanjutkan, Anda menyetujui <bold>ketentuan</bold> dan <docsLink>dokumentasi</docsLink> kami.",
+    "price": "Harga: {{value, currency(currency: IDR; maximumFractionDigits: 0)}}",
+    "stock": "Stok: {{value, number}}",
+    "date": "Tanggal: {{value, datetime(dateStyle: long)}}",
+    "saved": "Perubahan disimpan"
+  },
   "item_count_one": "{{count}} item",
   "item_count_other": "{{count}} item"
 }

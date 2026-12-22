@@ -59,6 +59,23 @@ describe("canAccessPath", () => {
     expect(canAccessPath(navGroups, "/roles/list", "superadmin")).toBe(true);
   });
 
+  it("applies the roles of every parent in nested menus", () => {
+    const groups = [
+      {
+        items: [
+          {
+            icon: () => null,
+            label: "A",
+            roles: ["admin" as const],
+            children: [{ label: "B", children: [{ label: "C", path: "/a/b/c" }] }],
+          },
+        ],
+      },
+    ];
+    expect(canAccessPath(groups, "/a/b/c", "admin")).toBe(true);
+    expect(canAccessPath(groups, "/a/b/c", "viewer")).toBe(false);
+  });
+
   it("does not confuse paths that only share a prefix", () => {
     const groups = [{ items: [{ icon: () => null, label: "Posts", path: "/posts", roles: ["admin" as const] }] }];
     expect(canAccessPath(groups, "/posts-archive", "viewer")).toBe(true);

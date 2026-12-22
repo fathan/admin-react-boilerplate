@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { NavChild } from ".";
 import { navGroups } from "./menu";
-import { getActiveMenuPath, getMenuPages } from "./menu.utils";
+import { getActiveMenuPath, getMenuPages, getVisibleItems, hasActivePage } from "./menu.utils";
 
 describe("getActiveMenuPath", () => {
   const pages = getMenuPages(navGroups, "superadmin");
@@ -25,7 +26,7 @@ describe("getMenuPages", () => {
     const viewerPaths = getMenuPages(navGroups, "viewer").map((page) => page.path);
 
     expect(viewerPaths).toContain("/dashboard");
-    expect(viewerPaths).toContain("/documentations");
+    expect(viewerPaths).toContain("/documentations/button/basic");
     expect(viewerPaths).not.toContain("/posts");
     expect(viewerPaths).not.toContain("/roles");
   });
@@ -34,5 +35,40 @@ describe("getMenuPages", () => {
     expect(getMenuPages(navGroups, "superadmin")).toContainEqual(
       expect.objectContaining({ label: "Create Post", path: "/posts/create", parent: "Posts" })
     );
+  });
+
+  it("names the whole trail of nested pages, since labels like Basic repeat", () => {
+    expect(getMenuPages(navGroups, "viewer")).toContainEqual(
+      expect.objectContaining({
+        path: "/documentations/table/datatable/filter",
+        parent: "Datatable",
+        group: "Documentations / Tables / Datatable",
+      })
+    );
+  });
+
+  it("lists every page once", () => {
+    const paths = getMenuPages(navGroups, "superadmin").map((page) => page.path);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+});
+
+describe("nested menus", () => {
+  const items: NavChild[] = [
+    {
+      label: "A",
+      children: [{ label: "B", children: [{ label: "C", path: "/a/b/c", roles: ["admin"] }] }],
+    },
+  ];
+
+  it("removes parents left without any page", () => {
+    expect(getVisibleItems(items, "viewer")).toEqual([]);
+    expect(getVisibleItems(items, "admin")).toEqual(items);
+  });
+
+  it("finds the active page at any depth", () => {
+    expect(hasActivePage(items, "/a/b/c")).toBe(true);
+    expect(hasActivePage(items, "/a")).toBe(false);
+    expect(hasActivePage(items, undefined)).toBe(false);
   });
 });

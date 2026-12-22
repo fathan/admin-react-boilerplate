@@ -1,4 +1,4 @@
-import type { NavGroup } from "@/components/layouts/Sidebar";
+import type { NavChild, NavGroup } from "@/components/layouts/Sidebar";
 import { ROLES, type Role } from "@/types/auth.types";
 
 /**
@@ -25,18 +25,23 @@ export const getAssignableRoles = (userRole: Role): Role[] => ROLES.slice(ROLES.
 export const canManageRole = (userRole: Role, targetRole: Role): boolean =>
   getAssignableRoles(userRole).includes(targetRole);
 
+/** Setiap halaman di menu beserta `roles` miliknya dan semua induknya. */
+const getPathRoles = (
+  items: NavChild[],
+  parentRoles: (Role[] | undefined)[] = []
+): { path?: string; roles: (Role[] | undefined)[] }[] =>
+  items.flatMap(({ path, roles, children = [] }) => {
+    const allRoles = [...parentRoles, roles];
+    return [{ path, roles: allRoles }, ...getPathRoles(children, allRoles)];
+  });
+
 /**
  * Hak akses halaman mengikuti `roles` pada menu sidebar, termasuk halaman turunannya:
  * `/users/update/7` mengikuti menu `/users`. Halaman yang tidak ada di menu terbuka
  * untuk semua user yang login.
  */
 export const canAccessPath = (navGroups: NavGroup[], pathname: string, userRole: Role): boolean => {
-  const entries = navGroups
-    .flatMap((group) => group.items)
-    .flatMap((item) => [
-      { path: item.path, roles: [item.roles] },
-      ...(item.children ?? []).map((child) => ({ path: child.path, roles: [item.roles, child.roles] })),
-    ]);
+  const entries = getPathRoles(navGroups.flatMap((group) => group.items));
 
   const [match] = entries
     .filter(({ path }) => path && (pathname === path || pathname.startsWith(`${path}/`)))
