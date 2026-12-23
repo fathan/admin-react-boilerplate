@@ -27,6 +27,8 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
 }: MockCrudOptions<T>) => {
   let items = createItems();
   const url = `${API_URL}${path}`;
+  /** Modul di `config/permissions.ts` bernama sama dengan bagian akhir path-nya. */
+  const module = path.split("/").pop();
 
   const find = (id: unknown) => items.find((item) => item.id === Number(id));
   const notFound = () => failure(404, `${label} not found.`);
@@ -45,14 +47,14 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
   };
 
   const handlers = [
-    http.get(url, withSession(({ request }) => success(paginate(request, items, searchIn)))),
+    http.get(url, withSession(({ request }) => success(paginate(request, items, searchIn)), [`${module}.view`])),
 
     http.get(
       `${url}/:id`,
       withSession(({ params }) => {
         const item = find(params["id"]);
         return item ? success(item) : notFound();
-      })
+      }, [`${module}.view`])
     ),
 
     http.post(
@@ -69,7 +71,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
         } as T;
         items = [item, ...items];
         return success(item, `${label} created`, 201);
-      })
+      }, [`${module}.create`])
     ),
 
     http.put(
@@ -85,7 +87,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
         const updated = { ...item, ...body, id: item.id };
         items = items.map((current) => (current.id === item.id ? updated : current));
         return success(updated, `${label} updated`);
-      })
+      }, [`${module}.update`])
     ),
 
     http.delete(
@@ -96,7 +98,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
 
         items = items.filter(({ id }) => id !== item.id);
         return success(null, `${label} deleted`);
-      })
+      }, [`${module}.delete`])
     ),
   ];
 

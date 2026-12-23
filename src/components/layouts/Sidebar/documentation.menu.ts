@@ -11,6 +11,7 @@ import {
   MousePointerClick,
   Plug,
   Shapes,
+  ShieldCheck,
   Table,
 } from 'lucide-react';
 import type { NavChild } from '.';
@@ -23,6 +24,7 @@ import type { NavChild } from '.';
  */
 export const documentationMenu: NavChild[] = [
   { label: 'Module Generator', path: '/documentations/module-generator', icon: Blocks },
+  { label: 'Roles & Permissions', path: '/documentations/permissions', icon: ShieldCheck },
   { label: 'i18n', path: '/documentations/i18n', icon: Languages },
   { label: 'Auth Pages', path: '/documentations/auth-pages', icon: KeyRound },
   { label: 'Email Template', path: '/documentations/email-template', icon: Mail },

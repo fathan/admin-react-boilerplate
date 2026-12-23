@@ -14,6 +14,7 @@ import { ROLE_LABELS, ROLES, type Role } from "@/types/auth.types";
 const PROPS_ROWS: DocPropsRow[] = [
   { name: "children", type: "ReactNode | (access) => ReactNode", defaultValue: "wajib diisi", note: "Isi yang dilindungi. Fungsi menerima allowed, role, user, dan reason; mode dan fallback diabaikan." },
   { name: "minRole", type: "Role", note: "Role minimal sesuai urutan superadmin > admin > editor > viewer." },
+  { name: "permission", type: "Permission | Permission[]", note: 'Izin yang harus dimiliki, mis. "tags.delete". Jika berupa daftar, semuanya.' },
   { name: "roles", type: "Role[]", note: "Hanya role ini yang boleh." },
   { name: "exceptRoles", type: "Role[]", note: "Role ini tidak boleh." },
   { name: "allow", type: "boolean | (context) => boolean", note: "Syarat tambahan, mis. pemilik data. Menerima role, user, dan isAuthenticated." },

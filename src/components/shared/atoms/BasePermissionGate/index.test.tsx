@@ -189,4 +189,23 @@ describe("BasePermissionGate", () => {
 
     expect(screen.getByText("Silakan login")).toBeInTheDocument()
   })
+
+  it("checks permissions, and names the ones that are missing", async () => {
+    act(() => {
+      useAuthStore.getState().setAuth("token", {
+        id: 1, name: "User", email: "user@example.com", role: "kasir", permissions: ["tags.view", "tags.create"],
+      })
+    })
+    renderWithProviders(
+      <>
+        <BasePermissionGate permission="tags.create"><p>Tambah</p></BasePermissionGate>
+        <BasePermissionGate permission={["tags.view", "tags.delete"]}>
+          {({ reason }) => <p>{reason}</p>}
+        </BasePermissionGate>
+      </>
+    )
+
+    expect(screen.getByText("Tambah")).toBeInTheDocument()
+    expect(screen.getByText("Butuh izin Delete Tags")).toBeInTheDocument()
+  })
 })

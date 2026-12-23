@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { NavChild } from ".";
 import { navGroups } from "./menu";
+import { getAccess } from "@/utils/access.utils";
 import { getActiveMenuPath, getMenuPages, getVisibleItems, hasActivePage } from "./menu.utils";
 
+const as = (role: string) => getAccess({ role });
+
 describe("getActiveMenuPath", () => {
-  const pages = getMenuPages(navGroups, "superadmin");
+  const pages = getMenuPages(navGroups, as("superadmin"));
 
   it("picks only the most specific menu", () => {
     expect(getActiveMenuPath(pages, "/posts/create")).toBe("/posts/create");
@@ -23,7 +26,7 @@ describe("getActiveMenuPath", () => {
 
 describe("getMenuPages", () => {
   it("lists only the pages the role may open", () => {
-    const viewerPaths = getMenuPages(navGroups, "viewer").map((page) => page.path);
+    const viewerPaths = getMenuPages(navGroups, as("viewer")).map((page) => page.path);
 
     expect(viewerPaths).toContain("/dashboard");
     expect(viewerPaths).toContain("/documentations/button/basic");
@@ -32,13 +35,13 @@ describe("getMenuPages", () => {
   });
 
   it("keeps the parent label so that child pages can be found by it", () => {
-    expect(getMenuPages(navGroups, "superadmin")).toContainEqual(
+    expect(getMenuPages(navGroups, as("superadmin"))).toContainEqual(
       expect.objectContaining({ label: "Create Post", path: "/posts/create", parent: "Posts" })
     );
   });
 
   it("names the whole trail of nested pages, since labels like Basic repeat", () => {
-    expect(getMenuPages(navGroups, "viewer")).toContainEqual(
+    expect(getMenuPages(navGroups, as("viewer"))).toContainEqual(
       expect.objectContaining({
         path: "/documentations/table/datatable/filter",
         parent: "Datatable",
@@ -48,7 +51,7 @@ describe("getMenuPages", () => {
   });
 
   it("lists every page once", () => {
-    const paths = getMenuPages(navGroups, "superadmin").map((page) => page.path);
+    const paths = getMenuPages(navGroups, as("superadmin")).map((page) => page.path);
     expect(new Set(paths).size).toBe(paths.length);
   });
 });
@@ -62,8 +65,8 @@ describe("nested menus", () => {
   ];
 
   it("removes parents left without any page", () => {
-    expect(getVisibleItems(items, "viewer")).toEqual([]);
-    expect(getVisibleItems(items, "admin")).toEqual(items);
+    expect(getVisibleItems(items, as("viewer"))).toEqual([]);
+    expect(getVisibleItems(items, as("admin"))).toEqual(items);
   });
 
   it("finds the active page at any depth", () => {

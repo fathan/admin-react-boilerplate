@@ -4,6 +4,7 @@ import type { AuthUser, RegisterPayload } from "@/types/auth.types";
 import type { CreateUserPayload, UpdateUserPayload, User } from "@/types/user.types";
 import { MOCK_ACCOUNTS } from "./accounts";
 import { getAccount, getPassword, profileHandlers } from "./profile";
+import { roleHandlers } from "./roles";
 import { API_URL, failure, paginate, success, TOKEN_PREFIX, withSession } from "./helpers";
 import { mockUsers, setMockUsers } from "./users";
 import { tagsMock } from "./tags";
@@ -63,7 +64,7 @@ export const handlers = [
 
   http.get(
     `${API_URL}/cms/users`,
-    withSession(({ request }) => success(paginate(request, mockUsers, ["name", "email"])))
+    withSession(({ request }) => success(paginate(request, mockUsers, ["name", "email"])), ["users.view"])
   ),
 
   http.get(
@@ -71,7 +72,7 @@ export const handlers = [
     withSession(({ params }) => {
       const user = findUser(params["id"]);
       return user ? success(user) : userNotFound();
-    })
+    }, ["users.view"])
   ),
 
   http.post(
@@ -95,7 +96,7 @@ export const handlers = [
       setMockUsers([user, ...mockUsers]);
 
       return success(user, "User created", 201);
-    })
+    }, ["users.create"])
   ),
 
   http.put(
@@ -117,7 +118,7 @@ export const handlers = [
       setMockUsers(mockUsers.map((item) => (item.id === user.id ? updated : item)));
 
       return success(updated, "User updated");
-    })
+    }, ["users.update"])
   ),
 
   http.delete(
@@ -128,11 +129,12 @@ export const handlers = [
 
       setMockUsers(mockUsers.filter(({ id }) => id !== user.id));
       return success(null, "User deleted");
-    })
+    }, ["users.delete"])
   ),
 
   ...tagsMock.handlers,
   ...profileHandlers,
+  ...roleHandlers,
   // make:module menambahkan API tiruan di atas baris ini
 
   // Jangan diteruskan ke backend asli: token tiruan akan dijawab 401 dan sesi berakhir.

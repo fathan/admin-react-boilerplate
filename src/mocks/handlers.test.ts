@@ -46,7 +46,7 @@ describe("mock API", () => {
 
     expect(response.status).toBe(200);
     expect(data.token).toEqual(expect.any(String));
-    expect(data.user).toEqual(admin);
+    expect(data.user).toEqual({ ...admin, permissions: expect.arrayContaining(["tags.delete"]) });
   });
 
   it("rejects a wrong password", async () => {
@@ -54,6 +54,15 @@ describe("mock API", () => {
 
     expect(response.status).toBe(401);
     expect(await response.json()).toMatchObject({ message: expect.any(String) });
+  });
+
+  it("refuses actions the role has no permission for", async () => {
+    const signIn = async (email: string) => (await (await login(email, MOCK_PASSWORD)).json()).data.token as string;
+    const remove = async (email: string) =>
+      fetch(`${API_URL}/cms/tags/1`, { method: "DELETE", headers: { Authorization: `Bearer ${await signIn(email)}` } });
+
+    expect((await remove("viewer@example.com")).status).toBe(403);
+    expect((await remove("admin@example.com")).status).toBe(200);
   });
 
   it("requires a session to list users", async () => {

@@ -1,4 +1,4 @@
-import { useUserRole } from "@/hooks/shared/useUserRole";
+import { usePermissions } from "@/hooks/shared/usePermissions";
 import { useAuthStore } from "@/stores/authStore";
 import type { User } from "@/types/user.types";
 import { canManageRole } from "@/utils/access.utils";
@@ -8,11 +8,11 @@ import { canManageRole } from "@/utils/access.utils";
  * backend tetap wajib memeriksanya.
  */
 export const useUserPermissions = () => {
-  const userRole = useUserRole();
+  const { role, can } = usePermissions();
   const currentUserId = useAuthStore((state) => state.user?.id);
 
-  const canEdit = (user: User) => canManageRole(userRole, user.role);
-  const canDelete = (user: User) => canEdit(user) && user.id !== currentUserId;
+  const canEdit = (user: User) => can("users.update") && canManageRole(role, user.role);
+  const canDelete = (user: User) => can("users.delete") && canManageRole(role, user.role) && user.id !== currentUserId;
 
   return { canEdit, canDelete };
 };

@@ -6,6 +6,11 @@ const PATH = "/cms/profile";
 
 /** Akun milik user yang sedang login. Servernya mengenali user dari token, jadi tidak ada id di sini. */
 export const profileService = {
+  get: async () => {
+    const { data } = await api.get<ApiResponse<AuthUser>>(PATH);
+    return data;
+  },
+
   update: async (payload: UpdateProfilePayload) => {
     const { data } = await api.put<ApiResponse<AuthUser>>(PATH, payload);
     return data;

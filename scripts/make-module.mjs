@@ -11,7 +11,7 @@ const RESERVED_FIELDS = ["id", "created_at"];
 const DEFAULT_FIELDS = ["name:text:unique", "description:textarea:optional", "is_active:switch"];
 
 export const HELP = `
-Buat modul CRUD lengkap: tipe, service, hook, API tiruan, halaman, route, menu, dan test.
+Buat modul CRUD lengkap: tipe, service, hook, API tiruan, halaman, route, menu, izin, dan test.
 
   npm run make:module <nama-jamak> [field ...]
 
@@ -171,8 +171,15 @@ export const planModule = (root, nameInput, fieldInputs = []) => {
       insertAtMarker(
         text,
         menu,
-        `{\n  icon: Folder,\n  label: '${names.pluralLabel}',\n  path: '/${names.plural}',\n  roles: ['superadmin', 'admin'],\n},`
+        `{\n  icon: Folder,\n  label: '${names.pluralLabel}',\n  path: '/${names.plural}',\n  permission: '${names.plural}.view',\n},`
       )
+  );
+
+  const permissions = "src/config/permissions.ts";
+  edit(
+    permissions,
+    (text) => text.includes(`key: "${names.plural}"`),
+    (text) => insertAtMarker(text, permissions, `{ key: "${names.plural}", label: "${names.pluralLabel}", actions: CRUD },`)
   );
 
   const files = getTemplates({ ...names, fields, routes, mock, routeFile });

@@ -4,6 +4,7 @@ import Header from "./Header"
 import Sidebar from "./Sidebar"
 import MobileSidebar from "./Sidebar/MobileSidebar"
 import AppIdleTimeout from "@/components/shared/organisms/AppIdleTimeout";
+import { useSyncProfile } from "@/hooks/api/profile";
 import { useAppStore } from "@/stores/appStore";
 
 /** Logout otomatis setelah 15 menit tidak aktif, dengan peringatan 1 menit sebelumnya. */
@@ -11,6 +12,7 @@ const IDLE_TIMEOUT_SECONDS = 15 * 60;
 const IDLE_PROMPT_SECONDS = 60;
 
 export default function CmsLayout() {
+  useSyncProfile();
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
   const mainRef = useRef<HTMLElement>(null);
 

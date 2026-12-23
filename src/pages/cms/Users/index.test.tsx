@@ -175,7 +175,7 @@ describe("import users", () => {
     );
 
     // Admin tidak boleh membuat superadmin, juga lewat import
-    expect(await dialog.findByText("Role must be one of: admin, editor, viewer")).toBeInTheDocument();
+    expect(await dialog.findByText("Role must be one of: admin, editor, viewer, content-writer")).toBeInTheDocument();
     expect(dialog.queryByText("password123")).not.toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: "Import 2 rows" }));
 
@@ -256,10 +256,13 @@ describe("create user", () => {
 
     await userEvent.click(screen.getByRole("combobox", { name: /role/i }));
 
+    // Role buatan sendiri baru muncul setelah daftarnya dimuat
+    await screen.findByRole("option", { name: "Content Writer" });
     expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
       "Admin",
       "Editor",
       "Viewer",
+      "Content Writer",
     ]);
   });
 });

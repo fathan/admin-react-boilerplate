@@ -10,11 +10,13 @@ import BaseButton from "@/components/shared/atoms/BaseButton";
 import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import { useDeleteTags, useTagDetail } from "@/hooks/api/tags";
 import { usePageTitle } from "@/hooks/shared/usePageTitle";
+import { usePermissions } from "@/hooks/shared/usePermissions";
 import type { Tag } from "@/types/tag.types";
 import { formatDate } from "@/utils/date.utils";
 
 const TagDetail = ({ tag }: { tag: Tag }) => {
   const navigate = useNavigate();
+  const { can } = usePermissions();
   const deleteMutation = useDeleteTags();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -24,16 +26,20 @@ const TagDetail = ({ tag }: { tag: Tag }) => {
         <h1 className="min-w-0 break-words text-xl font-semibold">{tag.name}</h1>
 
         <div className="flex gap-2">
-          <BaseButton
-            variant="outline"
-            leftIcon={<Edit />}
-            onClick={() => navigate(`/tags/update/${tag.id}`)}
-          >
-            Edit
-          </BaseButton>
-          <BaseButton colorPalette="red" leftIcon={<Trash />} onClick={() => setIsDeleteOpen(true)}>
-            Delete
-          </BaseButton>
+          {can("tags.update") && (
+            <BaseButton
+              variant="outline"
+              leftIcon={<Edit />}
+              onClick={() => navigate(`/tags/update/${tag.id}`)}
+            >
+              Edit
+            </BaseButton>
+          )}
+          {can("tags.delete") && (
+            <BaseButton colorPalette="red" leftIcon={<Trash />} onClick={() => setIsDeleteOpen(true)}>
+              Delete
+            </BaseButton>
+          )}
         </div>
       </div>
 

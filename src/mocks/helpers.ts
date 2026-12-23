@@ -1,7 +1,10 @@
 import { delay, HttpResponse, type HttpResponseResolver } from "msw";
 
 import type { ApiError, ApiResponse, PaginatedData } from "@/types/api.types";
+import type { Permission } from "@/config/permissions";
+import { getAccess } from "@/utils/access.utils";
 import { MOCK_ACCOUNTS } from "./accounts";
+import { getMockPermissions } from "./roleStore";
 
 export const API_URL = import.meta.env.VITE_API_URL;
 export const TOKEN_PREFIX = "mock-token-";
@@ -12,15 +15,17 @@ export const success = <T>(data: T, message = "OK", status = 200) =>
 export const failure = (status: number, message: string, errors?: ApiError["errors"]) =>
   HttpResponse.json({ message, errors }, { status });
 
-/** Endpoint yang butuh login. */
-export const withSession = (resolver: HttpResponseResolver): HttpResponseResolver => async (info) => {
+/** Endpoint yang butuh login, dan izin tertentu jika `permissions` diisi. */
+export const withSession = (resolver: HttpResponseResolver, permissions: string[] = []): HttpResponseResolver => async (info) => {
   await delay();
 
-  const isSignedIn = MOCK_ACCOUNTS.some(
+  const account = MOCK_ACCOUNTS.find(
     ({ role }) => info.request.headers.get("Authorization") === `Bearer ${TOKEN_PREFIX}${role}`
   );
 
-  return isSignedIn ? resolver(info) : failure(401, "Unauthenticated.");
+  if (!account) return failure(401, "Unauthenticated.");
+  const { can } = getAccess({ role: account.role, permissions: getMockPermissions(account.role) });
+  return can(permissions as Permission[]) ? resolver(info) : failure(403, "This action is unauthorized.");
 };
 
 const LIST_PARAMS = ["page", "per_page", "search", "sort_by", "sort_dir"];

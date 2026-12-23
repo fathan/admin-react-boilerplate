@@ -2,6 +2,7 @@ import { http } from "msw";
 
 import type { AuthUser, ChangePasswordPayload, UpdateProfilePayload } from "@/types/auth.types";
 import { MOCK_ACCOUNTS, MOCK_PASSWORD } from "./accounts";
+import { getMockPermissions } from "./roleStore";
 import { API_URL, failure, success, TOKEN_PREFIX, withSession } from "./helpers";
 
 /** Perubahan profil dan password. Hanya bertahan sampai halaman di-refresh. */
@@ -13,7 +14,10 @@ export const resetMockProfiles = () => {
   passwords = {};
 };
 
-export const getAccount = (id: number): AuthUser => ({ ...MOCK_ACCOUNTS.find((user) => user.id === id)!, ...changes[id] });
+export const getAccount = (id: number): AuthUser => {
+  const account = MOCK_ACCOUNTS.find((user) => user.id === id)!;
+  return { ...account, ...changes[id], permissions: getMockPermissions(account.role) };
+};
 export const getPassword = (id: number) => passwords[id] ?? MOCK_PASSWORD;
 
 /** `withSession` sudah memastikan token-nya milik salah satu akun. */
@@ -37,6 +41,8 @@ const toDataUrl = async (file: File) => {
 const URL = `${API_URL}/cms/profile`;
 
 export const profileHandlers = [
+  http.get(URL, withSession(({ request }) => success(getAccount(getSignedInId(request))))),
+
   http.put(
     URL,
     withSession(async ({ request }) => {

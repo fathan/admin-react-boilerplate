@@ -1,11 +1,9 @@
 import { z } from "zod";
 
-import type { Role } from "@/types/auth.types";
-
 const STATUSES = ["active", "inactive"] as const;
 
 /** Satu baris file import. Role dan status boleh ditulis dengan huruf besar. */
-export const createUserImportSchema = (assignableRoles: Role[]) =>
+export const createUserImportSchema = (assignableRoles: string[]) =>
   z.object({
     name: z.string().min(1, "Name is required").max(255, "Name is too long"),
     email: z.string().min(1, "Email is required").email("Email format is not valid"),

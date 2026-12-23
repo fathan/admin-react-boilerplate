@@ -1,7 +1,6 @@
 import type { ElementType } from "react";
 
-import type { Role } from "@/types/auth.types";
-import { hasAccess } from "@/utils/access.utils";
+import { canSeeMenu, type Access } from "@/utils/access.utils";
 import type { NavChild, NavGroup } from ".";
 
 export interface MenuPage {
@@ -14,12 +13,12 @@ export interface MenuPage {
   parent?: string;
 }
 
-/** Menu yang boleh dilihat role ini di semua tingkat. Induk tanpa isi ikut dibuang. */
-export const getVisibleItems = <T extends NavChild>(items: T[], userRole: Role): T[] =>
+/** Menu yang boleh dilihat user ini di semua tingkat. Induk tanpa isi ikut dibuang. */
+export const getVisibleItems = <T extends NavChild>(items: T[], access: Access): T[] =>
   items
-    .filter((item) => hasAccess(item.roles, userRole))
+    .filter((item) => canSeeMenu(item, access))
     .map((item) =>
-      item.children ? { ...item, children: getVisibleItems(item.children, userRole) } : item
+      item.children ? { ...item, children: getVisibleItems(item.children, access) } : item
     )
     .filter((item) => item.path || item.children?.length);
 
@@ -49,10 +48,10 @@ const flattenPages = (
     ...flattenPages(children, title, [...parents, label], icon),
   ]);
 
-/** Semua halaman di menu yang boleh dibuka role ini, dalam satu daftar datar. */
-export const getMenuPages = (navGroups: NavGroup[], userRole: Role): MenuPage[] =>
+/** Semua halaman di menu yang boleh dibuka user ini, dalam satu daftar datar. */
+export const getMenuPages = (navGroups: NavGroup[], access: Access): MenuPage[] =>
   navGroups.flatMap(({ title, items }) =>
-    flattenPages(getVisibleItems(items, userRole), title)
+    flattenPages(getVisibleItems(items, access), title)
   );
 
 /**

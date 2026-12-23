@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 
 import AppImportDialog, { type ImportColumn } from "@/components/shared/organisms/AppImportDialog";
+import { useAssignableRoles } from "@/hooks/api/roles";
 import { useImportUsers } from "@/hooks/api/users";
-import { useUserRole } from "@/hooks/shared/useUserRole";
-import { getAssignableRoles } from "@/utils/access.utils";
 import { createUserImportSchema } from "./importSchema";
 
 const COLUMNS: ImportColumn[] = [
@@ -20,9 +19,9 @@ interface ImportUsersDialogProps {
 }
 
 const ImportUsersDialog = ({ open, onOpenChange }: ImportUsersDialogProps) => {
-  const userRole = useUserRole();
+  const roles = useAssignableRoles();
   const { mutateAsync } = useImportUsers();
-  const schema = useMemo(() => createUserImportSchema(getAssignableRoles(userRole)), [userRole]);
+  const schema = useMemo(() => createUserImportSchema(roles.map(({ value }) => value)), [roles]);
 
   return (
     <AppImportDialog

@@ -10,11 +10,10 @@ import UIFormActions from "@/components/shared/molecules/UIFormActions";
 import UIFormField from "@/components/shared/molecules/UIFormField";
 import { AppFormWrapper } from "@/components/shared/organisms/AppFormWrapper";
 import AppUnsavedChangesGuard from "@/components/shared/organisms/AppUnsavedChangesGuard";
-import { useUserRole } from "@/hooks/shared/useUserRole";
+import { useAssignableRoles } from "@/hooks/api/roles";
 import { useAuthStore } from "@/stores/authStore";
-import { ROLE_LABELS, type Role } from "@/types/auth.types";
 import type { CreateUserPayload, User } from "@/types/user.types";
-import { getAssignableRoles } from "@/utils/access.utils";
+import { getRoleLabel } from "@/utils/access.utils";
 import { setServerErrors } from "@/utils/form.utils";
 import { createUserFormSchema, type UserFormValues } from "./formSchema";
 
@@ -31,17 +30,16 @@ interface UserFormProps {
   onCancel: () => void;
 }
 
-const toRoleOption = (role: Role) => ({ label: ROLE_LABELS[role], value: role });
+const toRoleOption = (role: string) => ({ label: getRoleLabel(role), value: role });
 
 const EMPTY_VALUES: UserFormValues = { name: "", email: "", password: "", role: null, isActive: true };
 
 const UserForm = ({ user, submitLabel, isSubmitting, onSubmit, onCancel }: UserFormProps) => {
   const isEdit = !!user;
-  const userRole = useUserRole();
+  const roleOptions = useAssignableRoles();
   const currentUserId = useAuthStore((state) => state.user?.id);
   const isSelf = isEdit && user.id === currentUserId;
 
-  const roleOptions = useMemo(() => getAssignableRoles(userRole).map(toRoleOption), [userRole]);
   const currentValues = useMemo(
     () =>
       user && {

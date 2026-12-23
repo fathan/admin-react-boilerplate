@@ -11,9 +11,6 @@ import {
   List,
   ListTree,
   Users2,
-  PenLine,
-  Newspaper,
-  PanelTop,
   Tags,
 } from 'lucide-react';
 import { NavGroup } from '.';
@@ -33,54 +30,28 @@ export const navGroups: NavGroup[] = [
     title: 'Posts & Pages',
     items: [
       {
-        icon: Newspaper,
         label: 'Posts',
-        roles: ['superadmin', 'admin'],
-        children: [
-          {
-            label: 'All Posts',
-            path: '/posts',
-            icon: List,
-            roles: ['superadmin', 'admin'],
-          },
-          {
-            label: 'Create Post',
-            path: '/posts/create',
-            icon: PenLine,
-            roles: ['superadmin', 'admin'],
-          },
-        ],
+        path: '/posts',
+        permission: 'posts.view',
+        icon: List,
       },
       {
-        icon: PanelTop,
         label: 'Pages',
-        roles: ['superadmin', 'admin'],
-        children: [
-          {
-            label: 'All Pages',
-            path: '/pages',
-            icon: List,
-            roles: ['superadmin', 'admin'],
-          },
-          {
-            label: 'Create Page',
-            path: '/pages/create',
-            icon: PenLine,
-            roles: ['superadmin', 'admin'],
-          },
-        ],
+        path: '/pages',
+        permission: 'pages.view',
+        icon: List,
       },
       {
         icon: FolderTree,
         label: 'Categories',
         path: '/categories',
-        roles: ['superadmin', 'admin'],
+        permission: 'categories.view',
       },
       {
         icon: Tags,
         label: 'Tags',
         path: '/tags',
-        roles: ['superadmin', 'admin'],
+        permission: 'tags.view',
       },
     ],
   },
@@ -90,25 +61,24 @@ export const navGroups: NavGroup[] = [
       {
         icon: Users,
         label: 'Users',
-        roles: ['superadmin', 'admin'],
         children: [
           {
             label: 'All Users',
             path: '/users',
+            permission: 'users.view',
             icon: User,
-            roles: ['superadmin', 'admin'],
           },
           {
             label: 'Roles & Permissions',
             path: '/roles',
+            permission: 'roles.view',
             icon: Shield,
-            roles: ['superadmin'],
           },
           {
             icon: Users2,
             label: 'Visitor',
             path: '/visitors',
-            roles: ['superadmin'],
+            permission: 'visitors.view',
           },
         ],
       },
@@ -121,11 +91,13 @@ export const navGroups: NavGroup[] = [
         icon: MessageCircle,
         label: 'Comments',
         path: '/comments',
+        permission: 'comments.view',
       },
       {
         icon: Folder,
         label: 'Media',
         path: '/media',
+        permission: 'media.view',
       },
       // make:module menambahkan menu di atas baris ini
     ],
@@ -137,13 +109,13 @@ export const navGroups: NavGroup[] = [
         icon: ListTree,
         label: 'Menu',
         path: '/menus',
-        roles: ['superadmin'],
+        permission: 'menus.view',
       },
       {
         icon: Activity,
         label: 'Log Activity',
         path: '/log-activity',
-        roles: ['superadmin'],
+        permission: 'log-activity.view',
       },
       {
         icon: FolderOpen,

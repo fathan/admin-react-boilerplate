@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 
 import BaseKbd from "@/components/shared/atoms/BaseKbd";
 import AppCommandPalette, { type AppCommand } from "@/components/shared/organisms/AppCommandPalette";
-import { useUserRole } from "@/hooks/shared/useUserRole";
+import { usePermissions } from "@/hooks/shared/usePermissions";
 import { navGroups } from "../Sidebar/menu";
 import { getMenuPages } from "../Sidebar/menu.utils";
 
@@ -14,11 +14,11 @@ const SHORTCUT = /mac/i.test(navigator.userAgent) ? "⌘+K" : "Ctrl+K";
 const MenuSearch = () => {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
-  const userRole = useUserRole();
+  const access = usePermissions();
 
   const commands = useMemo<AppCommand[]>(
     () =>
-      getMenuPages(navGroups, userRole).map(({ label, path, icon: Icon, group, parent }) => ({
+      getMenuPages(navGroups, access).map(({ label, path, icon: Icon, group, parent }) => ({
         id: path,
         label,
         group,
@@ -26,7 +26,7 @@ const MenuSearch = () => {
         keywords: parent ? [parent] : undefined,
         onSelect: () => navigate(path),
       })),
-    [userRole, navigate]
+    [access, navigate]
   );
 
   return (

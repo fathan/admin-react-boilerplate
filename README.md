@@ -50,6 +50,14 @@ Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator.
 
 Hasilnya kode biasa yang bebas diubah. Pola untuk modul berikutnya diatur di `scripts/make-module.templates.mjs`.
 
+## Role dan izin
+
+Izin ditulis `<modul>.<tindakan>`, mis. `tags.delete`, dan didaftarkan di `src/config/permissions.ts`. Role dan izinnya
+diatur di halaman `/roles` (superadmin). Di kode, pakai `usePermissions().can("tags.delete")`, dan isi `permission`
+di menu untuk menutup halamannya. Backend tetap wajib memeriksa izin yang sama di setiap endpoint.
+
+Panduan dan daftar endpoint-nya ada di aplikasi: menu Documentations > Roles & Permissions.
+
 ## Profil dan ganti password
 
 Halaman `/profile` dibuka dari menu akun di kanan atas, dan tersedia untuk semua role. Endpoint yang dibutuhkan
@@ -57,6 +65,7 @@ dari backend (user dikenali dari token):
 
 | Method | Path | Isi | Jawaban |
 | --- | --- | --- | --- |
+| GET | `/cms/profile` | - | Data user yang login, termasuk `permissions` |
 | PUT | `/cms/profile` | `name`, `email` | Data user terbaru |
 | POST | `/cms/profile/avatar` | `avatar` (file, `multipart/form-data`) | Data user terbaru |
 | DELETE | `/cms/profile/avatar` | - | Data user terbaru |

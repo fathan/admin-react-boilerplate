@@ -1,6 +1,7 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { toaster } from "@/components/ui/toaster";
+import { queryClient } from "@/lib/queryClient";
 import { profileService } from "@/services/profile.service";
 import { useAuthStore } from "@/stores/authStore";
 import type { ApiResponse } from "@/types/api.types";
@@ -22,6 +23,32 @@ const useSaveUser = (title: string) => {
     },
     onError: showError,
   };
+};
+
+export const profileKeys = { all: ["profile"] as const };
+
+/**
+ * Ambil ulang data dan izin user saat aplikasi dibuka dan saat tabnya kembali aktif, supaya perubahan role
+ * berlaku tanpa login ulang. Kegagalannya diabaikan; data dari login tetap dipakai.
+ */
+export const useSyncProfile = () => {
+  const token = useAuthStore((state) => state.token);
+
+  useQuery(
+    {
+      queryKey: profileKeys.all,
+      queryFn: async () => {
+        const { data } = await profileService.get();
+        // Jangan menimpa sesi yang sudah berganti selama menunggu
+        if (useAuthStore.getState().token === token) useAuthStore.getState().setUser(data);
+        return data;
+      },
+      enabled: !!token,
+      staleTime: 60_000,
+      retry: false,
+    },
+    queryClient
+  );
 };
 
 export const useUpdateProfile = () =>

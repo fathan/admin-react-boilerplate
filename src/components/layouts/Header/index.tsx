@@ -7,10 +7,9 @@ import UILanguageSwitcher from "@/components/shared/molecules/UILanguageSwitcher
 import UIThemeSwitch from "@/components/shared/molecules/UIThemeSwitch"
 import { useConfirmLogout } from "@/hooks/shared/useConfirmLogout"
 import { useIsScrolled } from "@/hooks/shared/useIsScrolled"
-import { useUserRole } from "@/hooks/shared/useUserRole"
 import { useAppStore } from "@/stores/appStore"
 import { useAuthStore } from "@/stores/authStore"
-import { ROLE_LABELS } from "@/types/auth.types"
+import { getRoleLabel } from "@/utils/access.utils"
 import MenuSearch from "./MenuSearch"
 
 const iconButtonClass =
@@ -33,7 +32,7 @@ export default function Header() {
   const toggleSidebar = useAppStore((state) => state.toggleSidebar);
   const setMobileMenuOpen = useAppStore((state) => state.setMobileMenuOpen);
   const user = useAuthStore((state) => state.user);
-  const roleLabel = ROLE_LABELS[useUserRole()];
+  const roleLabel = user ? getRoleLabel(user.role) : "";
   const isScrolled = useIsScrolled();
   const userName = user?.name ?? "User";
 

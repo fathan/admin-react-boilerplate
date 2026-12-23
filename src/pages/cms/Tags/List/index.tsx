@@ -9,6 +9,7 @@ import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
 import { useDeleteTags, useTags } from "@/hooks/api/tags";
 import { usePageTitle } from "@/hooks/shared/usePageTitle";
+import { usePermissions } from "@/hooks/shared/usePermissions";
 import { createColumns } from "@/types/createColumns";
 import type { BulkAction, RowAction, ServerSideParams, TableFilter } from "@/types/datatable.types";
 import type { Tag } from "@/types/tag.types";
@@ -51,6 +52,7 @@ const CmsTagsList = () => {
   usePageTitle("Tags");
 
   const navigate = useNavigate();
+  const { can } = usePermissions();
   const [deletion, setDeletion] = useState<{ items: Tag[]; onDeleted?: () => void }>({ items: [] });
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [params, setParams] = useState<ServerSideParams>({ page: 1, pageSize: 10, search: "", sorting: [] });
@@ -68,19 +70,21 @@ const CmsTagsList = () => {
       label: "Edit",
       icon: <Edit className="h-3.5 w-3.5" />,
       colorPalette: "yellow",
+      isHidden: () => !can("tags.update"),
       onClick: ({ id }) => navigate(`/tags/update/${id}`),
     },
     {
       label: "Delete",
       icon: <Trash className="h-3.5 w-3.5" />,
       colorPalette: "red",
+      isHidden: () => !can("tags.delete"),
       onClick: (tag) => askToDelete([tag]),
     },
   ];
 
-  const bulkActions: BulkAction<Tag>[] = [
-    { label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete },
-  ];
+  const bulkActions: BulkAction<Tag>[] = can("tags.delete")
+    ? [{ label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete }]
+    : [];
 
   return (
     <UIContentCard>
@@ -108,9 +112,11 @@ const CmsTagsList = () => {
         bulkActions={bulkActions}
         highlightOnHover
         rightToolbarContent={
-          <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/tags/create")}>
-            Add tag
-          </BaseButton>
+          can("tags.create") && (
+            <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/tags/create")}>
+              Add tag
+            </BaseButton>
+          )
         }
       />
 

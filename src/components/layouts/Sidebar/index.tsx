@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Atom, ChevronDown, FileText, Folder, LogOut } from 'lucide-react';
 import { useAppStore } from '@/stores/appStore';
 import { useConfirmLogout } from '@/hooks/shared/useConfirmLogout';
-import { useUserRole } from '@/hooks/shared/useUserRole';
+import { usePermissions } from '@/hooks/shared/usePermissions';
+import type { Permission } from '@/config/permissions';
 import type { Role } from '@/types/auth.types';
 import { Tooltip } from '@/components/ui/tooltip';
 import { navGroups } from './menu';
@@ -16,6 +17,9 @@ export interface NavChild {
   label: string;
   path?: string;
   icon?: React.ElementType;
+  /** Izin untuk melihat menu dan membuka halamannya. */
+  permission?: Permission;
+  /** Batasi menurut role. Untuk halaman yang tidak punya izin sendiri. */
   roles?: Role[];
   children?: NavChild[];
 }
@@ -202,9 +206,9 @@ interface SidebarContentProps {
  */
 export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarContentProps) => {
   const confirmLogout = useConfirmLogout();
-  const userRole = useUserRole();
+  const access = usePermissions();
   const { pathname } = useLocation();
-  const activePath = getActiveMenuPath(getMenuPages(navGroups, userRole), pathname);
+  const activePath = getActiveMenuPath(getMenuPages(navGroups, access), pathname);
 
   return (
     <>
@@ -230,7 +234,7 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
         }`}
       >
         {navGroups.map((group, index) => {
-          const visibleItems = getVisibleItems(group.items, userRole);
+          const visibleItems = getVisibleItems(group.items, access);
           if (!visibleItems.length) return null;
 
           return (

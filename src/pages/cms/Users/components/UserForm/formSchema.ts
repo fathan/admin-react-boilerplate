@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { ROLES } from "@/types/auth.types";
-
 const MIN_PASSWORD_LENGTH = 8;
 
 /** Saat edit, password boleh dikosongkan supaya password lama tetap dipakai. */
@@ -16,7 +14,7 @@ export const createUserFormSchema = ({ isEdit }: { isEdit: boolean }) =>
         `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
       ),
     role: z
-      .object({ label: z.string(), value: z.enum(ROLES) })
+      .object({ label: z.string(), value: z.string() })
       .nullable()
       .refine((option): boolean => option !== null, "Role is required"),
     isActive: z.boolean(),

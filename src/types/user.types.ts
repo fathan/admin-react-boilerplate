@@ -1,12 +1,11 @@
-import type { Role } from "@/types/auth.types";
-
 // ─── Entity ───────────────────────────────────────────────────────────────────
 
 export interface User {
   id: number;
   name: string;
   email: string;
-  role: Role;
+  /** Role bawaan, atau nama role buatan sendiri. */
+  role: string;
   status: "active" | "inactive";
   join_date: string;  // Laravel convention: snake_case
   score: number;

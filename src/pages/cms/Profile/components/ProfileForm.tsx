@@ -8,7 +8,8 @@ import UIFormField from "@/components/shared/molecules/UIFormField";
 import { AppFormWrapper } from "@/components/shared/organisms/AppFormWrapper";
 import AppUnsavedChangesGuard from "@/components/shared/organisms/AppUnsavedChangesGuard";
 import { useUpdateProfile } from "@/hooks/api/profile";
-import { ROLE_LABELS, type AuthUser } from "@/types/auth.types";
+import type { AuthUser } from "@/types/auth.types";
+import { getRoleLabel } from "@/utils/access.utils";
 import { setServerErrors } from "@/utils/form.utils";
 
 import { profileFormSchema, type ProfileFormValues } from "./formSchema";
@@ -44,7 +45,7 @@ const ProfileForm = ({ user }: { user: AuthUser }) => {
         <BaseTextInput name="email" type="email" autoComplete="email" registration={register("email")} />
       </UIFormField>
       <p className="mb-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-        Role <BaseBadge colorPalette="blue">{ROLE_LABELS[user.role]}</BaseBadge>
+        Role <BaseBadge colorPalette="blue">{getRoleLabel(user.role)}</BaseBadge>
       </p>
 
       <UIFormActions

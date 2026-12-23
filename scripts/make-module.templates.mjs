@@ -224,6 +224,7 @@ const listPage = (context) => {
     'import AppDataTable from "@/components/shared/organisms/AppDataTable";',
     `import { useDelete${Plural}, use${Plural} } from "@/hooks/api/${plural}";`,
     'import { usePageTitle } from "@/hooks/shared/usePageTitle";',
+    'import { usePermissions } from "@/hooks/shared/usePermissions";',
     'import { createColumns } from "@/types/createColumns";',
     'import type { BulkAction, RowAction, ServerSideParams, TableFilter } from "@/types/datatable.types";',
     `import type { ${Singular} } from "@/types/${singular}.types";`,
@@ -245,6 +246,7 @@ const Cms${Plural}List = () => {
   usePageTitle("${pluralLabel}");
 
   const navigate = useNavigate();
+  const { can } = usePermissions();
   const [deletion, setDeletion] = useState<{ items: ${Singular}[]; onDeleted?: () => void }>({ items: [] });
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [params, setParams] = useState<ServerSideParams>({ page: 1, pageSize: 10, search: "", sorting: [] });
@@ -262,19 +264,21 @@ const Cms${Plural}List = () => {
       label: "Edit",
       icon: <Edit className="h-3.5 w-3.5" />,
       colorPalette: "yellow",
+      isHidden: () => !can("${plural}.update"),
       onClick: ({ id }) => navigate(\`/${plural}/update/\${id}\`),
     },
     {
       label: "Delete",
       icon: <Trash className="h-3.5 w-3.5" />,
       colorPalette: "red",
+      isHidden: () => !can("${plural}.delete"),
       onClick: (${camelSingular}) => askToDelete([${camelSingular}]),
     },
   ];
 
-  const bulkActions: BulkAction<${Singular}>[] = [
-    { label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete },
-  ];
+  const bulkActions: BulkAction<${Singular}>[] = can("${plural}.delete")
+    ? [{ label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete }]
+    : [];
 
   return (
     <UIContentCard>
@@ -302,9 +306,11 @@ const Cms${Plural}List = () => {
         bulkActions={bulkActions}
         highlightOnHover
         rightToolbarContent={
-          <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/${plural}/create")}>
-            Add ${singularLabel.toLowerCase()}
-          </BaseButton>
+          can("${plural}.create") && (
+            <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/${plural}/create")}>
+              Add ${singularLabel.toLowerCase()}
+            </BaseButton>
+          )
         }
       />
 
@@ -422,6 +428,7 @@ const detailPage = ({ Singular, Plural, camelSingular, singular, plural, singula
   'import UIContentCard from "@/components/shared/molecules/UIContentCard";',
   `import { useDelete${Plural}, use${Singular}Detail } from "@/hooks/api/${plural}";`,
   'import { usePageTitle } from "@/hooks/shared/usePageTitle";',
+  'import { usePermissions } from "@/hooks/shared/usePermissions";',
   `import type { ${Singular} } from "@/types/${singular}.types";`,
   'import { formatDate } from "@/utils/date.utils";',
   has(fields, "select") && `import { ${optionsImport(fields)} } from "../options";`,
@@ -429,6 +436,7 @@ const detailPage = ({ Singular, Plural, camelSingular, singular, plural, singula
 
 const ${Singular}Detail = ({ ${camelSingular} }: { ${camelSingular}: ${Singular} }) => {
   const navigate = useNavigate();
+  const { can } = usePermissions();
   const deleteMutation = useDelete${Plural}();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
@@ -438,16 +446,20 @@ const ${Singular}Detail = ({ ${camelSingular} }: { ${camelSingular}: ${Singular}
         <h1 className="min-w-0 break-words text-xl font-semibold">{${camelSingular}.${fields[0].name}}</h1>
 
         <div className="flex gap-2">
-          <BaseButton
-            variant="outline"
-            leftIcon={<Edit />}
-            onClick={() => navigate(\`/${plural}/update/\${${camelSingular}.id}\`)}
-          >
-            Edit
-          </BaseButton>
-          <BaseButton colorPalette="red" leftIcon={<Trash />} onClick={() => setIsDeleteOpen(true)}>
-            Delete
-          </BaseButton>
+          {can("${plural}.update") && (
+            <BaseButton
+              variant="outline"
+              leftIcon={<Edit />}
+              onClick={() => navigate(\`/${plural}/update/\${${camelSingular}.id}\`)}
+            >
+              Edit
+            </BaseButton>
+          )}
+          {can("${plural}.delete") && (
+            <BaseButton colorPalette="red" leftIcon={<Trash />} onClick={() => setIsDeleteOpen(true)}>
+              Delete
+            </BaseButton>
+          )}
         </div>
       </div>
 
@@ -811,6 +823,17 @@ it("shows the detail, and returns to the list after deleting it", async () => {
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/${plural}/list"));
   expect(getNames()).not.toContain("${sample(3)}");
+});
+
+it("only shows the buttons the user may use", async () => {
+  useAuthStore.getState().setUser({ ...MOCK_ACCOUNTS[0]!, role: "viewer", permissions: ["${plural}.view"] });
+  await open("/${plural}/list");
+
+  await findRow("${sample(1)}");
+  expect(screen.queryByRole("button", { name: "Add ${lower}" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 });
 
 it("says so when the ${lower} does not exist", async () => {

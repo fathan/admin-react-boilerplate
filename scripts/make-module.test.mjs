@@ -10,6 +10,7 @@ const REGISTRIES = [
   "src/routes/private/index.tsx",
   "src/mocks/handlers.ts",
   "src/components/layouts/Sidebar/menu.ts",
+  "src/config/permissions.ts",
 ];
 
 let root;
@@ -91,10 +92,12 @@ describe("makeModule", () => {
 
     expect(Object.keys(files).every((file) => existsSync(join(root, file)))).toBe(true);
     expect(read("src/types/product.types.ts")).toContain("price: number;");
-    const [routes, handlers, menu] = REGISTRIES.map(read);
+    const [routes, handlers, menu, permissions] = REGISTRIES.map(read);
     expect(count(routes, "productsRoutes")).toBe(2);
     expect(count(handlers, "productsMock")).toBe(2);
     expect(count(menu, "path: '/products'")).toBe(1);
+    expect(menu).toContain("permission: 'products.view'");
+    expect(count(permissions, 'key: "products"')).toBe(1);
     // Harus sebelum penampung terakhir, karena handler dicocokkan dari atas
     expect(handlers.indexOf("...productsMock.handlers")).toBeLessThan(handlers.indexOf("http.all("));
   });

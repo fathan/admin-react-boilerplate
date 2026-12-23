@@ -1,150 +1,141 @@
-import { useCallback, useState } from "react";
-import { Edit, PlusCircle, Trash } from "lucide-react";
+import { useState } from "react";
+import { Copy, Edit, Plus, Trash, Users } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-import { createColumns } from "@/types/createColumns";
-import { RowAction, ServerSideParams } from "@/types/datatable.types";
-import { User } from "@/types/user.types";
-
-import { useUsers } from "@/hooks/api/users";
+import CrudDeleteDialog from "@/components/fragments/Crud/CrudDeleteDialog";
+import BaseBadge from "@/components/shared/atoms/BaseBadge";
+import BaseButton from "@/components/shared/atoms/BaseButton";
+import BaseIconButton from "@/components/shared/atoms/BaseIconButton";
+import UIErrorState from "@/components/shared/molecules/UIErrorState";
+import UISkeletonLayout from "@/components/shared/molecules/UISkeletonLayout";
+import { ALL_PERMISSIONS, PERMISSION_MODULES } from "@/config/permissions";
+import { useDeleteRoles, useRoles } from "@/hooks/api/roles";
 import { usePageTitle } from "@/hooks/shared/usePageTitle";
+import { usePermissions } from "@/hooks/shared/usePermissions";
+import type { RoleItem } from "@/types/role.types";
 
-import UIContentCard from "@/components/shared/molecules/UIContentCard";
-import AppDataTable from "@/components/shared/organisms/AppDataTable";
-import { Button } from "@chakra-ui/react";
+/** Jumlah role biasanya sedikit, jadi semuanya ditampilkan sekaligus. */
+const PARAMS = { page: 1, pageSize: 100, search: "", sorting: [] };
 
+/** Mis. "Posts, Tags, Media". */
+const getModuleNames = (permissions: string[]) =>
+  PERMISSION_MODULES.filter(({ key }) => permissions.some((permission) => permission.startsWith(`${key}.`)))
+    .map(({ label }) => label)
+    .join(", ");
 
-// ─── Columns ──────────────────────────────────────────────────────────────────
-
-const columns = createColumns<User>({
-  id: { header: "ID", size: 60 },
-  name: {
-    header: "Name",
-    cell: (info) => (
-      <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-          {info.row.original.name.charAt(0)}
-        </div>
-        <span className="font-medium">{info.getValue()}</span>
-      </div>
-    ),
-  },
-  email: {
-    header: "Email",
-    cell: (info) => <span className="text-gray-500 dark:text-gray-400 text-sm">{info.getValue()}</span>,
-  },
-  // role: {
-  //   header: "Role",
-  //   cell: (info) => {
-  //     const role = info.getValue() as string;
-  //     const colors: Record<string, string> = {
-  //       admin: "bg-purple-100 text-purple-700",
-  //       editor: "bg-blue-100 text-blue-700",
-  //       viewer: "bg-gray-100 text-gray-600",
-  //     };
-  //     return (
-  //       <span className={`px-2 py-0.5 rounded-md text-xs font-medium capitalize ${colors[role]}`}>
-  //         {role}
-  //       </span>
-  //     );
-  //   },
-  // },
-  // status: {
-  //   header: "Status",
-  //   cell: (info) => {
-  //     const active = info.getValue() === "active";
-  //     return (
-  //       <div className="flex items-center gap-1.5">
-  //         <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300"}`} />
-  //         <span className={`text-xs font-medium capitalize ${active ? "text-green-700" : "text-gray-400"}`}>
-  //           {info.getValue()}
-  //         </span>
-  //       </div>
-  //     );
-  //   },
-  // },
-});
-
-// ─── Row Actions ──────────────────────────────────────────────────────────────
-
-const rowActions: RowAction<User>[] = [
-  {
-    label: "Edit",
-    icon: (
-      <Edit size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "yellow",
-    onClick: (row) => console.log("Edit:", row),
-  },
-  {
-    label: "Delete",
-    icon: (
-      <Trash size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "red",
-    isDisabled: (row) => row.role === "admin",
-    onClick: (row) => console.log("Delete:", row),
-  },
-];
-
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default function CmsRolesList() {
-  usePageTitle("Roles & Permissions");
-
-  const [params, setParams] = useState<ServerSideParams>({
-    page: 1,
-    pageSize: 10,
-    search: "",
-    sorting: [],
-  });
-
-  const { data, isLoading, isFetching } = useUsers(params);
-
-  const handleParamsChange = useCallback((newParams: ServerSideParams) => {
-    setParams(newParams);
-  }, []);
+const RoleCard = ({ role, onDelete }: { role: RoleItem; onDelete: () => void }) => {
+  const navigate = useNavigate();
+  const { can } = usePermissions();
+  const isSuperadmin = role.name === "superadmin";
+  const count = isSuperadmin ? ALL_PERMISSIONS.length : role.permissions.length;
+  const deleteReason = role.users_count > 0 ? "Move its users to another role first" : undefined;
 
   return (
-    <>
-      <UIContentCard>
-        <AppDataTable<User>
-          data={data?.data.data ?? []}
-          totalRows={data?.data.meta.total ?? 0}
-          loading={isLoading || isFetching}
-          columns={columns}
-          rowKey="id"
-          serverSide
-          onParamsChange={handleParamsChange}
-          searchable
-          searchPlaceholder="Search name or email..."
-          sortable
-          pagination
-          defaultPageSize={10}
-          pageSizeOptions={[10, 25, 50]}
-          columnToggle
-          exportCsv
-          exportPdf
-          // exportFilename="users.csv"
-          columnPinning
-          multiSelect
-          rowActions={rowActions}
-          maxVisibleRowActions={2}
-          highlightOnHover
-          onRowSelect={(rows) => console.log("Selected:", rows)}
-          leftToolbarContent={
-            <Button colorPalette="red">
-              <Trash size={14} strokeWidth={2} className="w-4 h-4 mr-2" />
-              Delete
-            </Button>
-          }
-          rightToolbarContent={
-            <Button variant="solid" colorPalette="blue">
-              <PlusCircle size={14} strokeWidth={2} className="w-4 h-4 mr-2" />
-              Add User
-            </Button>
-          }
-        />
-      </UIContentCard>
-    </>
+    <article className="flex flex-col rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-dark-surface">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="min-w-0 break-words text-lg font-semibold">{role.label}</h2>
+        {role.is_system && <BaseBadge>System</BaseBadge>}
+      </div>
+      <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{role.description ?? "No description"}</p>
+
+      <dl className="mt-4 flex flex-1 flex-col gap-2 text-sm">
+        <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+          <dt className="sr-only">Users</dt>
+          <Users aria-hidden="true" className="h-4 w-4 shrink-0" />
+          <dd>{role.users_count === 1 ? "1 user" : `${role.users_count} users`}</dd>
+        </div>
+        <div>
+          <dt className="font-medium">
+            {count} of {ALL_PERMISSIONS.length} permissions
+          </dt>
+          <dd className="mt-0.5 text-gray-600 dark:text-gray-400">
+            {isSuperadmin ? "Everything, always" : getModuleNames(role.permissions) || "None"}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="mt-5 flex items-center gap-2 border-t border-gray-200 pt-4 dark:border-white/10">
+        {can("roles.update") && !isSuperadmin && (
+          <BaseButton size="sm" variant="outline" leftIcon={<Edit />} onClick={() => navigate(`/roles/update/${role.id}`)}>
+            Edit
+          </BaseButton>
+        )}
+        {can("roles.create") && (
+          <BaseIconButton
+            size="sm"
+            variant="ghost"
+            ariaLabel={`Duplicate ${role.label}`}
+            title="Duplicate"
+            icon={<Copy />}
+            onClick={() => navigate(`/roles/create?from=${role.id}`)}
+          />
+        )}
+        {can("roles.delete") && !role.is_system && (
+          <BaseIconButton
+            size="sm"
+            variant="ghost"
+            colorPalette="red"
+            className="ml-auto"
+            ariaLabel={`Delete ${role.label}`}
+            title={deleteReason ?? "Delete"}
+            icon={<Trash />}
+            isDisabled={!!deleteReason}
+            onClick={onDelete}
+          />
+        )}
+      </div>
+    </article>
   );
-}
+};
+
+const CmsRolesList = () => {
+  usePageTitle("Roles & Permissions");
+
+  const navigate = useNavigate();
+  const { can } = usePermissions();
+  const [deletion, setDeletion] = useState<RoleItem[]>([]);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const { data, error, isLoading, refetch } = useRoles(PARAMS);
+  const deleteMutation = useDeleteRoles();
+
+  if (error) return <UIErrorState error={error} onRetry={() => void refetch()} />;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400">A role decides which pages and buttons a user can use.</p>
+        {can("roles.create") && (
+          <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/roles/create")}>
+            Add role
+          </BaseButton>
+        )}
+      </div>
+
+      <UISkeletonLayout variant="card" count={6} isLoading={isLoading} delay={150} label="Loading roles">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {data?.data.data.map((role) => (
+            <RoleCard
+              key={role.id}
+              role={role}
+              onDelete={() => {
+                setDeletion([role]);
+                setIsDeleteOpen(true);
+              }}
+            />
+          ))}
+        </div>
+      </UISkeletonLayout>
+
+      <CrudDeleteDialog
+        items={deletion}
+        getName={(role) => role.label}
+        label={["role", "roles"]}
+        mutation={deleteMutation}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+      />
+    </div>
+  );
+};
+
+export default CmsRolesList;

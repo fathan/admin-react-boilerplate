@@ -1,4 +1,7 @@
-/** Urut dari hak akses tertinggi ke terendah. Samakan dengan role di backend. */
+/**
+ * Role bawaan, urut dari tingkat tertinggi. Role buatan sendiri (mis. `kasir`) ditambahkan lewat halaman
+ * Roles, dan dianggap setingkat `viewer`; yang boleh dilakukannya ditentukan oleh izinnya.
+ */
 export const ROLES = ["superadmin", "admin", "editor", "viewer"] as const;
 
 export type Role = (typeof ROLES)[number];
@@ -15,7 +18,10 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
-  role: Role;
+  /** Role bawaan, atau nama role buatan sendiri. */
+  role: string;
+  /** Izin dari role-nya, mis. `["tags.view", "tags.create"]`. Kosong berarti memakai bawaan role. */
+  permissions?: string[];
   /** URL foto profil. Kosong berarti memakai inisial. */
   avatar_url?: string | null;
 }

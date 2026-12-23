@@ -145,6 +145,17 @@ it("shows the detail, and returns to the list after deleting it", async () => {
   expect(getNames()).not.toContain("Tag 3");
 });
 
+it("only shows the buttons the user may use", async () => {
+  useAuthStore.getState().setUser({ ...MOCK_ACCOUNTS[0]!, role: "viewer", permissions: ["tags.view"] });
+  await open("/tags/list");
+
+  await findRow("Tag 1");
+  expect(screen.queryByRole("button", { name: "Add tag" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+});
+
 it("says so when the tag does not exist", async () => {
   await open("/tags/detail/9999");
 
