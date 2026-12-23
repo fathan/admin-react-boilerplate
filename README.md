@@ -35,6 +35,21 @@ Saat `VITE_API_MOCK=true` di `.env.development`, request API dijawab oleh API ti
 Akun untuk setiap role ada di `src/mocks/accounts.ts`. Ubah ke `false` jika backend sudah jalan.
 API tiruan hanya aktif di `npm run dev` dan tidak pernah ikut ke hasil build.
 
+## Membuat modul CRUD baru
+
+Satu perintah membuat tipe, service, hook, API tiruan, halaman list/tambah/edit/detail, route, menu, dan test:
+
+```
+$ npm run make:module products name:text:unique price:number level:select:low/high notes:textarea:optional
+```
+
+Tanpa daftar field, modulnya berisi `name`, `description`, dan `is_active`. Jalankan `npm run make:module` untuk
+melihat semua tipe field. Contoh hasilnya ada di `src/pages/cms/Tags`. File yang sudah ada tidak akan ditimpa.
+
+Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator.
+
+Hasilnya kode biasa yang bebas diubah. Pola untuk modul berikutnya diatur di `scripts/make-module.templates.mjs`.
+
 ## Build Production
 
 Isi `VITE_API_URL` di `.env.production` dan `.env.staging` dengan alamat backend. Bawaannya `/api`, yang diteruskan

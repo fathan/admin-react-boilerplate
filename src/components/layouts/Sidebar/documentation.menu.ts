@@ -1,4 +1,5 @@
 import {
+  Blocks,
   Boxes,
   Database,
   FormInput,
@@ -21,6 +22,7 @@ import type { NavChild } from '.';
  * Urutan: panduan dulu, lalu komponen. Daftar komponen yang panjang diurutkan menurut abjad.
  */
 export const documentationMenu: NavChild[] = [
+  { label: 'Module Generator', path: '/documentations/module-generator', icon: Blocks },
   { label: 'i18n', path: '/documentations/i18n', icon: Languages },
   { label: 'Auth Pages', path: '/documentations/auth-pages', icon: KeyRound },
   { label: 'Email Template', path: '/documentations/email-template', icon: Mail },
@@ -156,6 +158,7 @@ export const documentationMenu: NavChild[] = [
       { label: 'Command Palette', path: '/documentations/panel/command-palette' },
       { label: 'Diff Viewer', path: '/documentations/panel/diff-viewer' },
       { label: 'Divider', path: '/documentations/panel/divider' },
+      { label: 'Indonesia Map', path: '/documentations/panel/indonesia-map' },
       { label: 'Navbar', path: '/documentations/panel/navbar' },
       { label: 'Notification Center', path: '/documentations/panel/notification-center' },
       { label: 'Org Chart', path: '/documentations/panel/org-chart' },

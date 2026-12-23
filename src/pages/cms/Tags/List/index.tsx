@@ -1,120 +1,130 @@
-import { useCallback, useState } from "react";
-import { Edit, PlusCircle, Trash } from "lucide-react";
+import { useState } from "react";
+import { Edit, Plus, Trash } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { createColumns } from "@/types/createColumns";
-import { RowAction, ServerSideParams } from "@/types/datatable.types";
-import { User } from "@/types/user.types";
-
-import { useUsers } from "@/hooks/api/users";
-import { usePageTitle } from "@/hooks/shared/usePageTitle";
-
+import CrudDeleteDialog from "@/components/fragments/Crud/CrudDeleteDialog";
+import BaseBadge from "@/components/shared/atoms/BaseBadge";
+import BaseButton from "@/components/shared/atoms/BaseButton";
 import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
-import { Button } from "@chakra-ui/react";
+import { useDeleteTags, useTags } from "@/hooks/api/tags";
+import { usePageTitle } from "@/hooks/shared/usePageTitle";
+import { createColumns } from "@/types/createColumns";
+import type { BulkAction, RowAction, ServerSideParams, TableFilter } from "@/types/datatable.types";
+import type { Tag } from "@/types/tag.types";
+import { formatDate } from "@/utils/date.utils";
 
-
-// ─── Columns ──────────────────────────────────────────────────────────────────
-
-const columns = createColumns<User>({
-  id: { header: "ID", size: 60 },
+const columns = createColumns<Tag>({
+  id: { header: "ID", size: 44 },
   name: {
     header: "Name",
-    cell: (info) => (
-      <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-          {info.row.original.name.charAt(0)}
-        </div>
-        <span className="font-medium">{info.getValue()}</span>
-      </div>
+    cell: ({ row: { original: tag } }) => (
+      <Link to={`/tags/detail/${tag.id}`} className="font-medium hover:text-digital-blue-500 hover:underline">
+        {tag.name}
+      </Link>
     ),
   },
-  email: {
-    header: "Email",
-    cell: (info) => <span className="text-gray-500 text-sm">{info.getValue()}</span>,
+  is_active: {
+    header: "Active",
+    size: 100,
+    cell: ({ row: { original: tag } }) => (
+      <BaseBadge colorPalette={tag.is_active ? "green" : "gray"}>{tag.is_active ? "Yes" : "No"}</BaseBadge>
+    ),
   },
+  created_at: { header: "Created", size: 110, format: (value) => formatDate(value) },
 });
 
-// ─── Row Actions ──────────────────────────────────────────────────────────────
-
-const rowActions: RowAction<User>[] = [
+const filters: TableFilter[] = [
   {
-    label: "Edit",
-    icon: (
-      <Edit size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "yellow",
-    onClick: (row) => console.log("Edit:", row),
+    key: "is_active",
+    label: "Active",
+    type: "select",
+    options: [
+      { label: "Yes", value: "1" },
+      { label: "No", value: "0" },
+    ],
   },
-  {
-    label: "Delete",
-    icon: (
-      <Trash size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "red",
-    isDisabled: (row) => row.role === "admin",
-    onClick: (row) => console.log("Delete:", row),
-  },
+  { key: "created_at", label: "Created", type: "dateRange" },
 ];
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default function CmsTagsList() {
+const CmsTagsList = () => {
   usePageTitle("Tags");
 
-  const [params, setParams] = useState<ServerSideParams>({
-    page: 1,
-    pageSize: 10,
-    search: "",
-    sorting: [],
-  });
+  const navigate = useNavigate();
+  const [deletion, setDeletion] = useState<{ items: Tag[]; onDeleted?: () => void }>({ items: [] });
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [params, setParams] = useState<ServerSideParams>({ page: 1, pageSize: 10, search: "", sorting: [] });
 
-  const { data, isLoading, isFetching } = useUsers(params);
+  const { data, error, isFetching, refetch } = useTags(params);
+  const deleteMutation = useDeleteTags();
 
-  const handleParamsChange = useCallback((newParams: ServerSideParams) => {
-    setParams(newParams);
-  }, []);
+  const askToDelete = (items: Tag[], onDeleted?: () => void) => {
+    setDeletion({ items, onDeleted });
+    setIsDeleteOpen(true);
+  };
+
+  const rowActions: RowAction<Tag>[] = [
+    {
+      label: "Edit",
+      icon: <Edit className="h-3.5 w-3.5" />,
+      colorPalette: "yellow",
+      onClick: ({ id }) => navigate(`/tags/update/${id}`),
+    },
+    {
+      label: "Delete",
+      icon: <Trash className="h-3.5 w-3.5" />,
+      colorPalette: "red",
+      onClick: (tag) => askToDelete([tag]),
+    },
+  ];
+
+  const bulkActions: BulkAction<Tag>[] = [
+    { label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete },
+  ];
 
   return (
-    <>
-      <UIContentCard>
-        <AppDataTable<User>
-          data={data?.data.data ?? []}
-          totalRows={data?.data.meta.total ?? 0}
-          loading={isLoading || isFetching}
-          columns={columns}
-          rowKey="id"
-          serverSide
-          onParamsChange={handleParamsChange}
-          searchable
-          searchPlaceholder="Search name or email..."
-          sortable
-          pagination
-          defaultPageSize={10}
-          pageSizeOptions={[10, 25, 50]}
-          columnToggle
-          exportCsv
-          exportPdf
-          // exportFilename="users.csv"
-          columnPinning
-          multiSelect
-          rowActions={rowActions}
-          maxVisibleRowActions={2}
-          highlightOnHover
-          onRowSelect={(rows) => console.log("Selected:", rows)}
-          leftToolbarContent={
-            <Button colorPalette="red">
-              <Trash size={14} strokeWidth={2} className="w-4 h-4 mr-2" />
-              Delete
-            </Button>
-          }
-          rightToolbarContent={
-            <Button variant="solid" colorPalette="blue">
-              <PlusCircle size={14} strokeWidth={2} className="w-4 h-4 mr-2" />
-              Add User
-            </Button>
-          }
-        />
-      </UIContentCard>
-    </>
+    <UIContentCard>
+      <AppDataTable<Tag>
+        data={data?.data.data ?? []}
+        totalRows={data?.data.meta.total ?? 0}
+        loading={isFetching}
+        error={error}
+        onRetry={() => void refetch()}
+        columns={columns}
+        rowKey="id"
+        serverSide
+        onParamsChange={setParams}
+        searchable
+        searchPlaceholder="Search name..."
+        filters={filters}
+        sortable
+        pagination
+        defaultPageSize={10}
+        pageSizeOptions={[10, 25, 50]}
+        columnToggle
+        exportCsv
+        exportPdf
+        rowActions={rowActions}
+        bulkActions={bulkActions}
+        highlightOnHover
+        rightToolbarContent={
+          <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/tags/create")}>
+            Add tag
+          </BaseButton>
+        }
+      />
+
+      <CrudDeleteDialog
+        items={deletion.items}
+        getName={(tag) => tag.name}
+        label={["tag", "tags"]}
+        mutation={deleteMutation}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        onDeleted={deletion.onDeleted}
+      />
+    </UIContentCard>
   );
-}
+};
+
+export default CmsTagsList;

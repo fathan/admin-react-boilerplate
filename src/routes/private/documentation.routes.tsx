@@ -10,6 +10,10 @@ export const documentationRoutes = {
       element: <Navigate to="button" replace />
     },
     {
+      path: "module-generator",
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/ModuleGenerator"))
+    },
+    {
       path: 'i18n',
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/I18n"))
     },
@@ -548,6 +552,10 @@ export const documentationRoutes = {
         {
           path: "chat-list",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/ChatList"))
+        },
+        {
+          path: "indonesia-map",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel/components/IndonesiaMap"))
         },
         {
           path: "comment-thread",

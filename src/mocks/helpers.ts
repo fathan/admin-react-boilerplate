@@ -1,0 +1,78 @@
+import { delay, HttpResponse, type HttpResponseResolver } from "msw";
+
+import type { ApiError, ApiResponse, PaginatedData } from "@/types/api.types";
+import { MOCK_ACCOUNTS } from "./accounts";
+
+export const API_URL = import.meta.env.VITE_API_URL;
+export const TOKEN_PREFIX = "mock-token-";
+
+export const success = <T>(data: T, message = "OK", status = 200) =>
+  HttpResponse.json<ApiResponse<T>>({ success: true, message, data }, { status });
+
+export const failure = (status: number, message: string, errors?: ApiError["errors"]) =>
+  HttpResponse.json({ message, errors }, { status });
+
+/** Endpoint yang butuh login. */
+export const withSession = (resolver: HttpResponseResolver): HttpResponseResolver => async (info) => {
+  await delay();
+
+  const isSignedIn = MOCK_ACCOUNTS.some(
+    ({ role }) => info.request.headers.get("Authorization") === `Bearer ${TOKEN_PREFIX}${role}`
+  );
+
+  return isSignedIn ? resolver(info) : failure(401, "Unauthenticated.");
+};
+
+const LIST_PARAMS = ["page", "per_page", "search", "sort_by", "sort_dir"];
+
+/** Boolean ditulis `1` atau `0`, sesuai yang diterima validasi `boolean` Laravel. */
+const toText = (value: unknown) => (typeof value === "boolean" ? String(Number(value)) : String(value ?? ""));
+
+/**
+ * Cari, saring, urutkan, dan bagi per halaman sesuai query param dari `toListParams`.
+ * Filter selain itu dicocokkan ke field bernama sama; akhiran `_from` dan `_to` berarti rentang.
+ */
+export const paginate = <T extends object>(request: Request, items: T[], searchIn: (keyof T)[]): PaginatedData<T> => {
+  const params = new URL(request.url).searchParams;
+  const page = Number(params.get("page") ?? 1);
+  const perPage = Number(params.get("per_page") ?? 10);
+  const search = params.get("search")?.toLowerCase() ?? "";
+  const sortBy = params.get("sort_by");
+  const direction = params.get("sort_dir") === "desc" ? -1 : 1;
+  const filters = [...params].filter(([name, value]) => value && !LIST_PARAMS.includes(name));
+  const read = (item: T, field: string) => toText((item as Record<string, unknown>)[field]);
+
+  const matches = items.filter(
+    (item) =>
+      searchIn.map((field) => toText(item[field])).join(" ").toLowerCase().includes(search) &&
+      filters.every(([name, value]) => {
+        if (name.endsWith("_from")) return read(item, name.slice(0, -5)) >= value;
+        // Tanggal akhir ikut dihitung, juga jika datanya menyertakan jam
+        if (name.endsWith("_to")) {
+          const text = read(item, name.slice(0, -3));
+          return text !== "" && text.slice(0, value.length) <= value;
+        }
+        return read(item, name) === value;
+      })
+  );
+
+  if (sortBy) {
+    matches.sort((a, b) => direction * read(a, sortBy).localeCompare(read(b, sortBy), "id", { numeric: true }));
+  }
+
+  const start = (page - 1) * perPage;
+  const data = matches.slice(start, start + perPage);
+
+  return {
+    data,
+    meta: {
+      current_page: page,
+      from: data.length ? start + 1 : 0,
+      last_page: Math.max(1, Math.ceil(matches.length / perPage)),
+      per_page: perPage,
+      to: start + data.length,
+      total: matches.length,
+    },
+    links: { first: "", last: "", prev: null, next: null },
+  };
+};

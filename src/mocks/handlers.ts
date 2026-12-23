@@ -1,35 +1,17 @@
-import { delay, http, HttpResponse, type HttpResponseResolver } from "msw";
+import { delay, http } from "msw";
 
-import type { ApiError, ApiResponse, PaginatedData } from "@/types/api.types";
 import type { AuthUser, RegisterPayload } from "@/types/auth.types";
 import type { CreateUserPayload, UpdateUserPayload, User } from "@/types/user.types";
 import { MOCK_ACCOUNTS, MOCK_PASSWORD } from "./accounts";
+import { API_URL, failure, paginate, success, TOKEN_PREFIX, withSession } from "./helpers";
 import { mockUsers, setMockUsers } from "./users";
-
-const API_URL = import.meta.env.VITE_API_URL;
-const TOKEN_PREFIX = "mock-token-";
+import { tagsMock } from "./tags";
+// make:module menambahkan import di atas baris ini
 
 /** Akun dari halaman register. Hilang saat halaman dimuat ulang. */
 const registeredAccounts: { user: AuthUser; password: string }[] = [];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const success = <T>(data: T, message = "OK", status = 200) =>
-  HttpResponse.json<ApiResponse<T>>({ success: true, message, data }, { status });
-
-const failure = (status: number, message: string, errors?: ApiError["errors"]) =>
-  HttpResponse.json({ message, errors }, { status });
-
-/** Endpoint yang butuh login. */
-const withSession = (resolver: HttpResponseResolver): HttpResponseResolver => async (info) => {
-  await delay();
-
-  const isSignedIn = MOCK_ACCOUNTS.some(
-    ({ role }) => info.request.headers.get("Authorization") === `Bearer ${TOKEN_PREFIX}${role}`
-  );
-
-  return isSignedIn ? resolver(info) : failure(401, "Unauthenticated.");
-};
 
 const findUser = (id: unknown) => mockUsers.find((user) => user.id === Number(id));
 
@@ -80,50 +62,7 @@ export const handlers = [
 
   http.get(
     `${API_URL}/cms/users`,
-    withSession(({ request }) => {
-      const params = new URL(request.url).searchParams;
-      const page = Number(params.get("page") ?? 1);
-      const perPage = Number(params.get("per_page") ?? 10);
-      const search = params.get("search")?.toLowerCase() ?? "";
-      const sortBy = params.get("sort_by") as keyof User | null;
-      const direction = params.get("sort_dir") === "desc" ? -1 : 1;
-
-      const role = params.get("role");
-      const status = params.get("status");
-      const joinedFrom = params.get("join_date_from");
-      const joinedTo = params.get("join_date_to");
-
-      const matches = mockUsers.filter(
-        (user) =>
-          `${user.name} ${user.email}`.toLowerCase().includes(search) &&
-          (!role || user.role === role) &&
-          (!status || user.status === status) &&
-          (!joinedFrom || user.join_date >= joinedFrom) &&
-          (!joinedTo || user.join_date <= joinedTo)
-      );
-
-      if (sortBy) {
-        matches.sort(
-          (a, b) => direction * String(a[sortBy]).localeCompare(String(b[sortBy]), "id", { numeric: true })
-        );
-      }
-
-      const start = (page - 1) * perPage;
-      const data = matches.slice(start, start + perPage);
-
-      return success<PaginatedData<User>>({
-        data,
-        meta: {
-          current_page: page,
-          from: data.length ? start + 1 : 0,
-          last_page: Math.max(1, Math.ceil(matches.length / perPage)),
-          per_page: perPage,
-          to: start + data.length,
-          total: matches.length,
-        },
-        links: { first: "", last: "", prev: null, next: null },
-      });
-    })
+    withSession(({ request }) => success(paginate(request, mockUsers, ["name", "email"])))
   ),
 
   http.get(
@@ -190,6 +129,9 @@ export const handlers = [
       return success(null, "User deleted");
     })
   ),
+
+  ...tagsMock.handlers,
+  // make:module menambahkan API tiruan di atas baris ini
 
   // Jangan diteruskan ke backend asli: token tiruan akan dijawab 401 dan sesi berakhir.
   http.all(`${API_URL}/*`, ({ request }) => {

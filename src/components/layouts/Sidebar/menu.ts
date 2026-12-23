@@ -127,6 +127,7 @@ export const navGroups: NavGroup[] = [
         label: 'Media',
         path: '/media',
       },
+      // make:module menambahkan menu di atas baris ini
     ],
   },
   {

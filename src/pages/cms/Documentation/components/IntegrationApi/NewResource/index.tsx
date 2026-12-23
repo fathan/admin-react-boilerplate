@@ -1,4 +1,5 @@
 import { Stack } from "@chakra-ui/react";
+import { Link } from "react-router-dom";
 
 import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
@@ -28,6 +29,24 @@ const Notes = ({ items }: { items: string[] }) => (
 
 const DocIntegrationApiNewResource = () => (
   <Stack gap={6}>
+    <DocExample
+      title="Cara cepat: buat otomatis"
+      description="Satu perintah membuat semua yang dijelaskan di halaman ini, ditambah halaman, route, menu, dan test."
+      language="bash"
+      code="npm run make:module products"
+    >
+      <p className="text-sm text-gray-700 dark:text-gray-300">
+        Cara lengkapnya ada di{" "}
+        <Link
+          to="/documentations/module-generator"
+          className="font-medium text-digital-blue-600 underline dark:text-digital-blue-300"
+        >
+          Module Generator
+        </Link>
+        . Ikuti langkah manual di bawah jika butuh endpoint khusus, mis. upload file.
+      </p>
+    </DocExample>
+
     <DocExample
       title="Langkah 1: Tipe data"
       description={

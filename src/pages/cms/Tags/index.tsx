@@ -1,7 +1,5 @@
-import { Outlet } from "react-router-dom"
+import { Outlet } from "react-router-dom";
 
-const CmsTags = () => {
-  return <Outlet />
-}
+const CmsTags = () => <Outlet />;
 
 export default CmsTags;

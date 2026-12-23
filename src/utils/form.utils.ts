@@ -18,3 +18,11 @@ export const setServerErrors = <T extends FieldValues>(error: unknown, setError:
     );
   });
 };
+
+/**
+ * Isi `setValueAs` untuk input angka. Kotak kosong menjadi `null`, bukan `NaN` seperti `valueAsNumber`:
+ *
+ *   register("price", { setValueAs: toNumber })
+ */
+export const toNumber = (value: unknown): number | null =>
+  value === "" || value === null || value === undefined ? null : Number(value);
