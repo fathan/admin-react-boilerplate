@@ -57,7 +57,7 @@ const DocMiscLoaderSpiner = () => {
   <BaseLoaderSpiner centered label="Memuat..." />
 </div>`}
       >
-        <div className="h-40 rounded-lg border border-dashed border-gray-300">
+        <div className="h-40 rounded-lg border border-dashed border-gray-300 dark:border-white/20">
           <BaseLoaderSpiner centered label="Memuat..." />
         </div>
       </DocExample>

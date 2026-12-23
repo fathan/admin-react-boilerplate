@@ -126,7 +126,7 @@ const nodes: UITreeNode[] = [
         <div className="max-w-sm">
           <UITree ariaLabel="Berkas" nodes={FILES} value={selected} onChange={setSelected} colorPalette="blue" />
         </div>
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Terpilih: {selected.join(", ") || "-"}
         </Text>
       </DocExample>
@@ -162,7 +162,7 @@ const nodes: UITreeNode[] = [
             onCheckedChange={setChecked}
           />
         </div>
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Dicentang: {checked.join(", ") || "-"}
         </Text>
       </DocExample>
@@ -233,7 +233,7 @@ const nodes: UITreeNode[] = [
       >
         <DocPropsTable caption="Props UITree" rows={PROPS_ROWS} />
         <DocPropsTable caption="UITreeNode" rows={NODE_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Panah atas/bawah berpindah node, kanan/kiri membuka dan menutup cabang, dan Enter memilih.</li>
           <li>
             Simpan <code>nodes</code> di luar komponen atau di <code>useMemo</code> supaya tree besar tidak dihitung ulang

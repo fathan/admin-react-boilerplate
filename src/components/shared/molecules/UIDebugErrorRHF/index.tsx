@@ -11,13 +11,13 @@ function UIDebugErrorRHF<T extends FieldValues>({
   if (!errors || Object.keys(errors).length === 0) return null;
 
   return (
-    <Box mt={4} p={4} bg="red.50" borderRadius="md">
-      <Text fontWeight="bold" color="red.700">
+    <Box mt={4} p={4} bg="red.subtle" borderRadius="md">
+      <Text fontWeight="bold" color="fg.error">
         Error Details:
       </Text>
 
       {Object.entries(errors).map(([key, value]) => (
-        <Text key={key} color="red.600">
+        <Text key={key} color="fg.error">
           {key}: {value?.message as string}
         </Text>
       ))}

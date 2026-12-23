@@ -64,7 +64,7 @@ const DocMiscPermissionGate = () => {
             onChange={(value) => setRole(value as Role)}
             options={ROLES.map((item) => ({ label: ROLE_LABELS[item], value: item }))}
           />
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-gray-500 dark:text-gray-400">
             Kamu login sebagai {ROLE_LABELS[signedInRole]}; pilihan ini hanya untuk contoh di halaman ini.
           </span>
         </Card.Body>
@@ -127,7 +127,7 @@ const DocMiscPermissionGate = () => {
                   <>
                     <BaseBadge colorPalette={allowed ? "green" : "gray"}>{allowed ? "tampil" : "disembunyikan"}</BaseBadge>
                     <span>{label}</span>
-                    {reason && <span className="text-gray-500">({reason})</span>}
+                    {reason && <span className="text-gray-500 dark:text-gray-400">({reason})</span>}
                   </>
                 )}
               </BasePermissionGate>
@@ -155,7 +155,7 @@ const DocMiscPermissionGate = () => {
           minRole="admin"
           userRole={role}
           fallback={
-            <p className="rounded-lg border border-dashed p-3 text-sm text-gray-500">Laporan keuangan hanya untuk Admin.</p>
+            <p className="rounded-lg border border-dashed p-3 text-sm text-gray-500 dark:text-gray-400">Laporan keuangan hanya untuk Admin.</p>
           }
         >
           <p className="rounded-lg border p-3 text-sm">Laporan keuangan: pendapatan Desember Rp 128.400.000</p>
@@ -227,7 +227,7 @@ const { canEdit } = useUserPermissions();
           {POSTS.map((post) => (
             <li key={post.id} className="flex items-center justify-between gap-4 px-3 py-2">
               <span>
-                {post.title} <span className="text-gray-500">· ditulis {ROLE_LABELS[post.authorRole]}</span>
+                {post.title} <span className="text-gray-500 dark:text-gray-400">· ditulis {ROLE_LABELS[post.authorRole]}</span>
               </span>
               <BasePermissionGate
                 mode="disable"
@@ -263,7 +263,7 @@ const { canEdit } = useUserPermissions();
             allowed ? (
               <p className="rounded-lg border p-3 text-sm">✏️ Mode edit: kamu bisa mengubah isi postingan.</p>
             ) : (
-              <p className="rounded-lg border border-dashed p-3 text-sm text-gray-500">👁️ Mode baca saja. {reason}.</p>
+              <p className="rounded-lg border border-dashed p-3 text-sm text-gray-500 dark:text-gray-400">👁️ Mode baca saja. {reason}.</p>
             )
           }
         </BasePermissionGate>
@@ -301,7 +301,7 @@ const actions = ["Lihat", canPublish && "Publikasikan", canDelete && "Hapus"].fi
 </BasePermissionGate>`}
       >
         <DocPropsTable caption="Props BasePermissionGate" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>
             <b>Hanya mengatur tampilan.</b> Backend tetap wajib memeriksa hak akses di setiap endpoint.
           </li>

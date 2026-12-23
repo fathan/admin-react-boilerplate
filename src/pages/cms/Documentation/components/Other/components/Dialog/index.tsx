@@ -310,7 +310,7 @@ const [open, setOpen] = useState(false);
   closeOnInteractOutside?: boolean;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Pada mode <code>form</code>, <code>onConfirm</code> tidak dipakai. Submit ditangani oleh form.</li>
           <li>Pada mode <code>alert</code>, tombol tunggal bertuliskan "OK" secara default.</li>
         </ul>

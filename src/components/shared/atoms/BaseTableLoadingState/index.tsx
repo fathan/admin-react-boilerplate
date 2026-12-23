@@ -1,30 +1,24 @@
-import React from "react";
+import BaseSkeleton from "@/components/shared/atoms/BaseSkeleton";
 
 interface BaseTableLoadingStateProps {
   colSpan: number;
   rows?: number;
 }
 
-const BaseTableLoadingState: React.FC<BaseTableLoadingStateProps> = ({
-  colSpan,
-  rows = 5,
-}) => {
-  return (
-    <>
-      {Array.from({ length: rows }).map((_, i) => (
-        <tr key={i} className="border-b border-gray-100">
-          {Array.from({ length: colSpan }).map((_, j) => (
-            <td key={j} className="px-3 py-3">
-              <div
-                className="h-4 bg-gray-100 rounded animate-pulse"
-                style={{ width: `${60 + Math.random() * 30}%` }}
-              />
-            </td>
-          ))}
-        </tr>
-      ))}
-    </>
-  );
-};
+const WIDTHS = ["80%", "60%", "90%", "70%"];
+
+const BaseTableLoadingState = ({ colSpan, rows = 5 }: BaseTableLoadingStateProps) => (
+  <>
+    {Array.from({ length: rows }, (_, row) => (
+      <tr key={row} className="border-b border-gray-100 dark:border-white/10">
+        {Array.from({ length: colSpan }, (_, column) => (
+          <td key={column} className="px-3 py-3">
+            <BaseSkeleton variant="rect" height={4} width={WIDTHS[(row + column) % WIDTHS.length]} />
+          </td>
+        ))}
+      </tr>
+    ))}
+  </>
+);
 
 export default BaseTableLoadingState;

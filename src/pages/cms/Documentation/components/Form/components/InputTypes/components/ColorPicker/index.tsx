@@ -25,8 +25,8 @@ const [color, setColor] = useState("#3b82f6");
       >
         <Stack gap={3}>
           <BaseColorPicker value={color} onChange={setColor} />
-          <div className="flex items-center gap-3 text-sm text-gray-700">
-            <span className="inline-block h-6 w-6 rounded-md border border-gray-200" style={{ backgroundColor: color }} />
+          <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+            <span className="inline-block h-6 w-6 rounded-md border border-gray-200 dark:border-white/10" style={{ backgroundColor: color }} />
             Warna terpilih: <code>{color}</code>
           </div>
         </Stack>
@@ -81,7 +81,7 @@ const [color, setColor] = useState("#3b82f6");
   id?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>onChange</code> hanya dipanggil jika nilai berformat <code>#rrggbb</code> yang valid, jadi ketikan setengah jadi tidak terkirim.</li>
           <li><code>presets</code> default berisi 10 warna: merah, oranye, kuning, hijau, cyan, biru, ungu, pink, abu-abu, dan hitam.</li>
           <li><code>disabled</code> menonaktifkan input native, kolom hex, dan swatch.</li>

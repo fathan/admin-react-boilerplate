@@ -175,9 +175,9 @@ const DocMiscRelativeTime = () => {
 <BaseRelativeTime date={date} locale="ja" />`}
       >
         <div className="grid grid-cols-[auto_1fr_1fr] gap-x-6 gap-y-1 text-sm">
-          <span className="text-gray-500">locale</span>
-          <span className="text-gray-500">5 menit lalu</span>
-          <span className="text-gray-500">kemarin</span>
+          <span className="text-gray-500 dark:text-gray-400">locale</span>
+          <span className="text-gray-500 dark:text-gray-400">5 menit lalu</span>
+          <span className="text-gray-500 dark:text-gray-400">kemarin</span>
           {["aplikasi", "id", "en", "ja"].map((locale) => {
             const value = locale === "aplikasi" ? undefined : locale;
             return [
@@ -386,7 +386,7 @@ formatRelativeTime(date, { locale: "en", formatStyle: "short" });`}
 />`}
       >
         <DocPropsTable caption="Props BaseRelativeTime" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>
             Dirender sebagai <code>{"<time datetime>"}</code>, jadi mesin pencari dan pembaca layar tahu tanggal aslinya.
           </li>

@@ -54,7 +54,7 @@ const DocMiscClock = () => {
         code={`// Jam diperbarui tepat di awal setiap detik.
 // Timer dibersihkan saat komponen unmount, tidak ada kebocoran memori.`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Jam diperbarui tepat di awal setiap detik, jadi tidak bergeser.</li>
           <li>Timer dibersihkan saat komponen dilepas dari layar.</li>
           <li>Tanggal memakai pola "EEEE, d MMMM yyyy" dari date-fns tanpa locale, sehingga nama hari dan bulan berbahasa Inggris.</li>

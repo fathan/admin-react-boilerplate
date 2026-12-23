@@ -44,7 +44,7 @@ const AppNavbar = ({
 }: AppNavbarProps) => {
   return (
     <header
-      className={`flex items-center gap-4 h-16 px-4 bg-white border-b border-gray-200 ${className}`}
+      className={`flex items-center gap-4 h-16 px-4 bg-white dark:bg-dark-surface border-b border-gray-200 dark:border-white/10 ${className}`}
     >
       {onMenuClick && (
         <BaseIconButton
@@ -55,7 +55,7 @@ const AppNavbar = ({
         />
       )}
 
-      {title && <div className="text-lg font-semibold text-gray-900 truncate">{title}</div>}
+      {title && <div className="text-lg font-semibold text-gray-900 dark:text-gray-100 truncate">{title}</div>}
 
       {search && <div className="flex-1 max-w-md mx-auto w-full">{search}</div>}
       {!search && <div className="flex-1" />}
@@ -72,12 +72,12 @@ const AppNavbar = ({
               <button
                 type="button"
                 aria-label={`Menu akun ${user.name}`}
-                className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-gray-100"
+                className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-gray-100 dark:hover:bg-white/10"
               >
                 <BaseAvatar name={user.name} src={user.src} size="sm" />
                 <span className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-sm font-medium text-gray-900">{user.name}</span>
-                  {user.email && <span className="text-xs text-gray-500">{user.email}</span>}
+                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{user.name}</span>
+                  {user.email && <span className="text-xs text-gray-500 dark:text-gray-400">{user.email}</span>}
                 </span>
               </button>
             }

@@ -30,7 +30,7 @@ export default function AddressTab() {
               <Text fontSize="sm">Memuat opsi provinsi...</Text>
             </>
           ) : (
-            <Text fontSize="sm" color="red.500">
+            <Text fontSize="sm" color="fg.error">
               Gagal memuat opsi provinsi
             </Text>
           )}

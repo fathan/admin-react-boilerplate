@@ -83,16 +83,16 @@ const columns = createColumns<User>({
   },
   email: {
     header: "Email",
-    cell: (info) => <span className="text-gray-500 text-sm">{info.getValue()}</span>,
+    cell: (info) => <span className="text-gray-500 dark:text-gray-400 text-sm">{info.getValue()}</span>,
   },
   role: {
     header: "Role",
     cell: (info) => {
       const role = info.getValue() as string;
       const colors: Record<string, string> = {
-        admin: "bg-purple-100 text-purple-700",
-        editor: "bg-blue-100 text-blue-700",
-        viewer: "bg-gray-100 text-gray-600",
+        admin: "bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400",
+        editor: "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400",
+        viewer: "bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400",
       };
       return (
         <span className={`px-2 py-0.5 rounded-md text-xs font-medium capitalize ${colors[role]}`}>
@@ -107,8 +107,8 @@ const columns = createColumns<User>({
       const active = info.getValue() === "active";
       return (
         <div className="flex items-center gap-1.5">
-          <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300"}`} />
-          <span className={`text-xs font-medium capitalize ${active ? "text-green-700" : "text-gray-400"}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300 dark:bg-white/20"}`} />
+          <span className={`text-xs font-medium capitalize ${active ? "text-green-700 dark:text-green-400" : "text-gray-400"}`}>
             {info.getValue()}
           </span>
         </div>
@@ -122,10 +122,10 @@ const columns = createColumns<User>({
       const score = info.getValue() as number;
       return (
         <div className="flex items-center gap-2">
-          <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-16 h-1.5 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden">
             <div className="h-full bg-violet-500 rounded-full" style={{ width: `${score}%` }} />
           </div>
-          <span className="text-xs text-gray-500 tabular-nums">{score}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{score}</span>
         </div>
       );
     },
@@ -181,15 +181,15 @@ export default function DocTableDatatableServerSide() {
   }, []);
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-6 bg-gray-50 dark:bg-transparent min-h-screen">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Server-Side Datatable</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Server-Side Datatable</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           Pagination, sort, dan search dihandle di server. Simulasi latency 600ms.
         </p>
       </div>
 
-      <div className="bg-white dark:bg-[#12110e] rounded-2xl p-6 shadow-sm border border-gray-100">
+      <div className="bg-white dark:bg-dark-surface rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-white/10">
         <AppDataTable<User>
           title="Users (Server-Side)"
           data={data}

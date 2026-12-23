@@ -35,7 +35,7 @@ const BaseTablePagination: React.FC<BaseTablePaginationProps> = ({
 
   const btnBase = "w-8 h-8 flex items-center justify-center rounded-lg text-sm transition-all";
   const btnActive = "bg-blue-600 text-white font-semibold shadow-sm";
-  const btnDefault = "text-gray-600 hover:bg-gray-100";
+  const btnDefault = "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10";
   const btnDisabled = "text-gray-300 cursor-not-allowed";
   // const btnIcon = `${btnBase} ${btnDefault}`;
 

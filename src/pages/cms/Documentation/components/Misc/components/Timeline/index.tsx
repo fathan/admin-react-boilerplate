@@ -172,7 +172,7 @@ const DocMiscTimeline = () => {
       >
         <DocPropsTable caption="Props BaseTimeline" rows={PROPS_ROWS} />
         <DocPropsTable caption="BaseTimelineItem" rows={ITEM_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Urutan tampil mengikuti urutan array <code>items</code>.</li>
         </ul>
       </DocExample>

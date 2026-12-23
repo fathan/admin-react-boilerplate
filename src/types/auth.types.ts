@@ -16,6 +16,8 @@ export interface AuthUser {
   name: string;
   email: string;
   role: Role;
+  /** URL foto profil. Kosong berarti memakai inisial. */
+  avatar_url?: string | null;
 }
 
 export interface LoginPayload {
@@ -32,6 +34,17 @@ export interface RegisterPayload {
 
 export interface ForgotPasswordPayload {
   email: string;
+}
+
+export interface UpdateProfilePayload {
+  name: string;
+  email: string;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
 }
 
 /** Isi `data` dari respons login. */

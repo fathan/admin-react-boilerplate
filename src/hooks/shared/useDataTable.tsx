@@ -136,11 +136,11 @@ export function useDataTable<TData extends object>({
                 e.stopPropagation();
                 row.toggleExpanded();
               }}
-              className="flex items-center justify-center w-7 h-7 rounded-md transition-colors hover:bg-gray-100"
+              className="flex items-center justify-center w-7 h-7 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-white/10"
               aria-label={row.getIsExpanded() ? "Collapse row" : "Expand row"}
             >
               <svg
-                className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${
+                className={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
                   row.getIsExpanded() ? "rotate-90" : ""
                 }`}
                 fill="none"
@@ -170,7 +170,7 @@ export function useDataTable<TData extends object>({
               if (el) el.indeterminate = table.getIsSomePageRowsSelected();
             }}
             onChange={table.getToggleAllPageRowsSelectedHandler()}
-            className="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer"
+            className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400 cursor-pointer"
             aria-label="Select all rows"
           />
         ),
@@ -181,7 +181,7 @@ export function useDataTable<TData extends object>({
             disabled={!row.getCanSelect()}
             onChange={row.getToggleSelectedHandler()}
             onClick={(e) => e.stopPropagation()}
-            className="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer disabled:opacity-40"
+            className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400 cursor-pointer disabled:opacity-40"
             aria-label="Select row"
           />
         ),
@@ -201,7 +201,7 @@ export function useDataTable<TData extends object>({
               setSelectedRows({ [row.id]: row.original });
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-4 h-4 border-gray-300 text-blue-600 cursor-pointer"
+            className="w-4 h-4 border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400 cursor-pointer"
             aria-label="Select row"
           />
         ),

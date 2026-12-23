@@ -30,7 +30,7 @@ const columns = createColumns<User>({
   },
   email: {
     header: "Email",
-    cell: (info) => <span className="text-gray-500 text-sm">{info.getValue()}</span>,
+    cell: (info) => <span className="text-gray-500 dark:text-gray-400 text-sm">{info.getValue()}</span>,
   },
   // role: {
   //   header: "Role",

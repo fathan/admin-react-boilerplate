@@ -38,7 +38,7 @@ const [period, setPeriod] = useState("week");
       >
         <Stack gap={3}>
           <BaseSegmentedControl options={PERIOD_OPTIONS} value={period} onChange={setPeriod} />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Dipilih: <code>{period}</code>
           </Text>
         </Stack>
@@ -108,7 +108,7 @@ const [period, setPeriod] = useState("week");
   name?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>onChange</code> menerima nilai <code>value</code> dari opsi yang dipilih. Pilihan kosong tidak dikirim.</li>
           <li><code>name</code> dipakai sebagai nama grup radio untuk formulir dan pembaca layar.</li>
         </ul>

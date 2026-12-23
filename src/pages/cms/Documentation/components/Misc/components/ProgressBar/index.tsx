@@ -76,7 +76,7 @@ const DocMiscProgressBar = () => {
         <Stack gap={4}>
           <BaseProgressBar value={80} variant="warning" striped animated showLabel />
           <div>
-            <Text fontSize="xs" color="gray.500" mb={2}>indeterminate</Text>
+            <Text fontSize="xs" color="fg.muted" mb={2}>indeterminate</Text>
             <BaseProgressBar indeterminate />
           </div>
         </Stack>

@@ -6,9 +6,9 @@ import AppNotificationCenter, { type AppNotificationItem } from "@/components/sh
 import { DocExample } from "@/pages/cms/Documentation/components/Shared/DocExample";
 
 const INITIAL_ITEMS: AppNotificationItem[] = [
-  { id: "1", title: "Pesanan baru #1024", description: "Pembayaran sudah diterima", time: "5 menit lalu", read: false, icon: <CheckCircle2 className="h-4 w-4 text-green-600" /> },
-  { id: "2", title: "Stok menipis", description: "Produk A tersisa 3 unit", time: "1 jam lalu", read: false, icon: <AlertTriangle className="h-4 w-4 text-yellow-600" /> },
-  { id: "3", title: "Pengguna baru mendaftar", time: "Kemarin", read: true, icon: <UserPlus className="h-4 w-4 text-blue-600" /> },
+  { id: "1", title: "Pesanan baru #1024", description: "Pembayaran sudah diterima", time: "5 menit lalu", read: false, icon: <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" /> },
+  { id: "2", title: "Stok menipis", description: "Produk A tersisa 3 unit", time: "1 jam lalu", read: false, icon: <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-400" /> },
+  { id: "3", title: "Pengguna baru mendaftar", time: "Kemarin", read: true, icon: <UserPlus className="h-4 w-4 text-blue-600 dark:text-blue-400" /> },
 ];
 
 const DocPanelNotificationCenter = () => {
@@ -41,7 +41,7 @@ const DocPanelNotificationCenter = () => {
             }
             onMarkAllRead={() => setItems((prev) => prev.map((item) => ({ ...item, read: true })))}
           />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Belum dibaca: {unread} dari {items.length}
           </Text>
         </Stack>
@@ -80,7 +80,7 @@ interface AppNotificationCenterProps {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Badge jumlah dihitung dari item dengan <code>read</code> bernilai <code>false</code>.</li>
           <li>State <code>read</code> dikelola oleh pemanggil, komponen tidak mengubahnya sendiri.</li>
         </ul>

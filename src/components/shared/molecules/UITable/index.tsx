@@ -63,9 +63,9 @@ const ALIGN = { left: "text-left", center: "text-center", right: "text-right tab
 const HIDE_BELOW = { sm: "hidden sm:table-cell", md: "hidden md:table-cell", lg: "hidden lg:table-cell" };
 
 // Warnanya solid, karena sel yang menempel mewarisinya dan sel lain lewat di baliknya.
-const SURFACE = "bg-white dark:bg-[#12110e]";
-const STRIPE = "bg-[#f7f8f9] dark:bg-[#1c1b18]";
-const HOVER = "hover:bg-[#f0f5ff] dark:hover:bg-[#24231f]";
+const SURFACE = "bg-white dark:bg-dark-surface";
+const STRIPE = "bg-[#f7f8f9] dark:bg-dark-subtle";
+const HOVER = "hover:bg-[#f0f5ff] dark:hover:bg-dark-hover";
 const TONE: Record<TableRowTone, string> = {
   info: "bg-blue-50 dark:bg-[#111d33]",
   success: "bg-green-50 dark:bg-[#10261a]",

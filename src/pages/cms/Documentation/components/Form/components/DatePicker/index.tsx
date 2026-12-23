@@ -62,7 +62,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
 
 <AppDatePicker label="Tanggal" value={tanggal} onChange={setTanggal} />`}
       >
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Lihat contoh di bawah untuk setiap mode dan fitur.
         </Text>
       </DocExample>
@@ -88,7 +88,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
           onChange={setSingle}
           helperText="Klik ikon kalender untuk membuka"
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(single)}</code>
         </Text>
       </DocExample>
@@ -112,7 +112,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
           value={range}
           onChange={setRange}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(range)}</code>
         </Text>
       </DocExample>
@@ -136,7 +136,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
           value={multiple}
           onChange={setMultiple}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(multiple)}</code>
         </Text>
       </DocExample>
@@ -162,7 +162,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
           value={bounded}
           onChange={setBounded}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(bounded)}</code>
         </Text>
       </DocExample>
@@ -191,7 +191,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
           value={preset}
           onChange={setPreset}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(preset)}</code>
         </Text>
       </DocExample>
@@ -243,7 +243,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
               </Button>
             </Stack>
             {submitted !== null && (
-              <Text fontSize="sm" color="gray.500">
+              <Text fontSize="sm" color="fg.muted">
                 Tersimpan: <code>{submitted}</code>
               </Text>
             )}
@@ -283,7 +283,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
           value={periodeBulan}
           onChange={setPeriodeBulan}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(periodeBulan)}</code>
         </Text>
       </DocExample>

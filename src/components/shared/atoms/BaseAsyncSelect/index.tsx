@@ -160,7 +160,7 @@ export const BaseAsyncSelect: React.FC<BaseAsyncSelectProps> = ({
               onMenuOpen={handleMenuOpen}
               components={{ MenuList }}
               classNamePrefix="chakra-async-select"
-              className={ `w-full ${error ? "border-red-500" : "border-gray-300"} focus:border-blue-400 focus:ring-blue-400` }
+              className={ `w-full ${error ? "border-red-500" : "border-gray-300 dark:border-white/20"} focus:border-blue-400 focus:ring-blue-400` }
             />
           </>
         )}

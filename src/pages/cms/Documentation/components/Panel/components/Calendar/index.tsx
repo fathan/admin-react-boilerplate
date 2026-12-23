@@ -79,7 +79,7 @@ const [date, setDate] = useState<Date | null>(new Date());
       >
         <Stack gap={2}>
           <AppCalendar value={date} onChange={setDate} />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Tanggal terpilih: {date ? format(date, "PPP") : "-"}
           </Text>
         </Stack>
@@ -215,7 +215,7 @@ const addHoliday = () =>
         <DocPropsTable caption="Props AppCalendar" rows={PROPS_ROWS} />
         <DocPropsTable caption="AppCalendarHoliday" rows={HOLIDAY_ROWS} />
         <DocPropsTable caption="AppCalendarEvent" rows={EVENT_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Event dan hari libur dicocokkan per hari, jadi jam pada <code>date</code> tidak berpengaruh.</li>
           <li>
             <code>isYearly</code> hanya untuk libur bertanggal tetap. Idul Fitri, Nyepi, dan Imlek berubah setiap tahun,

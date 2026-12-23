@@ -7,6 +7,7 @@ import RoleRoute from "../guards/RoleRoute";
 import { authPreviewRoutes } from "../public/auth.routes";
 
 import { dashboardRoutes } from "./dashboard.routes";
+import { profileRoutes } from "./profile.routes";
 import { documentationRoutes } from "./documentation.routes";
 import { usersRoutes } from "./users.routes";
 import { postsRoutes } from "./posts.routes";
@@ -38,6 +39,7 @@ export const privateRoutes = {
           errorElement: <ErrorPage />,
           children: [
             dashboardRoutes,
+            profileRoutes,
             documentationRoutes,
             usersRoutes,
             postsRoutes,

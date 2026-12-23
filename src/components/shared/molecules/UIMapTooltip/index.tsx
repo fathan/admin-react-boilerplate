@@ -47,7 +47,7 @@ const UIMapTooltip = ({
       // Isinya sudah ada di nama wilayah untuk pembaca layar
       aria-hidden="true"
       data-map-tooltip
-      className="pointer-events-none absolute z-10 w-max min-w-40 max-w-64 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600 shadow-lg dark:border-white/15 dark:bg-[#24231f] dark:text-gray-300"
+      className="pointer-events-none absolute z-10 w-max min-w-40 max-w-64 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600 shadow-lg dark:border-white/15 dark:bg-dark-raised dark:text-gray-300"
       style={{
         left: x,
         top: y + (isAbove ? -GAP : GAP),

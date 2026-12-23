@@ -103,7 +103,7 @@ const UICodeSnippet = ({
                   <span
                     key={lineIndex}
                     data-highlighted={isHighlighted || undefined}
-                    className={`flex ${isHighlighted ? "bg-[#3e3d32]" : ""} ${className}`}
+                    className={`flex ${isHighlighted ? "bg-[#32312a]" : ""} ${className}`}
                     style={lineStyle}
                   >
                     {/* Nomor diam saat kode digeser, dan tidak ikut terpilih saat teks diblok */}
@@ -111,8 +111,8 @@ const UICodeSnippet = ({
                       <span
                         aria-hidden="true"
                         style={{ minWidth: `calc(${String(tokens.length).length}ch + 2rem)` }}
-                        className={`sticky left-0 shrink-0 select-none pl-4 pr-4 text-right text-[#90908a] ${
-                          isHighlighted ? "bg-[#3e3d32]" : "bg-[#272822]"
+                        className={`sticky left-0 shrink-0 select-none pl-4 pr-4 text-right text-[#a0a09a] ${
+                          isHighlighted ? "bg-[#32312a]" : "bg-[#272822]"
                         }`}
                       >
                         {lineIndex + 1}

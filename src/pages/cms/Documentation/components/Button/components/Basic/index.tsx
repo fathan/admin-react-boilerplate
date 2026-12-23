@@ -176,7 +176,7 @@ const DocButtonBasic = () => {
             Simpan
           </BaseButton>
         </div>
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Tombol loading otomatis nonaktif selama proses berjalan.
         </Text>
       </DocExample>

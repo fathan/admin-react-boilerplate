@@ -61,7 +61,7 @@ const DocPanelChart = () => {
         description={
           <>
             <code>AppChart</code> memakai{" "}
-            <a href="https://www.chartjs.org/" target="_blank" rel="noreferrer" className="text-blue-600 underline">
+            <a href="https://www.chartjs.org/" target="_blank" rel="noreferrer" className="text-blue-600 dark:text-blue-400 underline">
               Chart.js
             </a>
             . Arahkan kursor untuk melihat tooltip, dan klik legenda untuk menyembunyikan satu series.
@@ -198,7 +198,7 @@ const DocPanelChart = () => {
           onPointClick={setPoint}
           ariaLabel="Pendapatan per bulan"
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           {point ? `${point.seriesName}, ${point.label}: ${formatRupiah(point.value)}` : "Klik salah satu batang"}
         </Text>
       </DocExample>
@@ -211,7 +211,7 @@ const DocPanelChart = () => {
       >
         <DocPropsTable caption="Props AppChart" rows={PROPS_ROWS} />
         <DocPropsTable caption="AppChartSeries" rows={SERIES_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Warna teks dan garis mengikuti mode terang/gelap.</li>
           <li>
             Isi grafik tidak terbaca oleh pembaca layar. Beri <code>ariaLabel</code> yang jelas, dan tampilkan angka

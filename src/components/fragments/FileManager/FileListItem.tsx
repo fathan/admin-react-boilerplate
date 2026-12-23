@@ -45,8 +45,8 @@ const FileListItem = ({ item, selected, onSelect }: FileItemProps) => {
       style={style}
       {...attributes}
       {...listeners}
-      className={`border-b border-gray-100 hover:bg-gray-50 ${
-        selected ? 'bg-blue-50' : ''
+      className={`border-b border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5 ${
+        selected ? 'bg-blue-50 dark:bg-blue-500/15' : ''
       }`}
     >
       <td className="py-3 px-4">
@@ -54,7 +54,7 @@ const FileListItem = ({ item, selected, onSelect }: FileItemProps) => {
           type="checkbox"
           checked={selected}
           onChange={onSelect}
-          className="rounded border-gray-300"
+          className="rounded border-gray-300 dark:border-white/20"
         />
       </td>
       <td className="py-3 px-4">
@@ -63,11 +63,11 @@ const FileListItem = ({ item, selected, onSelect }: FileItemProps) => {
           <span>{item.name}</span>
         </div>
       </td>
-      <td className="py-3 px-4 text-gray-600">{item.size || '--'}</td>
-      <td className="py-3 px-4 text-gray-600">{item.modified}</td>
+      <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{item.size || '--'}</td>
+      <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{item.modified}</td>
       <td className="py-3 px-4">
-        <button className="p-1 hover:bg-gray-100 rounded-full">
-          <MoreVertical className="w-5 h-5 text-gray-500" />
+        <button className="p-1 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full">
+          <MoreVertical className="w-5 h-5 text-gray-500 dark:text-gray-400" />
         </button>
       </td>
     </tr>

@@ -300,8 +300,8 @@ const InfiniteMenuList = (props: MenuListProps<Select2Option, boolean, GroupBase
 // ─── Styles (selaras dengan token Chakra) ────────────────────────────
 
 const buildStyles = (invalid: boolean): StylesConfig<Select2Option, boolean> => {
-  const borderIdle = invalid ? "#ef4444" : "#e2e8f0";
-  const borderFocus = invalid ? "#ef4444" : "#3b82f6";
+  const borderIdle = invalid ? "var(--chakra-colors-border-error)" : "var(--chakra-colors-border)";
+  const borderFocus = invalid ? "var(--chakra-colors-border-error)" : "#3b82f6";
 
   return {
     control: (base, state) => ({
@@ -309,9 +309,10 @@ const buildStyles = (invalid: boolean): StylesConfig<Select2Option, boolean> => 
       minHeight: 40,
       borderRadius: 6,
       fontSize: 14,
+      backgroundColor: state.isDisabled ? "var(--chakra-colors-bg-muted)" : "var(--chakra-colors-bg-panel)",
       borderColor: state.isFocused ? borderFocus : borderIdle,
       boxShadow: state.isFocused ? `0 0 0 1px ${borderFocus}` : "none",
-      "&:hover": { borderColor: state.isFocused ? borderFocus : "#cbd5e1" },
+      "&:hover": { borderColor: state.isFocused ? borderFocus : "var(--chakra-colors-border-emphasized)" },
     }),
     menu: (base) => ({
       ...base,
@@ -319,24 +320,29 @@ const buildStyles = (invalid: boolean): StylesConfig<Select2Option, boolean> => 
       borderRadius: 8,
       overflow: "hidden",
       fontSize: 14,
+      backgroundColor: "var(--chakra-colors-bg-panel)",
+      border: "1px solid var(--chakra-colors-border)",
     }),
+    input: (base) => ({ ...base, color: "var(--chakra-colors-fg)" }),
+    singleValue: (base, state) => ({ ...base, color: state.isDisabled ? "var(--chakra-colors-fg-muted)" : "var(--chakra-colors-fg)" }),
+    indicatorSeparator: (base) => ({ ...base, backgroundColor: "var(--chakra-colors-border)" }),
     option: (base, state) => ({
       ...base,
       cursor: "pointer",
       backgroundColor: state.isSelected
         ? "#3b82f6"
         : state.isFocused
-          ? "#eff6ff"
+          ? "var(--chakra-colors-blue-subtle)"
           : "transparent",
-      color: state.isSelected ? "#ffffff" : "#1f2937",
+      color: state.isSelected ? "#ffffff" : "var(--chakra-colors-fg)",
     }),
     multiValue: (base) => ({
       ...base,
-      backgroundColor: "#eff6ff",
+      backgroundColor: "var(--chakra-colors-blue-subtle)",
       borderRadius: 4,
     }),
-    multiValueLabel: (base) => ({ ...base, color: "#1d4ed8" }),
-    placeholder: (base) => ({ ...base, color: "#9ca3af" }),
+    multiValueLabel: (base) => ({ ...base, color: "var(--chakra-colors-blue-fg)" }),
+    placeholder: (base) => ({ ...base, color: "var(--chakra-colors-fg-muted)" }),
   };
 };
 
@@ -571,7 +577,7 @@ const Select2Core = ({
           {errorMessage(query.error)}{" "}
           <button
             type="button"
-            className="cursor-pointer text-blue-600 underline"
+            className="cursor-pointer text-blue-600 dark:text-blue-400 underline"
             onClick={() => query.refetch()}
           >
             Coba lagi

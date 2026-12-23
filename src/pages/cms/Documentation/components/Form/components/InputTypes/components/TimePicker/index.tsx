@@ -25,7 +25,7 @@ const [start, setStart] = useState("09:00");
       >
         <Stack gap={3} maxW="xs">
           <BaseTimePicker value={start} onChange={setStart} />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Nilai: <code>{start}</code>
           </Text>
         </Stack>
@@ -78,7 +78,7 @@ const [start, setStart] = useState("09:00");
   id?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Format nilai selalu <code>HH:mm</code> dengan jam 24 jam, misalnya "08:30" atau "17:00".</li>
           <li><code>stepMinutes</code> default 1 menit.</li>
         </ul>

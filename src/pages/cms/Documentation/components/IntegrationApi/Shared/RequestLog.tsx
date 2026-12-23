@@ -109,13 +109,13 @@ const METHOD_CLASS: Record<string, string> = {
 
 const RequestLine = ({ entry }: { entry: RequestLogEntry }) => (
   <div className="flex min-w-0 items-center gap-2 text-sm">
-    <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${METHOD_CLASS[entry.method] ?? "bg-gray-100"}`}>
+    <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${METHOD_CLASS[entry.method] ?? "bg-gray-100 dark:bg-white/10"}`}>
       {entry.method}
     </span>
     <code className="min-w-0 truncate" title={entry.url}>
       {entry.url}
     </code>
-    <span className="ml-auto shrink-0 text-xs text-gray-500">{entry.time}</span>
+    <span className="ml-auto shrink-0 text-xs text-gray-500 dark:text-gray-400">{entry.time}</span>
   </div>
 );
 
@@ -133,12 +133,12 @@ export const RequestLogPanel = ({
 
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-lg border border-dashed p-3 dark:border-white/15">
-      <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+      <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
         Request yang dikirim (base URL: <code className="normal-case">{API_URL || "-"}</code>)
       </span>
 
       {!latest ? (
-        <span className="text-sm text-gray-500">{emptyText}</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{emptyText}</span>
       ) : (
         <>
           <RequestLine entry={latest} />
@@ -146,7 +146,7 @@ export const RequestLogPanel = ({
           <div className="flex flex-col gap-0.5 text-xs">
             {Object.entries(latest.headers).map(([name, value]) => (
               <div key={name} className="flex gap-2">
-                <code className="shrink-0 whitespace-nowrap text-gray-500">{name}:</code>
+                <code className="shrink-0 whitespace-nowrap text-gray-500 dark:text-gray-400">{name}:</code>
                 <code className="break-all">{value}</code>
               </div>
             ))}
@@ -156,11 +156,11 @@ export const RequestLogPanel = ({
           {latest.body.type === "form-data" && (
             <FormDataTable caption="Body (multipart/form-data)" entries={latest.body.entries} />
           )}
-          {latest.body.type === "none" && <span className="text-xs text-gray-500">Tanpa body.</span>}
+          {latest.body.type === "none" && <span className="text-xs text-gray-500 dark:text-gray-400">Tanpa body.</span>}
 
           {older.length > 0 && (
             <div className="flex flex-col gap-1 border-t pt-2 dark:border-white/10">
-              <span className="text-xs text-gray-500">Sebelumnya</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">Sebelumnya</span>
               {older.map((entry) => (
                 <RequestLine key={entry.id} entry={entry} />
               ))}

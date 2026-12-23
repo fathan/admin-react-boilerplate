@@ -79,7 +79,7 @@ const OrgNodeCard = ({ node, expanded }: { node: OrgNode; expanded: boolean }) =
 
   return (
     <div
-      className={`w-56 rounded-xl border border-gray-200 bg-white p-4 shadow-sm ${
+      className={`w-56 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-dark-surface p-4 shadow-sm ${
         onNodeClick ? "cursor-pointer hover:shadow-md" : ""
       }`}
       role={onNodeClick ? "button" : undefined}
@@ -99,8 +99,8 @@ const OrgNodeCard = ({ node, expanded }: { node: OrgNode; expanded: boolean }) =
       ) : (
         <div className="flex flex-col items-center gap-2 text-center">
           <BaseAvatar name={node.name} src={node.photo} size="lg" />
-          <div className="font-semibold leading-tight text-gray-900 break-words">{node.name}</div>
-          <div className="text-sm text-gray-600">{node.position}</div>
+          <div className="font-semibold leading-tight text-gray-900 dark:text-gray-100 break-words">{node.name}</div>
+          <div className="text-sm text-gray-600 dark:text-gray-400">{node.position}</div>
           {node.department && (
             <BaseBadge colorPalette={getDepartmentPalette(node.department)} variant="subtle" size="sm">
               {node.department}
@@ -117,7 +117,7 @@ const OrgNodeCard = ({ node, expanded }: { node: OrgNode; expanded: boolean }) =
             event.stopPropagation();
             toggle(node.id);
           }}
-          className="mt-3 mx-auto flex items-center gap-1 text-xs text-gray-500 hover:text-gray-900"
+          className="mt-3 mx-auto flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
         >
           {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           {expanded ? "Sembunyikan" : `${descendants} bawahan`}
@@ -182,7 +182,7 @@ const AppOrgChart = ({
   );
 
   if (data.length === 0) {
-    return <p className={`text-sm text-gray-500 ${className}`}>Belum ada data struktur organisasi</p>;
+    return <p className={`text-sm text-gray-500 dark:text-gray-400 ${className}`}>Belum ada data struktur organisasi</p>;
   }
 
   const allExpanded = collapsed.size === 0;
@@ -206,7 +206,7 @@ const AppOrgChart = ({
         </div>
 
         <div
-          className="org-chart overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-6"
+          className="org-chart overflow-auto rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 p-6"
           role="region"
           aria-label="Struktur organisasi"
         >

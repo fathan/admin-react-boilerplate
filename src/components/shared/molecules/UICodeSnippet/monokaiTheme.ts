@@ -5,7 +5,8 @@ const COLORS = {
   foreground: "#F8F8F2",
   // Lebih terang dari komentar Monokai asli (#75715E) agar catatan di kode tetap terbaca.
   comment: "#A09C87",
-  pink: "#F92672",
+  // Lebih terang dari pink Monokai asli (#F92672) agar kontrasnya cukup untuk teks kecil.
+  pink: "#FF6398",
   green: "#A6E22E",
   yellow: "#E6DB74",
   blue: "#66D9EF",

@@ -47,7 +47,7 @@ export const BaseCheckboxCard = forwardRef<
             onCheckedChange={onChange}
             disabled={isDisabled}
             borderWidth="1px"
-            borderColor={error ? "red.500" : "gray.200"}
+            borderColor={error ? "red.500" : "border"}
             _hover={{
               borderColor: error ? "red.500" : "blue.400",
             }}
@@ -61,7 +61,7 @@ export const BaseCheckboxCard = forwardRef<
                   <CheckboxCard.Label fontWeight="semibold">
                     {label}
                     {isRequired && (
-                      <Text as="span" color="red.500" ml={1}>
+                      <Text as="span" color="fg.error" ml={1}>
                         *
                       </Text>
                     )}

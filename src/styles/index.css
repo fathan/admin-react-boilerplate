@@ -4,8 +4,30 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Permukaan mode gelap, dari yang paling belakang. Makin dekat ke pengguna, makin terang.
+ * Satu-satunya tempat warna ini ditulis: Tailwind memakainya lewat `dark:bg-dark-*`
+ * (tailwind.config.js), dan Chakra lewat token `bg.*` (components/ui/theme.ts).
+ */
+:root {
+  --dark-page: #0e0d0b; /* latar halaman */
+  --dark-surface: #171613; /* kartu, tabel, sidebar, header */
+  --dark-subtle: #1d1c18; /* baris selang-seling */
+  --dark-raised: #23221d; /* menu, popover, dan kotak lain yang melayang */
+  --dark-hover: #2b2a24; /* baris yang disorot kursor */
+
+  /* Warna bawaan skeleton */
+  --skeleton-color: #e4e4e7;
+  --skeleton-shine-color: #f4f4f5;
+}
+
+.dark {
+  --skeleton-color: #37362f;
+  --skeleton-shine-color: #4b4a41;
+}
+
 body {
-  @apply bg-gray-100;
+  @apply bg-gray-100 dark:bg-dark-page;
   font-family: "Lexend Deca", sans-serif;
 }
 
@@ -29,7 +51,7 @@ body {
 
 .dark::-webkit-scrollbar-track,
 .dark ::-webkit-scrollbar-track {
-  background-color: #12110e;
+  background-color: var(--dark-page);
 }
 
 .dark::-webkit-scrollbar-thumb,
@@ -40,6 +62,48 @@ body {
 .dark::-webkit-scrollbar-thumb:hover,
 .dark ::-webkit-scrollbar-thumb:hover {
   background-color: rgb(255 255 255 / 0.3);
+}
+
+/* Kotak melayang Chakra sedikit lebih terang dari kartu, karena bayangan nyaris tak terlihat di latar gelap. */
+.dark :is([data-scope="menu"], [data-scope="popover"], [data-scope="hover-card"], [data-scope="select"], [data-scope="combobox"], [data-scope="date-picker"])[data-part="content"] {
+  --popover-bg: var(--dark-raised);
+  --hovercard-bg: var(--dark-raised);
+  background-color: var(--dark-raised);
+}
+
+/* Pilihan AppSelect2 (react-select) */
+.dark .app-select2__menu {
+  background-color: var(--dark-raised);
+}
+
+/* react-datepicker (BaseDatePicker) tidak punya mode gelap sendiri. */
+.dark .react-datepicker,
+.dark .react-datepicker__header {
+  background-color: var(--dark-raised);
+  border-color: rgb(255 255 255 / 0.1);
+  color: #f3f4f6;
+}
+
+.dark .react-datepicker :is(.react-datepicker__day, .react-datepicker__day-name, .react-datepicker__current-month) {
+  color: #e5e7eb;
+}
+
+.dark .react-datepicker .react-datepicker__day:not(.react-datepicker__day--selected, .react-datepicker__day--disabled):hover {
+  background-color: rgb(255 255 255 / 0.1);
+}
+
+.dark .react-datepicker .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected) {
+  background-color: rgb(59 130 246 / 0.3);
+}
+
+.dark .react-datepicker :is(.react-datepicker__day--outside-month, .react-datepicker__day--disabled) {
+  color: #8b8b94;
+}
+
+.dark .react-datepicker-popper[data-placement] .react-datepicker__triangle {
+  color: var(--dark-raised);
+  fill: var(--dark-raised);
+  stroke: rgb(255 255 255 / 0.1);
 }
 
 /* ------------------------------------------ */
@@ -91,5 +155,74 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .loading-page-logo {
     animation: none;
+  }
+}
+
+/* Cetak (utils/print.utils.ts): elemen yang dicetak disalin ke `.print-root`, lalu sisanya disembunyikan. */
+.print-root {
+  /* Tetap punya ukuran supaya tingginya bisa dihitung, tapi tidak terlihat di layar */
+  position: absolute;
+  left: -10000px;
+  top: 0;
+}
+
+[data-print="only"] {
+  display: none;
+}
+
+.print-root [data-print="only"] {
+  display: revert;
+}
+
+.print-root [data-print="hide"] {
+  display: none !important;
+}
+
+@media print {
+  .is-printing,
+  .is-printing body {
+    height: auto;
+    min-height: 0;
+    background: white !important;
+  }
+
+  .is-printing body > :not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    position: static;
+    width: auto !important;
+    color: black;
+    /* Tanpa ini browser menghilangkan warna latar, mis. kepala tabel */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Kotak yang digulir di layar dicetak seluruh isinya */
+  .print-root * {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .print-root :is(tr, img, svg, [data-print="keep"]) {
+    break-inside: avoid;
+  }
+
+  .print-root :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .print-root [data-print="new-page"] {
+    break-before: page;
+  }
+
+  /* Judul kolom diulang di setiap halaman */
+  .print-root thead {
+    display: table-header-group;
+  }
+
+  .print-root tfoot {
+    display: table-row-group;
   }
 }

@@ -102,7 +102,7 @@ const DocMiscAvatarGroup = () => {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>users</code> wajib diisi. Setiap item berisi <code>name</code> dan opsional <code>src</code>.</li>
           <li><code>max</code> menentukan jumlah avatar yang tampil sebelum disingkat.</li>
           <li>Grup diberi <code>role="group"</code> dengan daftar nama sebagai label untuk pembaca layar.</li>

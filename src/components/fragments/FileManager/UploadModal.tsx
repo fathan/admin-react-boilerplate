@@ -27,10 +27,10 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
-      <div className="bg-white rounded-lg w-full max-w-xl p-6">
+      <div className="bg-white dark:bg-dark-surface rounded-lg w-full max-w-xl p-6">
         <div className="flex justify-between items-center mb-6">
           <h2 className="text-xl font-semibold">Upload Files</h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-full">
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -38,17 +38,17 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
         <div
           {...getRootProps()}
           className={`border-2 border-dashed rounded-lg p-8 text-center mb-6 ${
-            isDragActive ? 'border-blue-400 bg-blue-50' : 'border-gray-300'
+            isDragActive ? 'border-blue-400 bg-blue-50 dark:bg-blue-500/15' : 'border-gray-300 dark:border-white/20'
           }`}
         >
           <input {...getInputProps()} />
           <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           {isDragActive ? (
-            <p className="text-blue-600">Drop the files here...</p>
+            <p className="text-blue-600 dark:text-blue-400">Drop the files here...</p>
           ) : (
             <div>
-              <p className="text-gray-600 mb-2">Drag and drop files here, or click to select files</p>
-              <p className="text-sm text-gray-500">Maximum file size: 10MB</p>
+              <p className="text-gray-600 dark:text-gray-400 mb-2">Drag and drop files here, or click to select files</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Maximum file size: 10MB</p>
             </div>
           )}
         </div>
@@ -59,8 +59,8 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
             <div className="max-h-40 overflow-y-auto">
               {uploadQueue.map((file, index) => (
                 <div key={index} className="flex items-center justify-between py-2">
-                  <span className="text-sm text-gray-600">{file.name}</span>
-                  <span className="text-sm text-gray-500">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">{file.name}</span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">
                     {(file.size / (1024 * 1024)).toFixed(1)} MB
                   </span>
                 </div>
@@ -72,7 +72,7 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
         <div className="flex justify-end space-x-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors"
           >
             Cancel
           </button>
@@ -81,7 +81,7 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
             disabled={uploadQueue.length === 0}
             className={`px-4 py-2 rounded-lg transition-colors ${
               uploadQueue.length === 0
-                ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                ? 'bg-gray-200 dark:bg-white/10 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                 : 'bg-blue-600 text-white hover:bg-blue-700'
             }`}
           >

@@ -27,7 +27,7 @@ const [nik, setNik] = useState("");
       >
         <Stack gap={3} maxW="md">
           <BaseNikInput label="NIK" value={nik} onChange={setNik} required helperText="Sesuai KTP, 16 digit" />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Status: {status}
           </Text>
         </Stack>
@@ -64,7 +64,7 @@ isValidNik("12345");            // false`}
       >
         <Stack gap={2} maxW="md">
           <BaseNikInput label="NIK wajib" required />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Contoh: {isValidNik("3201123456780001") ? "3201123456780001 valid" : "tidak valid"}, {isValidNik("12345") ? "12345 valid" : "12345 tidak valid"}
           </Text>
         </Stack>
@@ -88,7 +88,7 @@ isValidNik("12345");            // false`}
 
 isValidNik(value: string): boolean; // true jika tepat 16 digit`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Huruf dan simbol dibuang otomatis, dan input tidak bisa melebihi 16 digit.</li>
           <li>Keyboard angka muncul di perangkat seluler karena <code>inputMode="numeric"</code>.</li>
           <li>Pesan error muncul setelah field kehilangan fokus.</li>

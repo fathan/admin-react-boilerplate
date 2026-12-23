@@ -238,7 +238,7 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
               {/* Saat diciutkan, judul grup diganti garis pemisah */}
               {group.title && (
                 <div className="relative mb-1 flex h-6 items-center px-3">
-                  <p className={`select-none text-xs font-medium text-gray-500 ${labelClass(isCollapsed)}`}>
+                  <p className={`select-none text-xs font-medium text-gray-500 dark:text-gray-400 ${labelClass(isCollapsed)}`}>
                     {group.title}
                   </p>
                   <span
@@ -292,7 +292,7 @@ const Sidebar = () => {
   return (
     <aside
       id="cms-sidebar"
-      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out motion-reduce:transition-none dark:border-white/10 dark:bg-[#0a0a09] lg:flex ${
+      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out motion-reduce:transition-none dark:border-white/10 dark:bg-dark-surface lg:flex ${
         isCollapsed ? 'w-[69px]' : 'w-64'
       }`}
     >

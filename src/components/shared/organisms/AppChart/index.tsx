@@ -3,6 +3,8 @@ import { Chart as ChartJS, registerables } from "chart.js";
 import { useTheme } from "next-themes";
 import { Chart } from "react-chartjs-2";
 
+import { useIsPrinting } from "@/hooks/shared/usePrint";
+
 import { buildChartConfig, isChartEmpty, type AppChartConfigProps } from "./utils";
 
 export { CHART_PALETTE } from "./utils";
@@ -26,6 +28,7 @@ export type AppChartProps = AppChartConfigProps & {
  */
 const AppChart = ({ height = 280, ariaLabel = "Grafik", className, ...chartProps }: AppChartProps) => {
   const { resolvedTheme } = useTheme();
+  const isPrinting = useIsPrinting();
   const [prefersReducedMotion] = useMediaQuery(["(prefers-reduced-motion: reduce)"], { ssr: false });
 
   if (isChartEmpty(chartProps)) {
@@ -36,7 +39,7 @@ const AppChart = ({ height = 280, ariaLabel = "Grafik", className, ...chartProps
     );
   }
 
-  const config = buildChartConfig(chartProps, resolvedTheme === "dark");
+  const config = buildChartConfig(chartProps, resolvedTheme === "dark" && !isPrinting);
 
   return (
     <div className={className} style={{ position: "relative", height }}>
@@ -45,7 +48,7 @@ const AppChart = ({ height = 280, ariaLabel = "Grafik", className, ...chartProps
         key={config.type}
         type={config.type}
         data={config.data}
-        options={prefersReducedMotion ? { ...config.options, animation: false } : config.options}
+        options={prefersReducedMotion || isPrinting ? { ...config.options, animation: false } : config.options}
         role="img"
         aria-label={ariaLabel}
       />

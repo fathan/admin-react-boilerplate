@@ -36,7 +36,7 @@ const DocMiscAvatar = () => {
           {SIZES.map((size) => (
             <div key={size} className="flex flex-col items-center gap-1">
               <BaseAvatar name="John Doe" size={size} />
-              <Text fontSize="xs" color="gray.500">{size}</Text>
+              <Text fontSize="xs" color="fg.muted">{size}</Text>
             </div>
           ))}
         </div>
@@ -57,7 +57,7 @@ const DocMiscAvatar = () => {
           {PIXEL_SIZES.map((size) => (
             <div key={size} className="flex flex-col items-center gap-1">
               <BaseAvatar name="Jane Smith" size={size} />
-              <Text fontSize="xs" color="gray.500">{size}px</Text>
+              <Text fontSize="xs" color="fg.muted">{size}px</Text>
             </div>
           ))}
         </div>
@@ -80,7 +80,7 @@ const DocMiscAvatar = () => {
           <BaseAvatar src="https://i.pravatar.cc/150?img=1" name="John Doe" size="lg" />
           <div className="flex flex-col items-center gap-1">
             <BaseAvatar src="https://contoh.invalid/foto.jpg" name="Rina Putri" size="lg" />
-            <Text fontSize="xs" color="gray.500">URL gagal</Text>
+            <Text fontSize="xs" color="fg.muted">URL gagal</Text>
           </div>
         </div>
       </DocExample>
@@ -122,7 +122,7 @@ const DocMiscAvatar = () => {
           {STATUSES.map((status) => (
             <div key={status} className="flex flex-col items-center gap-1">
               <BaseAvatar name="Jane Smith" size="lg" status={status} />
-              <Text fontSize="xs" color="gray.500">{status}</Text>
+              <Text fontSize="xs" color="fg.muted">{status}</Text>
             </div>
           ))}
         </div>
@@ -139,11 +139,11 @@ const DocMiscAvatar = () => {
   </div>
 </div>`}
       >
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-4">
+        <div className="flex items-center gap-3 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-dark-surface p-4">
           <BaseAvatar src="https://i.pravatar.cc/150?img=3" name="Rina Putri" size="lg" status="online" />
           <div>
-            <p className="font-medium text-gray-800">Rina Putri</p>
-            <p className="text-sm text-gray-500">Admin · Online</p>
+            <p className="font-medium text-gray-800 dark:text-gray-100">Rina Putri</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Admin · Online</p>
           </div>
         </div>
       </DocExample>
@@ -187,7 +187,7 @@ interface BaseAvatarGroupProps {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>name</code> dipakai untuk inisial dan teks alternatif gambar.</li>
           <li><code>size</code> menerima string bawaan atau angka dalam piksel.</li>
           <li><code>BaseAvatarGroup</code> menyusun avatar dengan jarak negatif agar saling menumpuk.</li>

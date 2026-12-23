@@ -14,10 +14,10 @@ const labelClass = "mb-1.5 block text-sm font-medium text-gray-700 dark:text-gra
 // Tanda `!` membuat warna merahnya tetap menang atas warna hover, focus, dan dark mode.
 // `text-base` di HP mencegah iOS memperbesar layar saat input difokus.
 const inputClass =
-  "block h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-base text-gray-900 transition-colors sm:text-sm " +
+  "block h-10 w-full rounded-lg border border-gray-300 dark:border-white/20 bg-white dark:bg-dark-surface px-3 text-base text-gray-900 dark:text-gray-100 transition-colors sm:text-sm " +
   "placeholder:text-gray-400 hover:border-gray-400 " +
   "focus:border-digital-blue-500 focus:outline-none focus:ring-2 focus:ring-digital-blue-500/20 " +
-  "disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 " +
+  "disabled:cursor-not-allowed disabled:bg-gray-100 dark:disabled:bg-white/10 disabled:text-gray-400 " +
   "[&:user-invalid]:!border-red-500 [&:user-invalid]:!ring-red-500/20 " +
   "dark:border-white/10 dark:bg-white/5 dark:text-gray-100 dark:[color-scheme:dark] dark:hover:border-white/20 dark:disabled:bg-white/10 dark:disabled:text-gray-500";
 
@@ -667,7 +667,7 @@ import BaseRupiahInput from "@/components/shared/atoms/BaseRupiahInput";`}
           <table className="w-full text-left text-sm">
             <caption className="pb-2 text-left font-medium">Tipe input</caption>
             <thead>
-              <tr className="border-b text-gray-500">
+              <tr className="border-b text-gray-500 dark:text-gray-400">
                 <th className="py-2 pr-4 font-medium">type</th>
                 <th className="py-2 pr-4 font-medium">Contoh value</th>
                 <th className="py-2 pr-4 font-medium">Atribut</th>

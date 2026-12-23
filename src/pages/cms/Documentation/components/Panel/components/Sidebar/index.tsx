@@ -46,10 +46,10 @@ const DocPanelSidebar = () => {
   header={<Logo />}
 />`}
       >
-        <div className="h-[420px] overflow-hidden rounded-lg border border-gray-200">
+        <div className="h-[420px] overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
           <AppSidebar
             sections={SECTIONS}
-            header={<span className="font-semibold text-gray-900">Admin</span>}
+            header={<span className="font-semibold text-gray-900 dark:text-gray-100">Admin</span>}
             collapsed={collapsed}
             onCollapsedChange={setCollapsed}
           />
@@ -68,7 +68,7 @@ const DocPanelSidebar = () => {
 
 <AppSidebar sections={sections} collapsed={collapsed} onCollapsedChange={setCollapsed} />`}
       >
-        <div className="h-[260px] overflow-hidden rounded-lg border border-gray-200">
+        <div className="h-[260px] overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
           <AppSidebar sections={SECTIONS} collapsed onCollapsedChange={() => undefined} />
         </div>
       </DocExample>
@@ -93,7 +93,7 @@ interface AppSidebarProps {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Membutuhkan <code>Router</code> karena memakai <code>NavLink</code>. Tanpa router, komponen tidak akan berjalan.</li>
           <li>Gunakan <code>end</code> untuk item induk seperti "/cms" agar tidak aktif untuk semua sub-halaman.</li>
         </ul>

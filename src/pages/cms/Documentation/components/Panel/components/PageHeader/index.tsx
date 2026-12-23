@@ -62,7 +62,7 @@ const DocPanelPageHeader = () => {
   actions?: ReactNode;       // tombol di kanan
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>title</code> wajib diisi. Gunakan satu <code>UIPageHeader</code> di setiap halaman.</li>
         </ul>
       </DocExample>

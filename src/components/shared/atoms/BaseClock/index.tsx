@@ -32,9 +32,9 @@ const BaseClock = ({ format: pattern = "HH:mm:ss", showDate = false, className =
   return (
     <div className={`inline-flex flex-col ${className}`}>
       {showDate && (
-        <span className="text-sm text-gray-500">{format(now, "EEEE, d MMMM yyyy")}</span>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{format(now, "EEEE, d MMMM yyyy")}</span>
       )}
-      <time dateTime={now.toISOString()} className="font-semibold tabular-nums text-gray-900">
+      <time dateTime={now.toISOString()} className="font-semibold tabular-nums text-gray-900 dark:text-gray-100">
         {format(now, pattern)}
       </time>
     </div>

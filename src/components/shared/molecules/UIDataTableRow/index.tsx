@@ -43,8 +43,8 @@ function UIDataTableRow<TData>({
   // Sel yang menempel (pin & aksi) butuh warna solid, karena sel lain lewat di baliknya.
   const getStickyBackground = () => {
     if (isSelected) return "bg-blue-50 dark:bg-[#111d33]";
-    return `${isStriped ? "bg-[#fbfcfc] dark:bg-[#191815]" : "bg-white dark:bg-[#12110e]"} ${
-      highlightOnHover ? "group-hover:bg-[#f9fbff] dark:group-hover:bg-[#1e1d1a]" : ""
+    return `${isStriped ? "bg-[#fbfcfc] dark:bg-dark-subtle" : "bg-white dark:bg-dark-surface"} ${
+      highlightOnHover ? "group-hover:bg-[#f9fbff] dark:group-hover:bg-dark-hover" : ""
     }`;
   };
 
@@ -106,7 +106,7 @@ function UIDataTableRow<TData>({
                       : action.colorPalette === "green"
                       ? "text-white bg-green-600 hover:bg-green-500"
                       : action.colorPalette === "yellow"
-                      ? "text-white bg-yellow-500 hover:bg-yellow-600"
+                      ? "text-white dark:text-gray-900 bg-yellow-500 hover:bg-yellow-600"
                       : "text-white bg-gray-600 hover:bg-gray-500"
                     }
                   `}
@@ -121,7 +121,7 @@ function UIDataTableRow<TData>({
                 <div className="relative" ref={dropdownRef}>
                   <button
                     onClick={() => setDropdownOpen((v) => !v)}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+                    className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <circle cx="12" cy="5" r="1.5" />
@@ -133,7 +133,7 @@ function UIDataTableRow<TData>({
                   {dropdownOpen && (
                     <>
                       <div aria-hidden="true" className="fixed inset-0 z-10" onClick={() => setDropdownOpen(false)} />
-                      <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
+                      <div className="absolute right-0 top-full mt-1 w-44 bg-white dark:bg-dark-raised border border-gray-200 dark:border-white/10 rounded-xl shadow-lg z-20 py-1 overflow-hidden">
                         {overflowActions.map((action, i) => (
                           <button
                             key={i}
@@ -146,8 +146,8 @@ function UIDataTableRow<TData>({
                               w-full flex items-center gap-2.5 px-3 py-2 text-sm
                               transition-colors disabled:opacity-40 disabled:cursor-not-allowed
                               ${action.colorPalette === "red"
-                                ? "text-red-600 hover:bg-red-50"
-                                : "text-gray-700 hover:bg-gray-50"
+                                ? "text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15"
+                                : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5"
                               }
                             `}
                           >
@@ -167,7 +167,7 @@ function UIDataTableRow<TData>({
 
       {/* Expanded Row */}
       {expandable && isExpanded && renderExpandedRow && (
-        <tr className="bg-blue-50/30 border-b border-blue-100">
+        <tr className="bg-blue-50/30 border-b border-blue-100 dark:border-blue-500/30">
           <td colSpan={columnCount} className="px-6 py-4">
             {renderExpandedRow(row.original)}
           </td>

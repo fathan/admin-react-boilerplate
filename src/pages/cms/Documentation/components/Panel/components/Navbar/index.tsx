@@ -41,7 +41,7 @@ const DocPanelNavbar = () => {
 />`}
       >
         <Stack gap={3}>
-          <div className="overflow-hidden rounded-lg border border-gray-200">
+          <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
             <AppNavbar
               title="Dashboard"
               onMenuClick={() => setMenuClicks((n) => n + 1)}
@@ -52,7 +52,7 @@ const DocPanelNavbar = () => {
               onUserMenuSelect={setLastAccountAction}
             />
           </div>
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Tombol menu diklik {menuClicks} kali. Aksi akun terakhir: <code>{lastAccountAction}</code>
           </Text>
         </Stack>
@@ -63,7 +63,7 @@ const DocPanelNavbar = () => {
         description="Semua bagian bersifat opsional. Navbar sederhana cukup dengan judul."
         code={`<AppNavbar title="Pengaturan" />`}
       >
-        <div className="overflow-hidden rounded-lg border border-gray-200">
+        <div className="overflow-hidden rounded-lg border border-gray-200 dark:border-white/10">
           <AppNavbar title="Pengaturan" />
         </div>
       </DocExample>
@@ -82,7 +82,7 @@ const DocPanelNavbar = () => {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>search</code> dan <code>actions</code> menerima elemen apa pun, jadi bisa diisi komponen lain.</li>
           <li>Avatar pengguna otomatis menampilkan inisial jika <code>src</code> kosong.</li>
         </ul>

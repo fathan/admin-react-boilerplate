@@ -32,7 +32,7 @@ const Summary = () => {
     })),
   );
   return (
-    <Text fontSize="sm" color="gray.600">
+    <Text fontSize="sm" color="fg.muted">
       Ringkasan: count {count}, status {status ? "aktif" : "nonaktif"}, item {total}
     </Text>
   );
@@ -73,7 +73,7 @@ const ItemList = () => {
         }}
       >
         <input
-          className="flex-1 rounded-md border border-gray-300 px-3 py-1 text-sm"
+          className="flex-1 rounded-md border border-gray-300 dark:border-white/20 px-3 py-1 text-sm"
           placeholder="Nama item"
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -85,11 +85,11 @@ const ItemList = () => {
       </form>
 
       {items.length === 0 ? (
-        <Text fontSize="sm" color="gray.500">Belum ada item.</Text>
+        <Text fontSize="sm" color="fg.muted">Belum ada item.</Text>
       ) : (
         <ul className="space-y-1">
           {items.map((item) => (
-            <li key={item.id} className="flex items-center justify-between rounded-md bg-gray-50 px-3 py-1 text-sm">
+            <li key={item.id} className="flex items-center justify-between rounded-md bg-gray-50 dark:bg-white/5 px-3 py-1 text-sm">
               {item.name}
               <Button size="xs" variant="ghost" colorPalette="red" onClick={() => removeItem(item.id)}>
                 Hapus
@@ -118,10 +118,10 @@ const ChangeLog = () => {
   return (
     <Stack gap={1}>
       {log.length === 0 ? (
-        <Text fontSize="sm" color="gray.500">Tekan + atau − untuk melihat perubahan.</Text>
+        <Text fontSize="sm" color="fg.muted">Tekan + atau − untuk melihat perubahan.</Text>
       ) : (
         log.map((entry, index) => (
-          <Text key={`${entry}-${index}`} fontSize="xs" color="gray.600">
+          <Text key={`${entry}-${index}`} fontSize="xs" color="fg.muted">
             {entry}
           </Text>
         ))
@@ -304,7 +304,7 @@ const current = useStateDemoStore.getState().count;`}
 reset: () => set(INITIAL_STATE),`}
       >
         <div className="flex flex-col gap-2">
-          <Text fontSize="sm" color="gray.600">Jalankan contoh di atas, lalu tekan Reset.</Text>
+          <Text fontSize="sm" color="fg.muted">Jalankan contoh di atas, lalu tekan Reset.</Text>
           <div>
             <Button size="sm" colorPalette="red" variant="outline" onClick={reset}>
               Reset

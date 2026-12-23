@@ -21,7 +21,7 @@ const DocOtherDropdownMenu = () => {
   trigger={<Button variant="outline">Aksi</Button>}
   items={[
     { value: "edit", label: "Ubah", onSelect: () => edit() },
-    { value: "delete", label: "Hapus", color: "red.500", onSelect: () => remove() },
+    { value: "delete", label: "Hapus", color: "fg.error", onSelect: () => remove() },
   ]}
 />`}
       >
@@ -29,7 +29,7 @@ const DocOtherDropdownMenu = () => {
           trigger={<Button variant="outline">Aksi</Button>}
           items={[
             { value: "edit", label: "Ubah", icon: <Pencil size={14} />, onSelect: () => window.alert("Ubah") },
-            { value: "delete", label: "Hapus", color: "red.500", icon: <Trash size={14} />, onSelect: () => window.alert("Hapus") },
+            { value: "delete", label: "Hapus", color: "fg.error", icon: <Trash size={14} />, onSelect: () => window.alert("Hapus") },
           ]}
         />
       </DocExample>
@@ -102,7 +102,7 @@ interface UIDropdownMenuProps {
   width?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Untuk menu yang butuh satu handler terpusat, pakai <code>UIMenu</code> dengan <code>onSelect(value)</code>.</li>
         </ul>
       </DocExample>

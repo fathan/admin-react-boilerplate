@@ -192,7 +192,7 @@ if (isLoading) return <AppLoadingPage variant="logo" title="Menyiapkan dashboard
           Menyimpan <BaseLoadingDots size="sm" />
         </span>
         <BaseLoadingDots className="text-digital-blue-500" />
-        <BaseLoadingDots size="lg" className="text-green-600" />
+        <BaseLoadingDots size="lg" className="text-green-600 dark:text-green-400" />
       </div>
     </DocExample>
 

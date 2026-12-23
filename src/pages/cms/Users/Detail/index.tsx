@@ -25,7 +25,7 @@ const UserDetail = ({ user }: { user: User }) => {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#12110e]">
+    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-dark-surface">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <BaseAvatar name={user.name} size="xl" />

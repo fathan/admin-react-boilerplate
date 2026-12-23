@@ -31,7 +31,7 @@ const MobileSidebar = () => {
           <Drawer.Content
             maxW="72"
             onClick={closeOnLinkClick}
-            className="overflow-hidden bg-white dark:bg-[#0a0a09]"
+            className="overflow-hidden bg-white dark:bg-dark-surface"
           >
             <Drawer.Title className="sr-only">Menu</Drawer.Title>
 

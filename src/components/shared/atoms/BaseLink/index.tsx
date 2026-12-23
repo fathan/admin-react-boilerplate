@@ -32,7 +32,7 @@ const BaseLink: FC<BaseLinkProps> = ({
       rel={external ? "noopener noreferrer" : undefined}
       variant={variant}
       textStyle={size}
-      className={`inline-flex items-center space-x-1 text-blue-600 hover:text-blue-800 ${className}`}
+      className={`inline-flex items-center space-x-1 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-400 ${className}`}
       {...rest}
     >
       {icon && iconPosition === "left" && <span className="mr-1">{icon}</span>}

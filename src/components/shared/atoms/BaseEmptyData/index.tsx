@@ -6,6 +6,7 @@ import {
 } from "react";
 import { Inbox } from "lucide-react";
 import BaseIcon from "../BaseIcon";
+import BaseSkeleton from "../BaseSkeleton";
 
 /* -------------------------------------------------- */
 /* Types */
@@ -30,10 +31,10 @@ export interface BaseEmptyDataProps {
 /* -------------------------------------------------- */
 
 const Skeleton = () => (
-  <div className="flex flex-col items-center animate-pulse">
-    <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-full mb-4" />
-    <div className="h-4 w-40 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-    <div className="h-3 w-56 bg-gray-200 dark:bg-gray-700 rounded" />
+  <div className="flex flex-col items-center gap-3">
+    <BaseSkeleton variant="circle" width={16} />
+    <BaseSkeleton variant="rect" width={40} height={4} />
+    <BaseSkeleton variant="rect" width={56} height={3} />
   </div>
 );
 

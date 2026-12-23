@@ -10,12 +10,12 @@ export const FormDataTable = ({ entries, caption }: FormDataTableProps) => (
   <div className="overflow-x-auto rounded-lg border dark:border-white/10">
     <table className="w-full text-left text-sm">
       {caption && (
-        <caption className="px-3 pt-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <caption className="px-3 pt-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
           {caption}
         </caption>
       )}
       <thead>
-        <tr className="border-b text-gray-500 dark:border-white/10">
+        <tr className="border-b text-gray-500 dark:text-gray-400 dark:border-white/10">
           <th className="px-3 py-2 font-medium">Key</th>
           <th className="px-3 py-2 font-medium">Value</th>
         </tr>
@@ -23,7 +23,7 @@ export const FormDataTable = ({ entries, caption }: FormDataTableProps) => (
       <tbody>
         {entries.length === 0 ? (
           <tr>
-            <td className="px-3 py-2 text-gray-500" colSpan={2}>
+            <td className="px-3 py-2 text-gray-500 dark:text-gray-400" colSpan={2}>
               FormData kosong.
             </td>
           </tr>

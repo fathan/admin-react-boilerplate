@@ -9,6 +9,15 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Permukaan mode gelap. Nilainya di src/styles/index.css, dipakai bersama Chakra.
+        dark: {
+          page: "var(--dark-page)",
+          surface: "var(--dark-surface)",
+          subtle: "var(--dark-subtle)",
+          raised: "var(--dark-raised)",
+          hover: "var(--dark-hover)",
+        },
+
         brand: {
           50:  "#fef9f4",
           100: "#fceee1",

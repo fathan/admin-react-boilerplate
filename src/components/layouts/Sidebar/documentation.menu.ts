@@ -238,6 +238,7 @@ export const documentationMenu: NavChild[] = [
       { label: 'Menu', path: '/documentations/other/menu' },
       { label: 'PDF Preview', path: '/documentations/other/pdf-preview' },
       { label: 'Popover', path: '/documentations/other/popover' },
+      { label: 'Print & Document', path: '/documentations/other/print-document' },
       { label: 'Search Field', path: '/documentations/other/search-field' },
       { label: 'Stepper', path: '/documentations/other/stepper' },
       { label: 'Tour', path: '/documentations/other/tour' },

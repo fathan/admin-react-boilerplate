@@ -26,7 +26,7 @@ const [phone, setPhone] = useState("");
       >
         <Stack gap={3} maxW="md">
           <BasePhoneInput label="Nomor HP" value={phone} onChange={setPhone} required helperText="Awalan +62 otomatis" />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Nilai tersimpan: <code>{phone || "(kosong)"}</code>
           </Text>
         </Stack>
@@ -45,7 +45,7 @@ const [phone, setPhone] = useState("");
 "+6281234567890"
 "0812 3456 7890"`}
       >
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="fg.muted">
           Awalan 0 dan +62 dihapus otomatis, hanya angka nasional yang disimpan.
         </Text>
       </DocExample>
@@ -92,7 +92,7 @@ isValidIdPhone("0812");        // false`}
   id?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>onChange</code> menerima nilai E.164. Kosong tetap kosong.</li>
           <li>Helper tambahan: <code>toE164</code>, <code>toNationalPhone</code>, dan <code>isValidIdPhone</code>.</li>
         </ul>

@@ -53,7 +53,7 @@ const DocPanelTabs = () => {
         <Stack gap={5}>
           {VARIANTS.map((variant) => (
             <div key={variant}>
-              <Text fontSize="xs" color="gray.500" mb={1}>variant="{variant}"</Text>
+              <Text fontSize="xs" color="fg.muted" mb={1}>variant="{variant}"</Text>
               <AppTabs defaultValue="members" variant={variant} tabs={TABS} />
             </div>
           ))}
@@ -69,7 +69,7 @@ const DocPanelTabs = () => {
   tabs: { value: string; label: string; icon?: ReactNode; content: ReactNode }[];
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>AppTabs</code> saat ini tidak terkontrol. Pilihan tab tidak dikirim ke parent.</li>
           <li><code>value</code> setiap tab harus unik dalam satu daftar.</li>
         </ul>

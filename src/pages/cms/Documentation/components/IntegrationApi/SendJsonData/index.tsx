@@ -123,7 +123,7 @@ const ParamsExample = () => (
   <div className="overflow-x-auto rounded-lg border dark:border-white/10">
     <table className="w-full text-left text-sm">
       <thead>
-        <tr className="border-b text-gray-500 dark:border-white/10">
+        <tr className="border-b text-gray-500 dark:text-gray-400 dark:border-white/10">
           <th className="px-3 py-2 font-medium">Kasus</th>
           <th className="px-3 py-2 font-medium">params</th>
           <th className="px-3 py-2 font-medium">URL hasil api.getUri</th>

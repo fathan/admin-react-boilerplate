@@ -26,7 +26,7 @@ const [volume, setVolume] = useState<BaseSliderValue>(40);
       >
         <Stack gap={3} maxW="md">
           <BaseSlider label="Volume" value={volume} onChange={setVolume} showValue />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Nilai: <code>{String(volume)}</code>
           </Text>
         </Stack>
@@ -46,7 +46,7 @@ const [volume, setVolume] = useState<BaseSliderValue>(40);
       >
         <Stack gap={3} maxW="md">
           <BaseSlider label="Rentang harga" min={0} max={200} step={5} value={range} onChange={setRange} showValue />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Rentang: <code>{Array.isArray(range) ? range.join(" – ") : range}</code>
           </Text>
         </Stack>
@@ -85,7 +85,7 @@ const [volume, setVolume] = useState<BaseSliderValue>(40);
   width?: string | number;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Komponen bisa terkontrol (<code>value</code> dan <code>onChange</code>) atau tidak terkontrol (<code>defaultValue</code>).</li>
           <li>Untuk rentang, gunakan array dua angka sebagai nilai.</li>
         </ul>

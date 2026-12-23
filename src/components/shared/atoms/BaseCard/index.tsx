@@ -45,10 +45,10 @@ const BaseCard: FC<BaseCardProps> & {
 }) => {
   const variantClass =
     variant === "elevated"
-      ? `${shadowClass} border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800`
+      ? `${shadowClass} border border-gray-100 dark:border-white/10 bg-white dark:bg-dark-surface`
       : variant === "outlined"
-      ? `border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800`
-      : `bg-white dark:bg-gray-800`;
+      ? `border border-gray-300 dark:border-white/10 bg-white dark:bg-dark-surface`
+      : `bg-white dark:bg-dark-surface`;
 
   const clickableClass = clickable
     ? `cursor-pointer transform transition-all duration-300 ${ withHover ? 'hover:shadow-xl hover:scale-[1.02]' : '' }`
@@ -102,7 +102,7 @@ const CardHeader: FC<{
             e.stopPropagation(); // jangan trigger card onClick
             onClose();
           }}
-          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition"
+          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
         >
           <X className="w-4 h-4" />
         </button>

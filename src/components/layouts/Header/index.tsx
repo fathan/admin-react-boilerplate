@@ -1,5 +1,6 @@
 import { Avatar } from "@chakra-ui/react"
-import { ChevronDown, LogOut, Menu, PanelLeft } from "lucide-react"
+import { ChevronDown, LogOut, Menu, PanelLeft, UserRound } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import UIBreadcrumbs from "@/components/shared/molecules/UIBreadcrumbs"
 import UIDropdownMenu from "@/components/shared/molecules/UIDropdownMenu"
 import UILanguageSwitcher from "@/components/shared/molecules/UILanguageSwitcher"
@@ -25,6 +26,7 @@ const iconButtonClass =
  * milik `UILanguageSwitcher` hanya seluas header, sehingga klik di luar tidak menutupnya.
  */
 export default function Header() {
+  const navigate = useNavigate();
   const confirmLogout = useConfirmLogout();
   const pageTitle = useAppStore((state) => state.pageTitle);
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
@@ -39,8 +41,8 @@ export default function Header() {
     <header
       className={`sticky top-0 z-30 border-b transition-colors duration-200 motion-reduce:transition-none ${
         isScrolled
-          ? "border-gray-200 bg-white dark:border-white/10 dark:bg-[#0a0a09]"
-          : "border-transparent bg-gray-50 dark:bg-[#12110e]"
+          ? "border-gray-200 bg-white dark:border-white/10 dark:bg-dark-surface"
+          : "border-transparent bg-gray-50 dark:bg-dark-page"
       }`}
     >
       <div className="flex h-16 items-center gap-2 px-4 sm:gap-4 lg:px-8">
@@ -97,6 +99,7 @@ export default function Header() {
             >
               <Avatar.Root size="sm">
                 <Avatar.Fallback name={userName} />
+                {user?.avatar_url && <Avatar.Image src={user.avatar_url} alt="" />}
               </Avatar.Root>
               <span className="hidden max-w-36 leading-tight 2xl:block">
                 <span className="block truncate text-sm font-medium">{userName}</span>
@@ -107,10 +110,16 @@ export default function Header() {
           }
           items={[
             {
+              value: "profile",
+              label: "My profile",
+              icon: <UserRound className="h-4 w-4" />,
+              onSelect: () => navigate("/profile"),
+            },
+            {
               value: "logout",
               label: "Logout",
               icon: <LogOut className="h-4 w-4" />,
-              color: "red.500",
+              color: "fg.error",
               onSelect: confirmLogout,
             },
           ]}

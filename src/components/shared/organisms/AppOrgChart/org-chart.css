@@ -11,6 +11,10 @@
   --org-line-width: 2px;
 }
 
+.dark .org-chart {
+  --org-line: #4d4c44;
+}
+
 .org-chart ul {
   display: flex;
   justify-content: center;

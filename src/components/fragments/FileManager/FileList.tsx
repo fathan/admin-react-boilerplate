@@ -35,7 +35,7 @@ const ActionButton = ({ icon: Icon, label, onClick, primary = false }: ActionBut
     className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
       primary
         ? 'bg-blue-600 text-white hover:bg-blue-700'
-        : 'border border-gray-300 hover:bg-gray-50'
+        : 'border border-gray-300 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/5'
     }`}
   >
     <Icon className="w-4 h-4" />
@@ -104,7 +104,7 @@ const FileList = () => {
   };
 
   return (
-    <div className="border border-gray-200 rounded-lg">
+    <div className="border border-gray-200 dark:border-white/10 rounded-lg">
       <Toolbar
         selectedCount={selectedItems.length}
         totalCount={items.length}
@@ -114,7 +114,7 @@ const FileList = () => {
         onCopy={handleCopy}
       />
 
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-6 border-b border-gray-200 dark:border-white/10">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-3">
             <ActionButton
@@ -137,13 +137,13 @@ const FileList = () => {
           <div className="flex items-center space-x-2">
             <button
               onClick={() => setViewMode('list')}
-              className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
+              className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-gray-100 dark:bg-white/10' : 'hover:bg-gray-50 dark:hover:bg-white/5'}`}
             >
               <ListIcon className="w-5 h-5" />
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-gray-100' : 'hover:bg-gray-50'}`}
+              className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-gray-100 dark:bg-white/10' : 'hover:bg-gray-50 dark:hover:bg-white/5'}`}
             >
               <Grid2X2 className="w-5 h-5" />
             </button>
@@ -154,13 +154,13 @@ const FileList = () => {
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-gray-200">
+            <tr className="border-b border-gray-200 dark:border-white/10">
               <th className="text-left py-3 px-4">
                 <input
                   type="checkbox"
                   checked={selectedItems.length === items.length}
                   onChange={selectAll}
-                  className="rounded border-gray-300"
+                  className="rounded border-gray-300 dark:border-white/20"
                 />
               </th>
               <th className="text-left py-3 px-4">Name</th>

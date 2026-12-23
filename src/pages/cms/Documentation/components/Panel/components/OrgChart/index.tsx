@@ -144,7 +144,7 @@ interface AppOrgChartProps {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Kedalaman <code>children</code> tidak dibatasi.</li>
           <li>Warna badge departemen konsisten untuk nama departemen yang sama.</li>
           <li>Bagan bisa digeser horizontal jika lebarnya melebihi layar.</li>

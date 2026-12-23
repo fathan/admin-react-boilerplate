@@ -386,7 +386,7 @@ if (!data) return <UIErrorState error={error} onRetry={() => void refetch()} />;
       <ul className="space-y-1.5 text-sm text-gray-700 dark:text-gray-300">
         {CHECKLIST.map((item) => (
           <li key={item} className="flex gap-2">
-            <span aria-hidden className="text-green-600">
+            <span aria-hidden className="text-green-600 dark:text-green-400">
               ✓
             </span>
             {item}

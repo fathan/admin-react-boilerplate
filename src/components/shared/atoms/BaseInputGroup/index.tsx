@@ -27,13 +27,13 @@ const Addon = ({ children, side }: AddonProps) => (
     justify="center"
     flexShrink={0}
     px={3}
-    bg="gray.50"
-    color="gray.600"
+    bg="bg.subtle"
+    color="fg.muted"
     fontSize="sm"
     whiteSpace="nowrap"
     userSelect="none"
     pointerEvents="none"
-    borderColor="gray.200"
+    borderColor="border"
     borderRightWidth={side === "start" ? "1px" : 0}
     borderLeftWidth={side === "end" ? "1px" : 0}
   >
@@ -62,9 +62,9 @@ export function BaseInputGroup({
     <Flex
       w="full"
       align="stretch"
-      bg="white"
+      bg="bg.panel"
       borderWidth="1px"
-      borderColor={invalid ? "red.500" : "gray.200"}
+      borderColor={invalid ? "red.500" : "border"}
       borderRadius="md"
       overflow="hidden"
       transition="border-color 0.15s, box-shadow 0.15s"

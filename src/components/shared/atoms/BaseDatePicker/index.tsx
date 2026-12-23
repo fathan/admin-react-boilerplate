@@ -60,7 +60,7 @@ const CustomHeader = ({
       <NativeSelect.Field
         value={String(getYear(date))}
         onChange={({ target: { value } }) => changeYear(Number(value))}
-        className="bg-white"
+        className="bg-white dark:bg-dark-surface"
       >
         {years.map((option) => (
           <option key={option} value={option}>
@@ -76,7 +76,7 @@ const CustomHeader = ({
         onChange={({ target: { value } }) =>
           changeMonth(MONTHS.indexOf(value as (typeof MONTHS)[number]))
         }
-        className="bg-white"
+        className="bg-white dark:bg-dark-surface"
       >
         {MONTHS.map((option) => (
           <option key={option} value={option}>
@@ -137,7 +137,7 @@ export const BaseDatePicker: React.FC<BaseDatePickerProps> = ({
                 className="w-full"
               />
             }
-            className={ `w-full ${error ? "border-red-500" : "border-gray-300"} focus:border-blue-400 focus:ring-blue-400` }
+            className={ `w-full ${error ? "border-red-500" : "border-gray-300 dark:border-white/20"} focus:border-blue-400 focus:ring-blue-400` }
           />
         )}
       />

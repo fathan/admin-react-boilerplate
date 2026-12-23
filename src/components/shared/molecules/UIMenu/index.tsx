@@ -41,7 +41,7 @@ const MenuList = ({ items }: { items: UIMenuEntry[] }) => (
               key={entry.value}
               value={entry.value}
               disabled={entry.disabled}
-              color={entry.danger ? "red.600" : undefined}
+              color={entry.danger ? "fg.error" : undefined}
             >
               {entry.icon}
               <Menu.ItemText>{entry.label}</Menu.ItemText>

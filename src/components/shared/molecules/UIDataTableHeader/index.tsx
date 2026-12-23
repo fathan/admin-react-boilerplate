@@ -45,9 +45,9 @@ function UIDataTableHeader<TData>({
                   ...getPinStyle(header),
                 }}
                 className={`
-                  relative ${header.column.id === "__select__" ? "pl-3" : "px-3"} py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider
+                  relative ${header.column.id === "__select__" ? "pl-3" : "px-3"} py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider
                   select-none whitespace-nowrap
-                  ${isPinned ? "shadow-sm bg-white dark:bg-[#12110e]" : ""}
+                  ${isPinned ? "shadow-sm bg-white dark:bg-dark-surface" : ""}
                   ${
                     canSort
                       ? "cursor-pointer hover:text-gray-700 hover:bg-gray-50 dark:hover:text-gray-200 dark:hover:bg-white/5 transition-colors"
@@ -87,7 +87,7 @@ function UIDataTableHeader<TData>({
                             absolute right-0 top-1/2 -translate-y-1/2
                             opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity
                             w-5 h-5 rounded flex items-center justify-center
-                            ${isPinned ? "opacity-100 text-blue-500" : "text-gray-300 hover:text-gray-500"}
+                            ${isPinned ? "opacity-100 text-blue-500" : "text-gray-300 hover:text-gray-500 dark:hover:text-gray-200"}
                           `}
                           title={isPinned ? "Unpin column" : "Pin column left"}
                         >
@@ -104,7 +104,7 @@ function UIDataTableHeader<TData>({
           })}
 
           {hasActions && (
-            <th className="md:sticky right-0 z-[1] bg-white dark:bg-[#12110e]">
+            <th className="md:sticky right-0 z-[1] bg-white dark:bg-dark-surface">
               <span className="sr-only">Actions</span>
             </th>
           )}

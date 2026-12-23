@@ -272,7 +272,7 @@ const AppChatRoom = ({
   return (
     <section
       aria-label={`Percakapan ${title}`}
-      className={`flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#12110e] ${className}`}
+      className={`flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-dark-surface ${className}`}
     >
       <header className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-white/10">
         {onBack && (
@@ -390,7 +390,7 @@ const AppChatRoom = ({
             type="button"
             aria-label={newCount ? `${newCount} pesan baru, ke pesan terbaru` : "Ke pesan terbaru"}
             onClick={scrollToBottom}
-            className="absolute bottom-3 right-4 flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 text-xs font-semibold shadow-md dark:border-white/15 dark:bg-[#24231f]"
+            className="absolute bottom-3 right-4 flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 text-xs font-semibold shadow-md dark:border-white/15 dark:bg-dark-raised"
           >
             {newCount > 0 && <span className="tabular-nums">{newCount} baru</span>}
             <ArrowDown className="h-4 w-4" aria-hidden="true" />

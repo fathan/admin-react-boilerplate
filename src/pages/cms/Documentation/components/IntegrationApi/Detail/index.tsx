@@ -35,21 +35,21 @@ const isNotFound = (error: unknown) => (error as Partial<ApiError> | null)?.stat
 
 const UserCard = ({ user }: { user: User }) => (
   <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 rounded-lg border p-4 text-sm dark:border-white/10">
-    <dt className="text-gray-500">ID</dt>
+    <dt className="text-gray-500 dark:text-gray-400">ID</dt>
     <dd>{user.id}</dd>
-    <dt className="text-gray-500">Nama</dt>
+    <dt className="text-gray-500 dark:text-gray-400">Nama</dt>
     <dd className="font-medium">{user.name}</dd>
-    <dt className="text-gray-500">Email</dt>
+    <dt className="text-gray-500 dark:text-gray-400">Email</dt>
     <dd>{user.email}</dd>
-    <dt className="text-gray-500">Role</dt>
+    <dt className="text-gray-500 dark:text-gray-400">Role</dt>
     <dd>
       <UserRoleBadge role={user.role} />
     </dd>
-    <dt className="text-gray-500">Status</dt>
+    <dt className="text-gray-500 dark:text-gray-400">Status</dt>
     <dd>
       <UserStatusBadge status={user.status} />
     </dd>
-    <dt className="text-gray-500">Bergabung</dt>
+    <dt className="text-gray-500 dark:text-gray-400">Bergabung</dt>
     <dd>{user.join_date}</dd>
   </dl>
 );
@@ -69,7 +69,7 @@ const DetailByIdExample = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-xs text-gray-500">
+        <label className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
           ID user
           <Input
             className="w-32"
@@ -90,7 +90,7 @@ const DetailByIdExample = () => {
       <StateChips values={{ status, fetchStatus, isLoading, isFetching }} />
 
       {!id ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           ID kosong, jadi query tidak berjalan (<code>enabled: !!id</code>). Tidak ada request yang dikirim.
         </p>
       ) : isLoading ? (
@@ -142,7 +142,7 @@ const DependentQueryExample = () => {
       <StateChips values={{ selectedId: selectedId || '""', status, fetchStatus }} />
 
       {!selectedId ? (
-        <p className="text-sm text-gray-500">Belum ada user dipilih, jadi detail belum diminta.</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Belum ada user dipilih, jadi detail belum diminta.</p>
       ) : isLoading ? (
         <BaseLoaderSpiner centered />
       ) : detail ? (

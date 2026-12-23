@@ -63,7 +63,7 @@ const BaseColorPicker = ({
           value={color}
           disabled={disabled}
           onChange={(event) => commit(event.target.value)}
-          className="w-10 h-10 p-0 border border-gray-200 rounded-md cursor-pointer disabled:cursor-not-allowed"
+          className="w-10 h-10 p-0 border border-gray-200 dark:border-white/10 rounded-md cursor-pointer disabled:cursor-not-allowed"
         />
         <Input
           aria-label="Kode hex warna"
@@ -94,7 +94,7 @@ const BaseColorPicker = ({
                 onClick={() => commit(preset)}
                 style={{ backgroundColor: preset }}
                 className={`w-6 h-6 rounded-full border disabled:opacity-50 ${
-                  selected ? "ring-2 ring-offset-2 ring-gray-700" : "border-gray-200"
+                  selected ? "ring-2 ring-offset-2 ring-gray-700 dark:ring-white dark:ring-offset-dark-surface" : "border-gray-200 dark:border-white/10"
                 }`}
               />
             );

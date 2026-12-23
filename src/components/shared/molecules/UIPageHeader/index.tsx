@@ -21,7 +21,7 @@ const UIPageHeader = ({ title, description, actions }: UIPageHeaderProps) => {
           {title}
         </BaseText>
         {description && (
-          <BaseText display="block" color="gray.600" mt={1}>
+          <BaseText display="block" color="fg.muted" mt={1}>
             {description}
           </BaseText>
         )}

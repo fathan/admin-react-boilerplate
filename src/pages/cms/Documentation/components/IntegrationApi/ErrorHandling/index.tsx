@@ -125,9 +125,9 @@ const ScenarioExample = () => {
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <JsonPreview label={`catch (error) — ${result.label}`} value={result.error} />
           <div className="flex flex-col gap-2 text-sm">
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">getErrorMessage(error)</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">getErrorMessage(error)</span>
             <code className="rounded-md bg-gray-50 p-2 dark:bg-white/5">{getErrorMessage(result.error)}</code>
-            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">Penanganan</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Penanganan</span>
             <p>{result.advice}</p>
           </div>
         </div>
@@ -155,7 +155,7 @@ const QueryRetryExample = () => {
       </div>
 
       {!isStarted ? (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-gray-500 dark:text-gray-400">
           Query memanggil <code>{MISSING_ENDPOINT}</code>. Error 5xx dicoba ulang 2 kali (perhatikan failureCount)
           sebelum pesan gagal tampil; error 4xx langsung tampil.
         </p>
@@ -175,7 +175,7 @@ const ErrorMessageExample = () => (
   <div className="overflow-x-auto rounded-lg border dark:border-white/10">
     <table className="w-full text-left text-sm">
       <thead>
-        <tr className="border-b text-gray-500 dark:border-white/10">
+        <tr className="border-b text-gray-500 dark:text-gray-400 dark:border-white/10">
           <th className="px-3 py-2 font-medium">Error</th>
           <th className="px-3 py-2 font-medium">getErrorMessage(error)</th>
         </tr>
@@ -338,7 +338,7 @@ export const setServerErrors = (error, setError) => {
       code={`import { getErrorMessage } from "@/utils/error.utils";
 
 toaster.create({ title: getErrorMessage(error), type: "error" });
-<Text color="red.500">{getErrorMessage(error)}</Text>
+<Text color="fg.error">{getErrorMessage(error)}</Text>
 
 // ❌ Hindari: bisa undefined, atau crash jika error bukan objek
 (error as any).message`}

@@ -72,7 +72,7 @@ interface AppActivityFeedProps {
   emptyText?: ReactNode;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>id</code> dipakai sebagai key saat render. Pastikan unik dalam satu daftar.</li>
           <li><code>time</code> ditampilkan apa adanya sebagai teks, jadi format waktu diatur di sisi pemanggil.</li>
         </ul>

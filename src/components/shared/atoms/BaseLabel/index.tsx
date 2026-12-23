@@ -19,7 +19,7 @@ const BaseLabel = ({ children, isRequired = false, helper }: BaseLabelProps) => 
       {children}
       {isRequired && <Field.RequiredIndicator />}
       {helper && (
-        <span className="ml-auto text-xs font-normal text-gray-500">{helper}</span>
+        <span className="ml-auto text-xs font-normal text-gray-500 dark:text-gray-400">{helper}</span>
       )}
     </Field.Label>
   );

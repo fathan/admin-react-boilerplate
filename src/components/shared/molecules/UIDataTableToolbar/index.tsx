@@ -97,7 +97,7 @@ function UIDataTableToolbar<TData>({
       ))}
       <button
         onClick={onClearSelection}
-        className="ml-1 text-blue-400 hover:text-blue-600 transition-colors"
+        className="ml-1 text-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
         aria-label="Clear selection"
       >
         <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -113,7 +113,7 @@ function UIDataTableToolbar<TData>({
       {(title || description) && (
         <div className="mb-7">
           {title && <h2 className="text-base font-semibold text-gray-800 dark:text-gray-100">{title}</h2>}
-          {description && <p className="text-sm text-gray-500 mt-0.5">{description}</p>}
+          {description && <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{description}</p>}
         </div>
       )}
 
@@ -176,7 +176,7 @@ function UIDataTableToolbar<TData>({
             <div className="relative" ref={toggleRef}>
               <Button
                 onClick={() => setColumnToggleOpen((v) => !v)}
-                className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-600 bg-white border border-gray-200 rounded-sm hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 bg-white dark:bg-dark-surface border border-gray-200 dark:border-white/10 rounded-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
               >
                 <Columns className="w-4 h-4" />
                 Columns
@@ -191,14 +191,14 @@ function UIDataTableToolbar<TData>({
                     onClick={() => setColumnToggleOpen(false)}
                   />
                   {/* Dropdown */}
-                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1.5 overflow-hidden">
-                    <div className="px-3 py-1.5 border-b border-gray-100 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-white dark:bg-dark-raised border border-gray-200 dark:border-white/10 rounded-xl shadow-lg z-20 py-1.5 overflow-hidden">
+                    <div className="px-3 py-1.5 border-b border-gray-100 dark:border-white/10 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Visible Columns
                       </span>
                       <button
                         onClick={() => table.resetColumnVisibility()}
-                        className="text-xs text-blue-600 hover:text-blue-700"
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400"
                       >
                         Reset
                       </button>
@@ -206,15 +206,15 @@ function UIDataTableToolbar<TData>({
                     {toggleableColumns.map((col) => (
                       <label
                         key={col.id}
-                        className="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 cursor-pointer transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer transition-colors"
                       >
                         <input
                           type="checkbox"
                           checked={col.getIsVisible()}
                           onChange={col.getToggleVisibilityHandler()}
-                          className="w-4 h-4 rounded border-gray-300 text-blue-600"
+                          className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400"
                         />
-                        <span className="text-sm text-gray-700 capitalize">
+                        <span className="text-sm text-gray-700 dark:text-gray-300 capitalize">
                           {typeof col.columnDef.header === "string"
                             ? col.columnDef.header
                             : col.id}

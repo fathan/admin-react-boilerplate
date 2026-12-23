@@ -17,7 +17,7 @@ export const DocPropsTable = ({ caption, rows }: DocPropsTableProps) => (
     <table className="w-full text-left text-sm">
       <caption className="pb-2 text-left font-medium">{caption}</caption>
       <thead>
-        <tr className="border-b text-gray-500">
+        <tr className="border-b text-gray-500 dark:text-gray-400">
           <th className="py-2 pr-4 font-medium">Nama</th>
           <th className="py-2 pr-4 font-medium">Tipe</th>
           <th className="py-2 pr-4 font-medium">Default</th>

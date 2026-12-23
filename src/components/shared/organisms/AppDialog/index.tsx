@@ -118,7 +118,7 @@ export const AppDialog = ({
     >
       <Flex direction="column" gap={3}>
         {description && (
-          <BaseText display="block" fontSize="sm" color="gray.500">
+          <BaseText display="block" fontSize="sm" color="fg.muted">
             {description}
           </BaseText>
         )}

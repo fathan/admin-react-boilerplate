@@ -39,7 +39,7 @@ const DismissibleList = () => {
       ))}
       {alerts.length === 0 && (
         <div className="flex items-center gap-3">
-          <Text fontSize="sm" color="gray.500">Semua alert sudah ditutup.</Text>
+          <Text fontSize="sm" color="fg.muted">Semua alert sudah ditutup.</Text>
           <Button size="xs" variant="outline" onClick={() => setAlerts(STATUSES.slice(0, 3).map((s) => ({ id: s, status: s })))}>
             Tampilkan lagi
           </Button>
@@ -250,7 +250,7 @@ const DocMessagesAlert = () => {
   unstyled?: boolean;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>status</code> default <code>info</code>, <code>variant</code> default <code>subtle</code>.</li>
           <li><code>closable</code> menampilkan tombol tutup dengan <code>aria-label</code> "Tutup alert".</li>
           <li><code>inline</code> membuat alert tampil sebagai elemen sebaris.</li>

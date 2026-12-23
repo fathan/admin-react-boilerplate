@@ -70,7 +70,7 @@ import UIStatCard from "@/components/shared/molecules/UIStatCard";
   changeLabel?: string;   // teks setelah nilai perubahan
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>value</code> ditampilkan apa adanya, jadi format angka seperti "12.5K" diatur di pemanggil.</li>
         </ul>
       </DocExample>

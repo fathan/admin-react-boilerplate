@@ -20,7 +20,7 @@ const CmsUsersUpdate = () => {
     <UserLoader>
       {(user) =>
         canManageRole(userRole, user.role) ? (
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#12110e]">
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-dark-surface">
             <UserForm
               user={user}
               submitLabel="Save changes"

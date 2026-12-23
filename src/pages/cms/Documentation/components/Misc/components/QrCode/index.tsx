@@ -111,7 +111,7 @@ const [value, setValue] = useState("https://contoh.com");
 <BaseQrCode value="https://wa.me/6281234567890" ariaLabel="QR WhatsApp toko" />`}
       >
         <DocPropsTable caption="Props BaseQrCode" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>QR dibuat di browser, jadi isinya tidak dikirim ke layanan lain.</li>
           <li>
             Batas isi: 2.953 byte (<code>L</code>), 2.331 (<code>M</code>), 1.663 (<code>Q</code>), dan 1.273 (

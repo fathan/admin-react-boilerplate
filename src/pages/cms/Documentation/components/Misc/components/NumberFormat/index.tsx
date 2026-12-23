@@ -126,7 +126,7 @@ const DocMiscNumberFormat = () => {
         <div className="grid gap-3 sm:grid-cols-3">
           {KPIS.map((kpi) => (
             <div key={kpi.label} className="rounded-lg border p-3">
-              <p className="text-xs text-gray-500">{kpi.label}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{kpi.label}</p>
               <BaseNumberFormat value={kpi.value} type={kpi.type} compact fontSize="xl" fontWeight="bold" />
               <div className="text-xs">
                 <BaseNumberFormat
@@ -137,7 +137,7 @@ const DocMiscNumberFormat = () => {
                   trendInverted={kpi.inverted}
                   fontWeight="medium"
                 />{" "}
-                <span className="text-gray-500">dibanding bulan lalu</span>
+                <span className="text-gray-500 dark:text-gray-400">dibanding bulan lalu</span>
               </div>
             </div>
           ))}
@@ -183,7 +183,7 @@ const DocMiscNumberFormat = () => {
         <div className="flex max-w-md flex-col gap-3">
           <BaseRupiahInput label="Nominal kwitansi" value={amount} onChange={setAmount} />
           <div className="rounded-lg border border-dashed p-3 text-sm">
-            <p className="text-xs text-gray-500">Terbilang</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">Terbilang</p>
             <BaseNumberFormat
               value={amount}
               type="terbilang"
@@ -282,7 +282,7 @@ toTerbilang(1500000, { unit: "rupiah" });                   // "satu juta lima r
 />`}
       >
         <DocPropsTable caption="Props BaseNumberFormat" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>String berformat seperti "1.500.000" tidak dibaca sebagai angka; kirim angka asli dari API.</li>
           <li>
             Terbilang tepat sampai sekitar 9 kuadriliun (batas angka JavaScript). Di atasnya <code>fallback</code>{" "}

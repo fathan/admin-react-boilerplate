@@ -151,7 +151,7 @@ const DocButtonFloating = () => {
       >
         <DocPropsTable caption="Props UIFloatingButton" rows={PROPS_ROWS} />
         <DocPropsTable caption="UIFloatingButtonAction" rows={ACTION_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Pakai satu tombol mengambang per halaman, untuk aksi yang paling sering dipakai.</li>
           <li>Beri ruang kosong di bawah konten supaya baris terakhir tidak tertutup tombol.</li>
         </ul>

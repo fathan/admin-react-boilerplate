@@ -39,9 +39,9 @@ const UIStepper = ({ steps, currentStep, colorPalette = "blue" }: UIStepperProps
                 rounded="full"
                 flexShrink={0}
                 borderWidth="2px"
-                borderColor={isDone || isActive ? `${colorPalette}.500` : "gray.300"}
+                borderColor={isDone || isActive ? `${colorPalette}.500` : "border.emphasized"}
                 bg={isDone ? `${colorPalette}.500` : "transparent"}
-                color={isDone ? "white" : isActive ? `${colorPalette}.600` : "gray.400"}
+                color={isDone ? "white" : isActive ? `${colorPalette}.fg` : "fg.muted"}
                 fontWeight="semibold"
               >
                 {isDone ? <BaseIcon icon={Check} size={16} /> : index + 1}
@@ -51,7 +51,7 @@ const UIStepper = ({ steps, currentStep, colorPalette = "blue" }: UIStepperProps
                   flex="1"
                   h="2px"
                   mx={2}
-                  bg={isDone ? `${colorPalette}.500` : "gray.200"}
+                  bg={isDone ? `${colorPalette}.500` : "bg.emphasized"}
                 />
               )}
             </Flex>
@@ -60,13 +60,13 @@ const UIStepper = ({ steps, currentStep, colorPalette = "blue" }: UIStepperProps
               mt={2}
               fontSize="sm"
               fontWeight={isActive ? "semibold" : "medium"}
-              color={isActive ? "fg" : "gray.500"}
+              color={isActive ? "fg" : "fg.muted"}
               textAlign="center"
             >
               {step.label}
             </BaseText>
             {step.description && (
-              <BaseText display="block" fontSize="xs" color="gray.500" textAlign="center">
+              <BaseText display="block" fontSize="xs" color="fg.muted" textAlign="center">
                 {step.description}
               </BaseText>
             )}

@@ -50,6 +50,37 @@ Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator.
 
 Hasilnya kode biasa yang bebas diubah. Pola untuk modul berikutnya diatur di `scripts/make-module.templates.mjs`.
 
+## Profil dan ganti password
+
+Halaman `/profile` dibuka dari menu akun di kanan atas, dan tersedia untuk semua role. Endpoint yang dibutuhkan
+dari backend (user dikenali dari token):
+
+| Method | Path | Isi | Jawaban |
+| --- | --- | --- | --- |
+| PUT | `/cms/profile` | `name`, `email` | Data user terbaru |
+| POST | `/cms/profile/avatar` | `avatar` (file, `multipart/form-data`) | Data user terbaru |
+| DELETE | `/cms/profile/avatar` | - | Data user terbaru |
+| PUT | `/cms/profile/password` | `current_password`, `password`, `password_confirmation` | `data: null` |
+
+Data user memakai bentuk yang sama dengan respons login, ditambah `avatar_url` (boleh `null`). Password lama yang salah
+dijawab 422 dengan `errors.current_password`, bukan 401, karena 401 mengakhiri sesi.
+
+## Mode gelap
+
+Warna permukaannya diatur di satu tempat: variabel `--dark-*` di `src/styles/index.css`. Tailwind dan Chakra memakai
+variabel yang sama, jadi mengganti satu nilai mengubah seluruh aplikasi.
+
+| Kelas Tailwind | Token Chakra | Dipakai untuk |
+| --- | --- | --- |
+| `dark:bg-dark-page` | `bg` | Latar halaman |
+| `dark:bg-dark-surface` | `bg.panel` | Kartu, tabel, sidebar |
+| `dark:bg-dark-subtle` | `bg.subtle` | Baris selang-seling |
+| `dark:bg-dark-raised` | `bg.muted` | Menu, popover, dan kotak melayang |
+| `dark:bg-dark-hover` | `bg.emphasized` | Baris yang disorot kursor |
+
+Untuk teks dan garis di komponen baru: `text-gray-500 dark:text-gray-400`, `border-gray-200 dark:border-white/10`,
+atau token Chakra `fg.muted` dan `border`. Hindari `color="gray.500"`, karena warnanya tidak ikut berganti.
+
 ## Build Production
 
 Isi `VITE_API_URL` di `.env.production` dan `.env.staging` dengan alamat backend. Bawaannya `/api`, yang diteruskan

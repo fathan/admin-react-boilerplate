@@ -67,7 +67,7 @@ const BasePhoneInput = ({
   return (
     <Field.Root invalid={!!errorText} required={required} disabled={disabled} width="full">
       {label && <Field.Label>{label}</Field.Label>}
-      <InputGroup startElement={<span className="text-sm font-medium text-gray-500">{PHONE_COUNTRY_CODE}</span>}>
+      <InputGroup startElement={<span className="text-sm font-medium text-gray-500 dark:text-gray-400">{PHONE_COUNTRY_CODE}</span>}>
         <Input
           id={id}
           name={name}

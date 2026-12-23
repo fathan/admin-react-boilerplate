@@ -44,7 +44,7 @@ const ImportPreview = <T,>({ columns, rows }: ImportPreviewProps<T>) => {
 
       <div className="max-h-[45vh] overflow-auto rounded-lg border border-gray-200 dark:border-white/10">
         <table className="w-full border-collapse text-left text-sm">
-          <thead className="sticky top-0 z-[1] bg-gray-50 text-xs text-gray-500 dark:bg-[#1e1d1a] dark:text-gray-400">
+          <thead className="sticky top-0 z-[1] bg-gray-50 text-xs text-gray-500 dark:bg-dark-raised dark:text-gray-400">
             <tr>
               <th className="px-3 py-2 font-semibold">Row</th>
               {columns.map(({ key, header }) => (

@@ -80,7 +80,7 @@ const CarList = () => {
       </div>
 
       {cars.length === 0 ? (
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Belum ada mobil. Tambahkan lalu muat ulang halaman, datanya tetap ada.
         </Text>
       ) : (
@@ -88,10 +88,10 @@ const CarList = () => {
           {cars.map((car) => (
             <li
               key={car.id}
-              className="flex items-center justify-between rounded-md border border-gray-200 bg-white px-3 py-2 text-sm"
+              className="flex items-center justify-between rounded-md border border-gray-200 bg-white dark:border-white/10 dark:bg-white/5 px-3 py-2 text-sm"
             >
               <span>
-                <strong>{car.name}</strong> <span className="text-gray-500">· {car.color}</span>
+                <strong>{car.name}</strong> <span className="text-gray-500 dark:text-gray-400">· {car.color}</span>
               </span>
               <Button size="2xs" variant="ghost" colorPalette="red" onClick={() => removeCar(car.id)}>
                 Hapus
@@ -182,7 +182,7 @@ const StorageInspector = () => {
     <Stack gap={3}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Text>Kunci:</Text>
-        <code className="rounded bg-gray-100 px-2 py-0.5">{PERSIST_DEMO_KEY}</code>
+        <code className="rounded bg-gray-100 dark:bg-white/10 px-2 py-0.5">{PERSIST_DEMO_KEY}</code>
         <Badge colorPalette="blue" variant="subtle">versi {PERSIST_DEMO_VERSION}</Badge>
         <Badge colorPalette={hasHydrated ? "green" : "orange"} variant="subtle">
           {hasHydrated ? "sudah dimuat dari storage" : "memuat..."}
@@ -238,7 +238,7 @@ const StorageActions = () => {
         </Button>
       </div>
       {message && (
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="fg.muted">
           {message}
         </Text>
       )}
@@ -366,7 +366,7 @@ usePersistDemoStore.getState().resetData();`}
   },
 }`}
       >
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="fg.muted">
           Tanpa <code>migrate</code>, data versi lama bisa membuat aplikasi error karena bentuknya tidak sesuai.
           Naikkan <code>version</code> setiap kali bentuk data yang disimpan berubah.
         </Text>
@@ -380,7 +380,7 @@ usePersistDemoStore.getState().resetData();`}
 // Untuk data besar, pakai createJSONStorage dengan storage lain (mis. IndexedDB).
 // Gunakan skipHydration: true bila rehydrate harus dipicu manual.`}
       >
-        <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Jangan menyimpan data sensitif seperti token atau password ke localStorage.</li>
           <li>localStorage berkapasitas sekitar 5 MB per origin. Untuk data besar, pertimbangkan storage lain.</li>
           <li>Gunakan <code>partialize</code> agar hanya data yang perlu bertahan yang disimpan.</li>

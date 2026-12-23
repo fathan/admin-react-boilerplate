@@ -24,7 +24,7 @@ const getLazyIcon = (name: string) => {
   return created;
 };
 
-const IconSkeleton = () => <span className="inline-block h-4 w-4 animate-pulse rounded bg-gray-200" />;
+const IconSkeleton = () => <span className="inline-block h-4 w-4 animate-pulse rounded bg-gray-200 dark:bg-white/10" />;
 
 /** Galeri ikon Lucide: pencarian dan hingga 500 tombol ikon */
 const IconGallery = () => {
@@ -47,7 +47,7 @@ const IconGallery = () => {
         onChange={(event) => setQuery(event.target.value)}
         aria-label="Cari ikon"
       />
-      <Text fontSize="sm" color="gray.500">
+      <Text fontSize="sm" color="fg.muted">
         Menampilkan {names.length} dari {matchCount} ikon
         {matchCount > MAX_GALLERY_ICONS && ` (dibatasi ${MAX_GALLERY_ICONS}, persempit pencarian)`}
       </Text>
@@ -78,7 +78,7 @@ const IconGallery = () => {
       </div>
 
       {names.length === 0 && (
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Tidak ada ikon yang cocok.
         </Text>
       )}

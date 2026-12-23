@@ -147,7 +147,7 @@ const DocFormSelect2 = () => {
             <Badge colorPalette="blue">Multi</Badge>
             <Badge colorPalette="blue">react-hook-form</Badge>
           </div>
-          <Text fontSize="sm" color="gray.600" mt={4}>
+          <Text fontSize="sm" color="fg.muted" mt={4}>
             Import: <code>{`import AppSelect2 from "@/components/shared/organisms/AppSelect2";`}</code>
           </Text>
         </Card.Body>
@@ -181,7 +181,7 @@ const [city, setCity] = useState<Select2Value>(null);
           onChange={setCity}
           helperText="Ketik untuk mencari"
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(city)}</code>
         </Text>
       </DocExample>
@@ -218,7 +218,7 @@ const [city, setCity] = useState<Select2Value>(null);
           onChange={setUser}
           helperText="Scroll ke bawah untuk memuat halaman berikutnya"
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(user)}</code>
         </Text>
       </DocExample>
@@ -248,7 +248,7 @@ const [city, setCity] = useState<Select2Value>(null);
           value={tags}
           onChange={setTags}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(tags)}</code>
         </Text>
       </DocExample>
@@ -280,10 +280,10 @@ const [city, setCity] = useState<Select2Value>(null);
           creatable
           options={TAG_OPTIONS}
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai tags: <code>{summarize(watchedTags ?? [])}</code>
         </Text>
-        <Text fontSize="xs" color="gray.400">
+        <Text fontSize="xs" color="fg.muted">
           Nilai form lengkap: <code>{JSON.stringify(watch())}</code>
         </Text>
       </DocExample>
@@ -328,23 +328,23 @@ const [city, setCity] = useState<Select2Value>(null);
           value={city}
           onChange={handleCityChange}
         />
-        <div className="rounded-lg border border-gray-200">
-          <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div className="rounded-lg border border-gray-200 dark:border-white/10">
+          <div className="border-b border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
             Log onChange (terbaru di atas)
           </div>
           {changeLog.length === 0 ? (
-            <Text fontSize="sm" color="gray.400" p={3}>
+            <Text fontSize="sm" color="fg.muted" p={3}>
               Belum ada perubahan. Pilih kota untuk melihat log.
             </Text>
           ) : (
-            <ul className="max-h-56 divide-y divide-gray-100 overflow-y-auto text-xs">
+            <ul className="max-h-56 divide-y divide-gray-100 dark:divide-white/10 overflow-y-auto text-xs">
               {changeLog.map((entry) => (
                 <li key={entry.id} className="px-3 py-2">
                   <div className="flex justify-between gap-2">
-                    <span className="font-medium text-gray-700">{entry.summary}</span>
+                    <span className="font-medium text-gray-700 dark:text-gray-300">{entry.summary}</span>
                     <span className="text-gray-400">{entry.time}</span>
                   </div>
-                  <code className="break-all text-gray-500">{entry.payload}</code>
+                  <code className="break-all text-gray-500 dark:text-gray-400">{entry.payload}</code>
                 </li>
               ))}
             </ul>
@@ -474,7 +474,7 @@ const publicClient = axios.create({ timeout: 10000 });
           onChange={setExtUser}
           helperText="Endpoint ini tidak memfilter pencarian; pageSize 50 mencegah pemuatan ulang halaman"
         />
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Nilai: <code>{summarize(extUser)}</code>
         </Text>
       </DocExample>
@@ -558,7 +558,7 @@ const publicClient = axios.create({ timeout: 10000 });
           <Card.Title>Catatan penggunaan</Card.Title>
         </Card.Header>
         <Card.Body>
-          <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
+          <ul className="list-disc pl-5 text-sm text-gray-700 dark:text-gray-300 space-y-1">
             <li><code>queryKey</code> harus unik untuk setiap select AJAX, karena dipakai sebagai key cache react-query.</li>
             <li>Bentuk data dari <code>fetcher</code> wajib <code>{"{ options, hasMore }"}</code>. <code>hasMore</code> menentukan apakah halaman berikutnya diminta.</li>
             <li>Nilai yang dikirim ke <code>onChange</code> berupa objek option utuh. Data tambahan dari API ikut terbawa.</li>

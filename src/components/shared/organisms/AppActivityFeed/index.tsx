@@ -34,7 +34,7 @@ export const AppActivityFeed = ({
       </Card.Header>
       <Card.Body>
         {items.length === 0 ? (
-          <BaseText color="gray.500">{emptyText}</BaseText>
+          <BaseText color="fg.muted">{emptyText}</BaseText>
         ) : (
           <div className="space-y-4">
             {items.map((item) => (
@@ -46,11 +46,11 @@ export const AppActivityFeed = ({
                   <BaseText display="block" fontWeight="medium">
                     {item.user}
                   </BaseText>
-                  <BaseText display="block" fontSize="sm" color="gray.600">
+                  <BaseText display="block" fontSize="sm" color="fg.muted">
                     {item.action} {item.target}
                   </BaseText>
                 </div>
-                <BaseText flex="none" fontSize="sm" color="gray.500" ms={4}>
+                <BaseText flex="none" fontSize="sm" color="fg.muted" ms={4}>
                   {item.time}
                 </BaseText>
               </div>

@@ -599,6 +599,10 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Popover"))
         },
         {
+          path: "print-document",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/PrintDocument"))
+        },
+        {
           path: "stepper",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other/components/Stepper"))
         },

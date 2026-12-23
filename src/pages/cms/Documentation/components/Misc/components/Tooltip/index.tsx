@@ -116,7 +116,7 @@ import BaseButton from "@/components/shared/atoms/BaseButton";
   portalled?: boolean;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>children</code> jangan berupa string atau fragment langsung. Bungkus dengan elemen seperti tombol atau span.</li>
           <li><code>disabled</code> berguna untuk mematikan tooltip sementara tanpa menghapus pembungkusnya.</li>
         </ul>

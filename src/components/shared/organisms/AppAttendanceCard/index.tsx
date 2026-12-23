@@ -88,14 +88,14 @@ const AppAttendanceCard = ({
   return (
     <section
       aria-label="Absensi hari ini"
-      className={`w-full max-w-2xl rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 ${className}`}
+      className={`w-full max-w-2xl rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-dark-surface p-4 shadow-sm sm:p-6 ${className}`}
     >
       {/* Header: tanggal, status, dan jam */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-sm text-gray-500">{format(date, "EEEE, d MMMM yyyy", { locale: localeId })}</p>
-          <h3 className="text-lg font-semibold text-gray-900">Absensi hari ini</h3>
-          {location && <p className="text-sm text-gray-500">{location}</p>}
+          <p className="text-sm text-gray-500 dark:text-gray-400">{format(date, "EEEE, d MMMM yyyy", { locale: localeId })}</p>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Absensi hari ini</h3>
+          {location && <p className="text-sm text-gray-500 dark:text-gray-400">{location}</p>}
         </div>
         <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
           <BaseBadge colorPalette={meta.palette} variant="subtle" size="md">
@@ -109,9 +109,9 @@ const AppAttendanceCard = ({
 
       {/* Ringkasan: masuk, pulang, durasi */}
       <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg bg-gray-50 p-3">
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Masuk</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-gray-900">{checkInTime ?? "--:--"}</dd>
+        <div className="rounded-lg bg-gray-50 dark:bg-white/5 p-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Masuk</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-100">{checkInTime ?? "--:--"}</dd>
           {lateMinutes > 0 && (
             <dd className="mt-1">
               <BaseBadge colorPalette="orange" variant="subtle" size="sm">
@@ -120,13 +120,13 @@ const AppAttendanceCard = ({
             </dd>
           )}
         </div>
-        <div className="rounded-lg bg-gray-50 p-3">
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Pulang</dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-gray-900">{checkOutTime ?? "--:--"}</dd>
+        <div className="rounded-lg bg-gray-50 dark:bg-white/5 p-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Pulang</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-100">{checkOutTime ?? "--:--"}</dd>
         </div>
-        <div className="rounded-lg bg-gray-50 p-3">
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">Durasi kerja</dt>
-          <dd className="mt-1 text-lg font-semibold text-gray-900">
+        <div className="rounded-lg bg-gray-50 dark:bg-white/5 p-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">Durasi kerja</dt>
+          <dd className="mt-1 text-lg font-semibold text-gray-900 dark:text-gray-100">
             {workedMinutes !== null
               ? formatDuration(workedMinutes)
               : checkInTime
@@ -167,10 +167,10 @@ const AppAttendanceCard = ({
           </BaseButton>
         )}
         {status === "done" && (
-          <p className="text-center text-sm text-gray-600">Absensi hari ini sudah selesai. Sampai jumpa besok.</p>
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400">Absensi hari ini sudah selesai. Sampai jumpa besok.</p>
         )}
         {status === "leave" && (
-          <p className="text-center text-sm text-gray-600">Anda sedang cuti, tidak perlu absen.</p>
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400">Anda sedang cuti, tidak perlu absen.</p>
         )}
       </div>
     </section>

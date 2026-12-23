@@ -71,7 +71,7 @@ interface UIStepperProps {
   colorPalette?: string;      // default "blue"
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>currentStep</code> dimulai dari 0.</li>
           <li>Stepper hanya menampilkan posisi. Tombol Kembali dan Lanjut tetap dikelola oleh pemanggil.</li>
         </ul>

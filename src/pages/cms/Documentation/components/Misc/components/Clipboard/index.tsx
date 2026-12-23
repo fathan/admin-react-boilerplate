@@ -23,19 +23,19 @@ const DocMiscClipboard = () => {
       >
         <Stack gap={4}>
           <div className="flex items-center gap-3">
-            <span className="w-28 text-sm text-gray-500">icon</span>
+            <span className="w-28 text-sm text-gray-500 dark:text-gray-400">icon</span>
             <BaseClipboard type="icon" value="Hello World, icon copy" />
           </div>
           <div className="flex items-center gap-3">
-            <span className="w-28 text-sm text-gray-500">text</span>
+            <span className="w-28 text-sm text-gray-500 dark:text-gray-400">text</span>
             <BaseClipboard type="text" value="This is text copy" />
           </div>
           <div className="flex items-center gap-3">
-            <span className="w-28 text-sm text-gray-500">button</span>
+            <span className="w-28 text-sm text-gray-500 dark:text-gray-400">button</span>
             <BaseClipboard type="button" value="Hello World, button copy" />
           </div>
           <div className="flex items-center gap-3">
-            <span className="w-28 text-sm text-gray-500">input-group</span>
+            <span className="w-28 text-sm text-gray-500 dark:text-gray-400">input-group</span>
             <div className="w-72">
               <BaseClipboard type="input-group" value="Hello World, input group copy" />
             </div>

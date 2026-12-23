@@ -56,7 +56,7 @@ const DocOtherPopover = () => {
   width?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Gunakan popover untuk keterangan singkat. Untuk isi yang panjang atau interaktif, pakai dialog.</li>
         </ul>
       </DocExample>

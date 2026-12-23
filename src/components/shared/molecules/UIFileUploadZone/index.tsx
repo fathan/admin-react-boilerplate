@@ -33,7 +33,7 @@ const BaseProgress: React.FC<{ value: number; colorScheme?: string }> = ({
     red: "#e53e3e",
   };
   return (
-    <Box w="full" h="6px" bg="gray.200" borderRadius="full" overflow="hidden">
+    <Box w="full" h="6px" bg="bg.emphasized" borderRadius="full" overflow="hidden">
       <Box
         h="full"
         w={`${value}%`}
@@ -167,9 +167,9 @@ const WideDropZone: React.FC<{
     <Box
       w="full"
       border="2px dashed"
-      borderColor={dragging ? "blue.400" : "blue.200"}
+      borderColor={dragging ? "blue.400" : "blue.muted"}
       borderRadius="xl"
-      bg={dragging ? "blue.50" : "white"}
+      bg={dragging ? "blue.subtle" : "bg.panel"}
       transition="all 0.2s"
       py={16}
       textAlign="center"
@@ -188,8 +188,8 @@ const WideDropZone: React.FC<{
         onChange={handleChange}
       />
       <Flex direction="column" align="center" gap={2}>
-        <Icon as={Upload} boxSize={6} color="blue.500" />
-        <Text fontSize="sm" color="gray.500">
+        <Icon as={Upload} boxSize={6} color="fg.info" />
+        <Text fontSize="sm" color="fg.muted">
           Drag and drop files or click upload
         </Text>
       </Flex>
@@ -218,7 +218,7 @@ const ThumbnailCell: React.FC<{
         pt="75%"
         borderRadius="lg"
         overflow="hidden"
-        bg="gray.100"
+        bg="bg.muted"
       >
         <Image
           src={uf.preview}
@@ -325,13 +325,13 @@ const ThumbnailCell: React.FC<{
       {/* ── Caption ── */}
       {isError && (
         <Box>
-          <Text fontSize="xs" color="red.500" fontWeight="semibold" lineHeight="1.3">
+          <Text fontSize="xs" color="fg.error" fontWeight="semibold" lineHeight="1.3">
             {isSizeError ? "Limit is exceeded" : (uf.errorMessage ?? "Upload failed")}
           </Text>
           {isSizeError ? (
             <Text
               fontSize="xs"
-              color="blue.500"
+              color="fg.info"
               fontWeight="semibold"
               cursor="pointer"
               _hover={{ textDecoration: "underline" }}
@@ -342,7 +342,7 @@ const ThumbnailCell: React.FC<{
           ) : (
             <Text
               fontSize="xs"
-              color="blue.500"
+              color="fg.info"
               fontWeight="semibold"
               cursor="pointer"
               _hover={{ textDecoration: "underline" }}
@@ -357,10 +357,10 @@ const ThumbnailCell: React.FC<{
       {isUploading && (
         <Box>
           <Flex align="center" gap={1} mb="4px">
-            <Text fontSize="xs" fontWeight="bold" color="gray.700">
+            <Text fontSize="xs" fontWeight="bold" color="fg">
               {uf.progress}%
             </Text>
-            <Text fontSize="xs" color="gray.400">
+            <Text fontSize="xs" color="fg.muted">
               {Math.round((uf.progress / 100) * uf.sizeMb)}/{uf.sizeMb} Mb
             </Text>
           </Flex>
@@ -373,10 +373,10 @@ const ThumbnailCell: React.FC<{
 
       {isDone && (
         <Box overflow="hidden">
-          <Text fontSize="xs" fontWeight="bold" color="gray.800">
+          <Text fontSize="xs" fontWeight="bold" color="fg">
             {uf.file.name}
           </Text>
-          <Text fontSize="xs" color="gray.400">
+          <Text fontSize="xs" color="fg.muted">
             {uf.sizeMb} Mb
           </Text>
         </Box>
@@ -409,10 +409,10 @@ const UploadButtonCell: React.FC<{
         borderRadius="lg"
         border="2px solid"
         borderColor="blue.400"
-        bg="white"
+        bg="bg.panel"
         cursor="pointer"
         transition="background 0.15s"
-        _hover={{ bg: "blue.50" }}
+        _hover={{ bg: "blue.subtle" }}
         onClick={() => inputRef.current?.click()}
       >
         <input
@@ -431,13 +431,13 @@ const UploadButtonCell: React.FC<{
           justify="center"
           gap={1}
         >
-          <Icon as={Upload} boxSize={5} color="blue.500" />
-          <Text fontSize="xs" color="gray.600" fontWeight="medium">
+          <Icon as={Upload} boxSize={5} color="fg.info" />
+          <Text fontSize="xs" color="fg.muted" fontWeight="medium">
             Upload image
           </Text>
         </Flex>
       </Box>
-      <Text fontSize="xs" color="gray.400" lineHeight="1.4">
+      <Text fontSize="xs" color="fg.muted" lineHeight="1.4">
         Max size-{maxSizeMb}Mb.
         <br />
         Jpg, Png, Gif
@@ -739,7 +739,7 @@ const UIFileUploadZone: React.FC<UIFileUploadZoneProps> = ({
           <Box
             w="full"
             border="2px dashed"
-            borderColor="blue.100"
+            borderColor="blue.muted"
             borderRadius="xl"
             p={4}
           >
@@ -758,7 +758,7 @@ const UIFileUploadZone: React.FC<UIFileUploadZoneProps> = ({
     <Box
       w="full"
       border="2px dashed"
-      borderColor="blue.100"
+      borderColor="blue.muted"
       borderRadius="xl"
       p={4}
     >
@@ -873,6 +873,6 @@ const { setValue, watch, formState: { errors } } = useForm<z.infer<typeof schema
   }
 />
 {errors.images && (
-  <Text color="red.500" fontSize="sm">{errors.images.message}</Text>
+  <Text color="fg.error" fontSize="sm">{errors.images.message}</Text>
 )}
 */

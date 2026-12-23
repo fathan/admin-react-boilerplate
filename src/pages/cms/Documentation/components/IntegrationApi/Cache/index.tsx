@@ -77,7 +77,7 @@ const CacheInspector = () => {
     <div className="overflow-x-auto rounded-lg border dark:border-white/10">
       <table className="w-full text-left text-xs">
         <thead>
-          <tr className="border-b text-gray-500 dark:border-white/10">
+          <tr className="border-b text-gray-500 dark:text-gray-400 dark:border-white/10">
             <th className="px-3 py-2 font-medium">queryKey</th>
             <th className="px-3 py-2 font-medium">status</th>
             <th className="px-3 py-2 font-medium">fetch</th>
@@ -89,7 +89,7 @@ const CacheInspector = () => {
         <tbody>
           {queries.length === 0 ? (
             <tr>
-              <td className="px-3 py-2 text-gray-500" colSpan={6}>
+              <td className="px-3 py-2 text-gray-500 dark:text-gray-400" colSpan={6}>
                 Cache user masih kosong.
               </td>
             </tr>
@@ -100,7 +100,7 @@ const CacheInspector = () => {
                   <code>{query.queryHash}</code>
                 </td>
                 <td className="px-3 py-1.5">{query.state.status}</td>
-                <td className={`px-3 py-1.5 ${query.state.fetchStatus === "fetching" ? "font-semibold text-blue-600" : ""}`}>
+                <td className={`px-3 py-1.5 ${query.state.fetchStatus === "fetching" ? "font-semibold text-blue-600 dark:text-blue-400" : ""}`}>
                   {query.state.fetchStatus}
                 </td>
                 <td className="px-3 py-1.5">{query.isStale() ? "ya" : "tidak"}</td>
@@ -125,15 +125,15 @@ const ActiveQueries = () => {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div className="rounded-lg border p-3 text-sm dark:border-white/10">
-        <div className="mb-1 text-xs text-gray-500">useUsers(page 1, 3 baris)</div>
+        <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">useUsers(page 1, 3 baris)</div>
         {list.data?.data.data.map((user) => <div key={user.id}>{user.name}</div>) ?? <BaseLoaderSpiner size="sm" />}
       </div>
       <div className="rounded-lg border p-3 text-sm dark:border-white/10">
-        <div className="mb-1 text-xs text-gray-500">useUserDetail("1")</div>
+        <div className="mb-1 text-xs text-gray-500 dark:text-gray-400">useUserDetail("1")</div>
         {detail.data ? (
           <>
             <div className="font-medium">{detail.data.data.name}</div>
-            <div className="text-gray-500">{detail.data.data.email}</div>
+            <div className="text-gray-500 dark:text-gray-400">{detail.data.data.email}</div>
           </>
         ) : (
           <BaseLoaderSpiner size="sm" />
@@ -233,7 +233,7 @@ const PrefetchExample = () => {
                 onMouseEnter={() => prefetch(id)}
               >
                 {user.name}
-                {prefetched.includes(id) && <span className="ml-2 text-xs text-green-600">prefetched</span>}
+                {prefetched.includes(id) && <span className="ml-2 text-xs text-green-600 dark:text-green-400">prefetched</span>}
               </button>
             </li>
           );
@@ -241,14 +241,14 @@ const PrefetchExample = () => {
       </ul>
       <div className="rounded-lg border p-3 text-sm dark:border-white/10">
         {!selectedId ? (
-          <span className="text-gray-500">Arahkan kursor ke nama, lalu klik.</span>
+          <span className="text-gray-500 dark:text-gray-400">Arahkan kursor ke nama, lalu klik.</span>
         ) : isLoading ? (
           <BaseLoaderSpiner size="sm" label="Memuat (belum di-prefetch)..." />
         ) : detail ? (
           <>
             <div className="font-medium">{detail.data.name}</div>
-            <div className="text-gray-500">{detail.data.email}</div>
-            <div className="mt-2 text-xs text-green-600">Langsung tampil dari cache.</div>
+            <div className="text-gray-500 dark:text-gray-400">{detail.data.email}</div>
+            <div className="mt-2 text-xs text-green-600 dark:text-green-400">Langsung tampil dari cache.</div>
           </>
         ) : null}
       </div>

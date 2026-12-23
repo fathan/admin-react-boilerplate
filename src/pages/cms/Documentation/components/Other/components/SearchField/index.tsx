@@ -24,7 +24,7 @@ const DocOtherSearchField = () => {
       >
         <Stack gap={2} maxW="md">
           <UISearchField placeholder="Cari pengguna..." onSearch={setSearched} />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Kata kunci setelah jeda: <code>{searched || "(kosong)"}</code>
           </Text>
         </Stack>
@@ -44,7 +44,7 @@ const DocOtherSearchField = () => {
       >
         <Stack gap={2} maxW="md">
           <UISearchField value={controlled} onSearch={setControlled} placeholder="Cari produk..." />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Nilai terkontrol: <code>{controlled || "(kosong)"}</code>
           </Text>
         </Stack>
@@ -64,7 +64,7 @@ const DocOtherSearchField = () => {
   onClear?: () => void;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>onClear</code> dipanggil saat isi dihapus, baik lewat tombol hapus maupun Escape.</li>
         </ul>
       </DocExample>

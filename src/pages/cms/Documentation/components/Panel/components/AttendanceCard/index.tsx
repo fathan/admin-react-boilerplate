@@ -101,7 +101,7 @@ const DocPanelAttendanceCard = () => {
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Status tampil sebagai: belum absen, sedang bekerja, selesai, atau cuti.</li>
           <li>Durasi kerja dihitung dari selisih <code>checkInTime</code> dan <code>checkOutTime</code>.</li>
           <li>Tampilan menyesuaikan lebar layar: ringkasan tersusun vertikal di layar kecil dan tiga kolom di layar lebih lebar.</li>

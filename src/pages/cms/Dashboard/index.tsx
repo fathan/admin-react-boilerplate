@@ -41,7 +41,7 @@ const CmsDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <AppActivityFeed items={recentActivities} />
 
-        <div className="bg-white dark:bg-[#0a0a09] p-6 rounded-lg border border-gray-200 dark:border-[#0a0a09]">
+        <div className="bg-white dark:bg-dark-surface p-6 rounded-lg border border-gray-200 dark:border-white/10">
           <h2 className="text-lg font-semibold mb-4">
             Quick Actions
           </h2>

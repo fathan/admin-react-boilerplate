@@ -29,10 +29,10 @@ const sizeMap: Record<Size, string> = {
 };
 
 const variantMap: Record<Variant, string> = {
-  primary: "bg-blue-500 dark:bg-blue-400",
-  success: "bg-green-500 dark:bg-green-400",
-  warning: "bg-yellow-500 dark:bg-yellow-400",
-  danger: "bg-red-500 dark:bg-red-400",
+  primary: "bg-blue-500",
+  success: "bg-green-500",
+  warning: "bg-yellow-500",
+  danger: "bg-red-500",
 };
 
 const BaseProgressBar = forwardRef<HTMLDivElement, BaseProgressBarProps>(
@@ -72,7 +72,7 @@ const BaseProgressBar = forwardRef<HTMLDivElement, BaseProgressBarProps>(
         {...props}
       >
         <div
-          className={`w-full bg-gray-200 dark:bg-gray-700 overflow-hidden ${
+          className={`w-full bg-gray-200 dark:bg-white/10 overflow-hidden ${
             sizeMap[size]
           } ${rounded ? "rounded-full" : ""}`}
         >

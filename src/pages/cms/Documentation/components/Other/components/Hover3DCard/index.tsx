@@ -23,7 +23,7 @@ const LAYER_PROPS: DocPropsRow[] = [
   { name: "className", type: "string", note: "Class tambahan." },
 ];
 
-const CARD = "rounded-2xl border border-gray-200 bg-white p-6 dark:border-white/10 dark:bg-[#1c1b17]";
+const CARD = "rounded-2xl border border-gray-200 bg-white p-6 dark:border-white/10 dark:bg-dark-subtle";
 
 const ToggleDemo = () => {
   const [isDisabled, setIsDisabled] = useState(false);

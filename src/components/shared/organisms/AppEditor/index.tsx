@@ -189,7 +189,7 @@ const toggleAlign = (editor: CustomEditor, align: Align) => {
   );
 };
 
-const Divider = () => <div className="w-px h-6 bg-gray-200 mx-2" />;
+const Divider = () => <div className="w-px h-6 bg-gray-200 dark:bg-white/10 mx-2" />;
 
 interface ToolbarButtonProps {
   icon: LucideIcon;
@@ -212,7 +212,7 @@ const ToolbarButton = ({ icon: Icon, label, active = false, disabled = false, on
       onAction();
     }}
     className={`p-2 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-      active ? 'bg-gray-200' : 'hover:bg-gray-100'
+      active ? 'bg-gray-200 dark:bg-white/10' : 'hover:bg-gray-100 dark:hover:bg-white/10'
     }`}
   >
     <Icon className="w-5 h-5" />
@@ -373,13 +373,13 @@ const AppEditor = () => {
         return <h3 {...attributes} className="text-xl font-bold mb-2" style={style}>{children}</h3>;
       case 'block-quote':
         return (
-          <blockquote {...attributes} className="border-l-4 border-gray-300 pl-4 italic text-gray-600 mb-4" style={style}>
+          <blockquote {...attributes} className="border-l-4 border-gray-300 dark:border-white/20 pl-4 italic text-gray-600 dark:text-gray-400 mb-4" style={style}>
             {children}
           </blockquote>
         );
       case 'code-block':
         return (
-          <pre {...attributes} className="bg-gray-100 rounded-lg p-4 mb-4 overflow-x-auto font-mono text-sm">
+          <pre {...attributes} className="bg-gray-100 dark:bg-white/10 rounded-lg p-4 mb-4 overflow-x-auto font-mono text-sm">
             {children}
           </pre>
         );
@@ -402,7 +402,7 @@ const AppEditor = () => {
       node = <strong>{node}</strong>;
     }
     if (leaf.code) {
-      node = <code className="bg-gray-100 rounded px-1 py-0.5 font-mono text-sm">{node}</code>;
+      node = <code className="bg-gray-100 dark:bg-white/10 rounded px-1 py-0.5 font-mono text-sm">{node}</code>;
     }
     if (leaf.italic) {
       node = <em>{node}</em>;
@@ -447,7 +447,7 @@ const AppEditor = () => {
 
   return (
     <ErrorBoundary>
-      <div className="border border-gray-200 rounded-lg p-6">
+      <div className="border border-gray-200 dark:border-white/10 rounded-lg p-6">
         <Slate
           editor={editor}
           initialValue={initialValue}
@@ -459,7 +459,7 @@ const AppEditor = () => {
             }
           }}
         >
-          <div className="border-b border-gray-200 pb-4 mb-4">
+          <div className="border-b border-gray-200 dark:border-white/10 pb-4 mb-4">
             <EditorToolbar />
           </div>
           <Editable

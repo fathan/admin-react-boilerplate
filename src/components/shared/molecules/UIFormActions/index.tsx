@@ -54,7 +54,7 @@ const UIFormActions = ({
   return (
     <Stack
       direction="row"
-      className={`w-full ${alignMap[align]} pt-4 border-t border-gray-100 ${className}`}
+      className={`w-full ${alignMap[align]} pt-4 border-t border-gray-100 dark:border-white/10 ${className}`}
       {...stackProps}
     >
       {actions.map((action, idx) => (

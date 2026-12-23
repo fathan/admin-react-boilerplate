@@ -130,7 +130,7 @@ const DocOtherMarquee = () => {
         code={`<UIMarquee ariaLabel="Promo" loopCount={3} delay={1}>...</UIMarquee>`}
       >
         <DocPropsTable caption="Props UIMarquee" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Animasi mati otomatis jika pengguna meminta animasi dikurangi di pengaturan perangkatnya.</li>
           <li>Isi yang bergerak sulit dibaca, jadi jangan pakai untuk informasi penting atau teks panjang.</li>
         </ul>

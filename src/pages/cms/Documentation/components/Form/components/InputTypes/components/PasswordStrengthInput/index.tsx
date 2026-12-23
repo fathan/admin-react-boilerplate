@@ -96,7 +96,7 @@ const strength = getPasswordStrength(password);
           <UIFormField label="Password baru" isRequired>
             <BasePasswordStrengthInput name="password-basic" value={password} onChange={setPassword} />
           </UIFormField>
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             level: {strength.level} dari 4, isValid: {String(strength.isValid)}
           </Text>
         </div>
@@ -240,7 +240,7 @@ getPasswordStrength(
         <DocPropsTable caption="Props BasePasswordStrengthInput" rows={PROPS_ROWS} />
         <DocPropsTable caption="Opsi createPasswordRules" rows={RULE_OPTION_ROWS} />
         <DocPropsTable caption="PasswordRule" rows={RULE_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Level dihitung dari porsi syarat yang terpenuhi. Level tertinggi hanya tercapai jika semuanya terpenuhi.</li>
           <li>
             Penilaian hanya berdasarkan syarat, bukan daftar password bocor. Password seperti <code>Password1!</code>{" "}

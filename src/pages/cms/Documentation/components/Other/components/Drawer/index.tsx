@@ -122,7 +122,7 @@ const [open, setOpen] = useState(false);
   className?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>footer</code> cocok untuk tombol aksi yang tetap terlihat di bawah panel.</li>
         </ul>
       </DocExample>

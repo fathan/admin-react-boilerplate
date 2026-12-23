@@ -74,9 +74,9 @@ const commands: AppCommand[] = [
             <Button size="sm" onClick={() => setOpen(true)}>
               Buka palette
             </Button>
-            <Text fontSize="sm" color="gray.500">Di halaman ini Ctrl+K membuka pencarian menu di header.</Text>
+            <Text fontSize="sm" color="fg.muted">Di halaman ini Ctrl+K membuka pencarian menu di header.</Text>
           </div>
-          <Text fontSize="sm" color="gray.600">
+          <Text fontSize="sm" color="fg.muted">
             Perintah terakhir yang dijalankan: <code>{lastRun}</code>
           </Text>
           {/* Ctrl+K sudah dipakai pencarian menu di header; tanpa ini keduanya terbuka bersamaan */}
@@ -96,7 +96,7 @@ const commands: AppCommand[] = [
         code={`{ id: "new-doc", label: "Buat dokumen baru", group: "Aksi", icon: <Plus />, shortcut: "Ctrl+N" }
 { id: "theme", label: "Ganti tema gelap", group: "Navigasi", disabled: true }`}
       >
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="fg.muted">
           Buka palette untuk melihat grup Aksi dan Navigasi. Perintah "Ganti tema gelap" tampil tetapi nonaktif.
         </Text>
       </DocExample>
@@ -111,7 +111,7 @@ const commands: AppCommand[] = [
         }
         code={`{ id: "settings", label: "Pengaturan", keywords: ["config", "konfigurasi"], onSelect: goSettings }`}
       >
-        <Text fontSize="sm" color="gray.600">
+        <Text fontSize="sm" color="fg.muted">
           Coba ketik <code>config</code> di palette, perintah Pengaturan akan muncul.
         </Text>
       </DocExample>
@@ -139,7 +139,7 @@ interface AppCommandPaletteProps {
   enableShortcut?: boolean;   // default true, Ctrl+K global
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Ketik untuk mencari, panah atas dan bawah untuk memilih, Enter untuk menjalankan, dan Escape untuk menutup.</li>
           <li><code>enableShortcut={"{false}"}</code> mematikan Ctrl+K jika bentrok dengan pintasan lain.</li>
         </ul>

@@ -22,7 +22,7 @@ const BaseLoaderSpiner = ({
   const spinner = (
     <Stack align="center" gap={2}>
       <Spinner size={size} color={color} borderWidth="3px" />
-      {label && <span className="text-sm text-gray-500">{label}</span>}
+      {label && <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>}
     </Stack>
   );
 

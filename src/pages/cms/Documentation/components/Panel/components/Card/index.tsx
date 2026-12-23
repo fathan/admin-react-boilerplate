@@ -87,7 +87,7 @@ const DocPanelCard = () => {
           <BaseCard clickable withHover variant="outlined" onClick={() => setClicks((n) => n + 1)}>
             <BaseCard.Body>Klik saya</BaseCard.Body>
           </BaseCard>
-          <Text fontSize="sm" color="gray.500">Jumlah klik: {clicks}</Text>
+          <Text fontSize="sm" color="fg.muted">Jumlah klik: {clicks}</Text>
         </Stack>
       </DocExample>
 
@@ -137,7 +137,7 @@ const DocPanelCard = () => {
         <BaseCard variant="elevated">
           <BaseCard.Body scrollable maxHeight="120px">
             {Array.from({ length: 8 }, (_, i) => (
-              <p key={i} className="text-gray-600">Baris konten ke-{i + 1}.</p>
+              <p key={i} className="text-gray-600 dark:text-gray-400">Baris konten ke-{i + 1}.</p>
             ))}
           </BaseCard.Body>
           <BaseCard.Footer justify="center">
@@ -163,7 +163,7 @@ const DocPanelCard = () => {
 // BaseCard.Body: scrollable?, maxHeight?
 // BaseCard.Footer: justify?: "start" | "center" | "end" | "between"`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>BaseCard.Header</code> juga menerima <code>closable</code> dan <code>onClose</code> sendiri.</li>
           <li>Gunakan <code>className</code> untuk menambahkan kelas Tailwind, misalnya lebar atau margin.</li>
         </ul>

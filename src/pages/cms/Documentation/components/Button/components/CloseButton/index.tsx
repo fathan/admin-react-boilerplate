@@ -26,7 +26,7 @@ const DocButtonCloseButton = () => {
           {VARIANTS.map((variant) => (
             <div key={variant} className="flex flex-col items-center gap-1">
               <BaseCloseButton variant={variant} aria-label={`Tutup (${variant})`} />
-              <Text fontSize="xs" color="gray.500">
+              <Text fontSize="xs" color="fg.muted">
                 {variant}
               </Text>
             </div>
@@ -48,7 +48,7 @@ const DocButtonCloseButton = () => {
           {SIZES.map((size) => (
             <div key={size} className="flex flex-col items-center gap-1">
               <BaseCloseButton size={size} variant="solid" aria-label={`Tutup (${size})`} />
-              <Text fontSize="xs" color="gray.500">
+              <Text fontSize="xs" color="fg.muted">
                 {size}
               </Text>
             </div>
@@ -88,7 +88,7 @@ const DocButtonCloseButton = () => {
           {tags.map((tag) => (
             <div
               key={tag}
-              className="flex items-center gap-1 rounded-md border border-gray-200 bg-gray-50 py-1 pl-3 pr-1 text-sm"
+              className="flex items-center gap-1 rounded-md border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 py-1 pl-3 pr-1 text-sm"
             >
               {tag}
               <BaseCloseButton
@@ -100,11 +100,11 @@ const DocButtonCloseButton = () => {
             </div>
           ))}
           {tags.length === 0 && (
-            <Text fontSize="sm" color="gray.500">
+            <Text fontSize="sm" color="fg.muted">
               Semua tag sudah dihapus.{" "}
               <button
                 type="button"
-                className="cursor-pointer text-blue-600 underline"
+                className="cursor-pointer text-blue-600 dark:text-blue-400 underline"
                 onClick={() => setTags(["React", "TypeScript", "Chakra UI"])}
               >
                 Reset

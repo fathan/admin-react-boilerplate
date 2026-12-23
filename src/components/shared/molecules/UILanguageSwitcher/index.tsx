@@ -54,7 +54,7 @@ const UILanguageSwitcher: React.FC<UILanguageSwitcherProps> = ({ align = "end", 
 
           <div
             role="listbox"
-            className={`absolute w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1.5 overflow-hidden dark:bg-[#1e1d1a] dark:border-white/10 ${
+            className={`absolute w-44 bg-white border border-gray-200 rounded-xl shadow-lg z-20 py-1.5 overflow-hidden dark:bg-dark-raised dark:border-white/10 ${
               align === "end" ? "right-0" : "left-0"
             } ${direction === "down" ? "top-full mt-1.5" : "bottom-full mb-1.5"}`}
           >

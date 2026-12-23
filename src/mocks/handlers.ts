@@ -2,7 +2,8 @@ import { delay, http } from "msw";
 
 import type { AuthUser, RegisterPayload } from "@/types/auth.types";
 import type { CreateUserPayload, UpdateUserPayload, User } from "@/types/user.types";
-import { MOCK_ACCOUNTS, MOCK_PASSWORD } from "./accounts";
+import { MOCK_ACCOUNTS } from "./accounts";
+import { getAccount, getPassword, profileHandlers } from "./profile";
 import { API_URL, failure, paginate, success, TOKEN_PREFIX, withSession } from "./helpers";
 import { mockUsers, setMockUsers } from "./users";
 import { tagsMock } from "./tags";
@@ -30,7 +31,7 @@ export const handlers = [
 
     const { email, password } = (await request.json()) as { email: string; password: string };
     const account = [
-      ...MOCK_ACCOUNTS.map((user) => ({ user, password: MOCK_PASSWORD })),
+      ...MOCK_ACCOUNTS.map(({ id }) => ({ user: getAccount(id), password: getPassword(id) })),
       ...registeredAccounts,
     ].find(({ user }) => user.email === email);
     const user = account?.user;
@@ -131,6 +132,7 @@ export const handlers = [
   ),
 
   ...tagsMock.handlers,
+  ...profileHandlers,
   // make:module menambahkan API tiruan di atas baris ini
 
   // Jangan diteruskan ke backend asli: token tiruan akan dijawab 401 dan sesi berakhir.

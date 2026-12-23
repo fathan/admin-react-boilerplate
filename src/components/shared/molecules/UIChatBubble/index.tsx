@@ -239,7 +239,7 @@ const UIChatBubble = ({
         <div className={`flex max-w-full items-center gap-2 ${isOutgoing ? "flex-row-reverse" : ""}`}>
           <div
             className={`min-w-0 overflow-hidden rounded-2xl transition-shadow duration-300 ${corner} ${getSurface()} ${
-              isHighlighted ? "ring-2 ring-yellow-400 ring-offset-2 ring-offset-white dark:ring-offset-[#12110e]" : ""
+              isHighlighted ? "ring-2 ring-yellow-400 ring-offset-2 ring-offset-white dark:ring-offset-dark-surface" : ""
             }`}
           >
             {renderContent()}

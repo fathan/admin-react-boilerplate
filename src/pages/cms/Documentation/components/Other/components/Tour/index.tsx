@@ -108,7 +108,7 @@ const [isOpen, setIsOpen] = useState(false);
         </div>
         <Button onClick={() => setIsOpen(true)}>Mulai tour</Button>
         {closeReason && (
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Tour {CLOSE_TEXT[closeReason]}
           </Text>
         )}
@@ -197,7 +197,7 @@ const [isOpen, setIsOpen] = useState(() => localStorage.getItem(TOUR_KEY) === nu
       >
         <DocPropsTable caption="Props AppTour" rows={PROPS_ROWS} />
         <DocPropsTable caption="AppTourStep" rows={STEP_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Halaman otomatis digulir ke elemen yang disorot.</li>
           <li>Panah kanan/kiri berpindah langkah, dan fokus kembali ke tempat semula setelah tour ditutup.</li>
           <li>

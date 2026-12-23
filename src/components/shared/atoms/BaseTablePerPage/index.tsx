@@ -14,13 +14,13 @@ const BaseTablePerPage: React.FC<BaseTablePerPageProps> = ({
   totalCount,
 }) => {
   return (
-    <div className="flex items-center gap-2 text-sm text-gray-600">
+    <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
       <span className="whitespace-nowrap">Rows per page</span>
       <select
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         className="
-          px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 text-sm
+          px-2 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-dark-surface text-gray-700 dark:text-gray-300 text-sm
           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
           cursor-pointer
         "

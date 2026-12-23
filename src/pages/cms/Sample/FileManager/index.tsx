@@ -5,8 +5,8 @@ const FileManager = () => {
     <div>
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">File Manager</h1>
-          <p className="text-gray-600 mt-1">Upload and manage your files</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">File Manager</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">Upload and manage your files</p>
         </div>
       </div>
       <FileList />

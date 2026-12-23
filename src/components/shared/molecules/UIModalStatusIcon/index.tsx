@@ -6,10 +6,10 @@ import BaseIcon from "@/components/shared/atoms/BaseIcon";
 export type UIModalStatusTone = "info" | "success" | "warning" | "danger";
 
 const TONE_MAP = {
-  info: { icon: Info, bg: "blue.100", fg: "blue.600" },
-  success: { icon: CheckCircle2, bg: "green.100", fg: "green.600" },
-  warning: { icon: AlertTriangle, bg: "orange.100", fg: "orange.600" },
-  danger: { icon: Trash2, bg: "red.100", fg: "red.600" },
+  info: { icon: Info, bg: "blue.subtle", fg: "blue.fg" },
+  success: { icon: CheckCircle2, bg: "green.subtle", fg: "green.fg" },
+  warning: { icon: AlertTriangle, bg: "orange.subtle", fg: "orange.fg" },
+  danger: { icon: Trash2, bg: "red.subtle", fg: "red.fg" },
 } as const;
 
 export interface UIModalStatusIconProps {

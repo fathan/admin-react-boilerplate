@@ -48,16 +48,16 @@ const columns = createColumns<User>({
   },
   email: {
     header: "Email",
-    cell: (info) => <span className="text-gray-500 text-sm">{info.getValue()}</span>,
+    cell: (info) => <span className="text-gray-500 dark:text-gray-400 text-sm">{info.getValue()}</span>,
   },
   role: {
     header: "Role",
     cell: (info) => {
       const role = info.getValue() as string;
       const colors: Record<string, string> = {
-        admin: "bg-purple-100 text-purple-700",
-        editor: "bg-blue-100 text-blue-700",
-        viewer: "bg-gray-100 text-gray-600",
+        admin: "bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-400",
+        editor: "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400",
+        viewer: "bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400",
       };
       return (
         <span className={`px-2 py-0.5 rounded-md text-xs font-medium capitalize ${colors[role]}`}>
@@ -72,8 +72,8 @@ const columns = createColumns<User>({
       const active = info.getValue() === "active";
       return (
         <div className="flex items-center gap-1.5">
-          <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300"}`} />
-          <span className={`text-xs font-medium capitalize ${active ? "text-green-700" : "text-gray-400"}`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300 dark:bg-white/20"}`} />
+          <span className={`text-xs font-medium capitalize ${active ? "text-green-700 dark:text-green-400" : "text-gray-400"}`}>
             {info.getValue()}
           </span>
         </div>
@@ -87,10 +87,10 @@ const columns = createColumns<User>({
       const score = info.getValue() as number;
       return (
         <div className="flex items-center gap-2">
-          <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+          <div className="w-16 h-1.5 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden">
             <div className="h-full bg-blue-500 rounded-full" style={{ width: `${score}%` }} />
           </div>
-          <span className="text-xs text-gray-500 tabular-nums">{score}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{score}</span>
         </div>
       );
     },
@@ -139,21 +139,21 @@ export default function DocTableDatatableClientSide() {
   const [selected, setSelected] = useState<User[]>([]);
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-6 bg-gray-50 dark:bg-transparent min-h-screen">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Client-Side Datatable</h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Client-Side Datatable</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
           Semua data di-load sekaligus, filtering/sort/pagination di frontend.
         </p>
       </div>
 
       {selected.length > 0 && (
-        <div className="mb-4 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        <div className="mb-4 px-3 py-2 bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 rounded-lg text-sm text-blue-700 dark:text-blue-400">
           Selected: {selected.map((u) => u.name).join(", ")}
         </div>
       )}
 
-      <div className="bg-white dark:bg-[#0a0a09] rounded-2xl p-6 shadow-sm border border-gray-100">
+      <div className="bg-white dark:bg-dark-surface rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-white/10">
         <AppDataTable<User>
           title="User Management"
           description="Manage all registered users"
@@ -183,10 +183,10 @@ export default function DocTableDatatableClientSide() {
               </div>
               <div>
                 <p className="font-medium text-gray-800 dark:text-gray-200 text-sm">{row.name}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{row.detail}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{row.detail}</p>
                 <div className="flex gap-2 mt-1.5">
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">Score: {row.score}</span>
-                  <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md">Joined: {row.joinDate}</span>
+                  <span className="text-xs bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-md">Score: {row.score}</span>
+                  <span className="text-xs bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400 px-2 py-0.5 rounded-md">Joined: {row.joinDate}</span>
                 </div>
               </div>
             </div>

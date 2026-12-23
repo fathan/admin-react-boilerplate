@@ -25,7 +25,7 @@ const [salary, setSalary] = useState<number | null>(null);
       >
         <Stack gap={3} maxW="md">
           <BaseRupiahInput label="Gaji pokok" value={salary} onChange={setSalary} helperText="Ketik angka saja" />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Nilai tersimpan (angka): <code>{salary ?? "null"}</code>
           </Text>
         </Stack>
@@ -98,7 +98,7 @@ parseRupiah("");       // null`}
   placeholder?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Hanya digit yang dipakai. Titik dan huruf yang diketik dibuang otomatis.</li>
           <li>Pesan error untuk <code>required</code>, <code>min</code>, dan <code>max</code> muncul setelah field ditinggalkan.</li>
         </ul>

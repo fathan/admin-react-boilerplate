@@ -191,7 +191,7 @@ const DocMiscChip = () => {
           Nama kategori yang sangat panjang
         </BaseChip>
         <DocPropsTable caption="Props BaseChip" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>
             Untuk input banyak tag yang diketik sendiri, pakai <code>BaseTag</code>.
           </li>

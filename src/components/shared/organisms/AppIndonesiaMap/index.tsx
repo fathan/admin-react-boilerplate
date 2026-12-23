@@ -11,6 +11,8 @@ import UIMapLegend, { type MapLegendItem } from "@/components/shared/molecules/U
 import UIMapTooltip from "@/components/shared/molecules/UIMapTooltip";
 import UITable, { type UITableColumn } from "@/components/shared/molecules/UITable";
 
+import { useIsPrinting } from "@/hooks/shared/usePrint";
+
 import { ISLANDS, MAP_HEIGHT, MAP_WIDTH, PROVINCES } from "./provinces";
 import type { Province, ProvinceDatum } from "./types";
 import { useMapView } from "./useMapView";
@@ -92,7 +94,8 @@ const AppIndonesiaMap = ({
   hasTable = true,
   className = "",
 }: AppIndonesiaMapProps) => {
-  const theme = useTheme().resolvedTheme === "dark" ? "dark" : "light";
+  const isPrinting = useIsPrinting();
+  const theme = useTheme().resolvedTheme === "dark" && !isPrinting ? "dark" : "light";
   const mapRef = useRef<HTMLDivElement>(null);
   const regionRefs = useRef(new Map<string, SVGGElement>());
   const [active, setActive] = useState<ActiveRegion | null>(null);

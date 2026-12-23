@@ -96,7 +96,7 @@ const DocOtherIdleTimeout = () => {
           </div>
           <ul className="min-h-24 space-y-1 rounded-lg border p-3 font-mono text-xs">
             {log.length === 0 ? (
-              <li className="text-gray-500">Klik Mulai demo, lalu jangan sentuh mouse dan keyboard.</li>
+              <li className="text-gray-500 dark:text-gray-400">Klik Mulai demo, lalu jangan sentuh mouse dan keyboard.</li>
             ) : (
               log.map((entry, index) => <li key={`${log.length - index}-${entry}`}>{entry}</li>)
             )}
@@ -116,7 +116,7 @@ const DocOtherIdleTimeout = () => {
               setRunning(false);
             }}
           >
-            {() => <p className="text-xs text-gray-500">Ini demo; akunmu tidak akan keluar.</p>}
+            {() => <p className="text-xs text-gray-500 dark:text-gray-400">Ini demo; akunmu tidak akan keluar.</p>}
           </AppIdleTimeout>
         )}
       </DocExample>
@@ -142,7 +142,7 @@ export default function CmsLayout() {
   );
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>
             Sudah terpasang di <code>CmsLayout</code>: logout setelah 15 menit tidak aktif, dengan peringatan 1 menit
             sebelumnya. Ubah lewat konstanta <code>IDLE_TIMEOUT_SECONDS</code> dan <code>IDLE_PROMPT_SECONDS</code>.
@@ -189,7 +189,7 @@ useQuery({ queryKey: ["stats"], queryFn: fetchStats, refetchInterval: isIdle ? f
 />`}
       >
         <DocPropsTable caption="Props AppIdleTimeout" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>
             Aktivitas dibagikan antar tab lewat localStorage: aktif di satu tab menjaga semua tab, dan semua tab keluar
             bersamaan.

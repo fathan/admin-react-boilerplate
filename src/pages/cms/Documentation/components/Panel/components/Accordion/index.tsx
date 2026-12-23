@@ -94,14 +94,14 @@ const DocPanelAccordion = () => {
         <Stack gap={4}>
           {(["default", "separated", "ghost", "flat"] as const).map((variant) => (
             <div key={variant}>
-              <Text fontSize="xs" color="gray.500" mb={1}>
+              <Text fontSize="xs" color="fg.muted" mb={1}>
                 variant="{variant}"
               </Text>
               <AppAccordion variant={variant}>{renderItems()}</AppAccordion>
             </div>
           ))}
           <div>
-            <Text fontSize="xs" color="gray.500" mb={1}>variant="filled"</Text>
+            <Text fontSize="xs" color="fg.muted" mb={1}>variant="filled"</Text>
             <AppAccordion variant="filled" type="multiple">
               {renderItems()}
             </AppAccordion>
@@ -198,7 +198,7 @@ const DocPanelAccordion = () => {
 // AppAccordion.Header: judul item
 // AppAccordion.Content: isi item`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>AppAccordion.Item</code>, <code>AppAccordion.Header</code>, dan <code>AppAccordion.Content</code> harus dipakai di dalam <code>AppAccordion</code>.</li>
           <li>Komponen akan error jika dipakai di luar <code>AppAccordion</code>.</li>
         </ul>

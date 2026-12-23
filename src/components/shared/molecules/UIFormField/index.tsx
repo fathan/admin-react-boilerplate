@@ -24,7 +24,7 @@ const UIFormField = ({
         <Field.Label>
           {label}
           {isRequired && (
-            <Text as="span" color="red.500">
+            <Text as="span" color="fg.error">
               *
             </Text>
           )}
@@ -34,7 +34,7 @@ const UIFormField = ({
       {children}
 
       {error ? (
-        <Text color="red.500" fontSize="sm" mt={1}>
+        <Text color="fg.error" fontSize="sm" mt={1}>
           {error}
         </Text>
       ) : helperText ? (

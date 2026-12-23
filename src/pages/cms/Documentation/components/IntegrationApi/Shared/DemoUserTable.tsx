@@ -24,7 +24,7 @@ export const DemoUserTable = ({
 }: DemoUserTableProps) => (
   <div className="overflow-x-auto rounded-lg border dark:border-white/10">
     <table className={`w-full text-left text-sm transition-opacity ${dimmed ? "opacity-50" : ""}`}>
-      <thead className="bg-gray-50 text-gray-500 dark:bg-white/5">
+      <thead className="bg-gray-50 text-gray-500 dark:text-gray-400 dark:bg-white/5">
         <tr>
           {renderLeading && <th className="w-10 px-3 py-2" aria-label="Pilih" />}
           <th className="px-3 py-2 font-medium">ID</th>
@@ -38,7 +38,7 @@ export const DemoUserTable = ({
       <tbody>
         {users.length === 0 ? (
           <tr>
-            <td className="px-3 py-6 text-center text-gray-500" colSpan={7}>
+            <td className="px-3 py-6 text-center text-gray-500 dark:text-gray-400" colSpan={7}>
               {emptyText}
             </td>
           </tr>
@@ -46,7 +46,7 @@ export const DemoUserTable = ({
           users.map((user) => (
             <tr key={user.id} className="border-t dark:border-white/10">
               {renderLeading && <td className="px-3 py-2">{renderLeading(user)}</td>}
-              <td className="px-3 py-2 tabular-nums text-gray-500">{user.id}</td>
+              <td className="px-3 py-2 tabular-nums text-gray-500 dark:text-gray-400">{user.id}</td>
               <td className="px-3 py-2 font-medium">{user.name}</td>
               <td className="px-3 py-2">{user.email}</td>
               <td className="px-3 py-2">

@@ -23,7 +23,7 @@ export interface BaseDividerProps {
 const BaseDivider: FC<BaseDividerProps> = ({
   orientation = "horizontal",
   thickness = 1,
-  colorClass = "bg-gray-200 dark:bg-gray-700",
+  colorClass = "bg-gray-200 dark:bg-white/10",
   marginClass = "my-4",
   className = "",
   width,

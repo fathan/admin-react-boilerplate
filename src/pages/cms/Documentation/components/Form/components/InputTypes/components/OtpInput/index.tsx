@@ -66,7 +66,7 @@ const [code, setCode] = useState("");
           <UIFormField label="Kode OTP">
             <BaseOtpInput name="otp-basic" value={code} onChange={setCode} onComplete={setCompletedCode} />
           </UIFormField>
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             onChange: {code || "-"}, onComplete: {completedCode || "-"}
           </Text>
         </div>
@@ -173,7 +173,7 @@ const { control, handleSubmit, formState: { errors } } = useForm({
 <BaseOtpInput name="otp" autoFocus onComplete={(code) => verify({ code })} />`}
       >
         <DocPropsTable caption="Props BaseOtpInput" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Panah kiri/kanan berpindah kotak, dan Backspace menghapus isi kotak.</li>
           <li>Kode selalu berupa string, jadi angka nol di depan tidak hilang.</li>
           <li>Batas percobaan dan masa berlaku kode tetap harus dicek di server.</li>

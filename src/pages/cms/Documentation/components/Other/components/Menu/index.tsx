@@ -47,7 +47,7 @@ const DocOtherMenu = () => {
       >
         <Stack gap={2} align="flex-start">
           <UIMenu trigger={<Button variant="outline">Aksi</Button>} items={ACTION_ITEMS} onSelect={setLastAction} />
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="fg.muted">
             Aksi terakhir: <code>{lastAction}</code>
           </Text>
         </Stack>
@@ -68,7 +68,7 @@ const DocOtherMenu = () => {
 </UIContextMenu>`}
       >
         <UIContextMenu items={ROW_ITEMS} onSelect={setLastAction}>
-          <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-600">
+          <div className="rounded-lg border border-dashed border-gray-300 dark:border-white/20 p-6 text-center text-sm text-gray-600 dark:text-gray-400">
             Klik kanan area ini
           </div>
         </UIContextMenu>
@@ -100,7 +100,7 @@ interface UIContextMenuProps {
   onSelect?: (value: string) => void;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>danger</code> memberi warna merah pada aksi berisiko, seperti hapus.</li>
           <li>Gunakan <code>type: "separator"</code> untuk memisahkan kelompok aksi.</li>
         </ul>

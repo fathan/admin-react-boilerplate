@@ -27,7 +27,7 @@ const BaseMapRegion = forwardRef<SVGGElement, BaseMapRegionProps>(function BaseM
         strokeWidth={0.75}
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
-        className="stroke-white transition-[fill,fill-opacity] duration-150 motion-reduce:transition-none dark:stroke-[#12110e]"
+        className="stroke-white transition-[fill,fill-opacity] duration-150 motion-reduce:transition-none dark:stroke-dark-surface"
       />
       {isSmall && (
         <path

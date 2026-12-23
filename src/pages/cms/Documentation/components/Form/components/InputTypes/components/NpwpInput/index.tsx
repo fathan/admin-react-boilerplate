@@ -113,7 +113,7 @@ const [npwp, setNpwp] = useState("");
             showKind
           />
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-gray-500">Nilai:</span>
+            <span className="text-gray-500 dark:text-gray-400">Nilai:</span>
             <code>{npwp || "(kosong)"}</code>
             {details && (
               <BaseBadge colorPalette={details.isValid ? "green" : "gray"}>
@@ -164,7 +164,7 @@ toNpwp16("01.234.567.4-901.000"); // "0012345674901000"`}
       >
         <Stack gap={2} maxW="md">
           <BaseNpwpInput label="NPWP Perusahaan" defaultValue={NPWP15} />
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             <code>toNpwp16("01.234.567.4-901.000")</code> → <code>{toNpwp16("01.234.567.4-901.000")}</code>
           </p>
         </Stack>
@@ -267,7 +267,7 @@ isValidNpwp("012345674901000", { format: "auto" }); // true`}
 />`}
       >
         <DocPropsTable caption="Props BaseNpwpInput" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Huruf dan simbol dibuang otomatis; nomor bertitik yang ditempel tetap terbaca.</li>
           <li>Kursor tetap di tempatnya saat mengedit di tengah nomor, dan Backspace pada pemisah menghapus digitnya.</li>
           <li>Keyboard angka muncul di perangkat seluler karena inputMode="numeric".</li>

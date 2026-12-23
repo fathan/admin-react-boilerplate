@@ -22,7 +22,7 @@ const DocButtonActionButton = () => {
   };
 
   const status = lastAction && (
-    <Text fontSize="sm" color="gray.500">
+    <Text fontSize="sm" color="fg.muted">
       Aksi terakhir: <code>{lastAction}</code>
     </Text>
   );
@@ -50,7 +50,7 @@ const DocButtonActionButton = () => {
         <Stack gap={4}>
           {ALIGNS.map((align) => (
             <div key={align}>
-              <Text fontSize="xs" color="gray.500" mb={1}>
+              <Text fontSize="xs" color="fg.muted" mb={1}>
                 align="{align}"
               </Text>
               <UIFormActions

@@ -54,9 +54,9 @@ const columns = [
     cell: (info) => {
       const status = info.getValue() as string;
       const map: Record<string, { label: string; className: string }> = {
-        available:     { label: "Available",     className: "bg-green-100 text-green-700" },
-        out_of_stock:  { label: "Out of Stock",  className: "bg-red-100 text-red-600" },
-        discontinued:  { label: "Discontinued",  className: "bg-gray-100 text-gray-500" },
+        available:     { label: "Available",     className: "bg-green-100 dark:bg-green-500/15 text-green-700 dark:text-green-400" },
+        out_of_stock:  { label: "Out of Stock",  className: "bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400" },
+        discontinued:  { label: "Discontinued",  className: "bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-gray-400" },
       };
       const { label, className } = map[status] ?? map["available"]!;
       return (
@@ -100,22 +100,22 @@ export default function DocTableDatatableColMixin() {
   const [selected, setSelected] = useState<Product[]>([]);
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="p-6 bg-gray-50 dark:bg-transparent min-h-screen">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">col() Mixin Style</h1>
-        <p className="text-sm text-gray-500 mt-1">
-          Contoh penggunaan <code className="bg-gray-100 px-1 rounded text-xs font-mono">col()</code> per kolom
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">col() Mixin Style</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          Contoh penggunaan <code className="bg-gray-100 dark:bg-white/10 px-1 rounded text-xs font-mono">col()</code> per kolom
           dengan tipe data berbeda (Product).
         </p>
       </div>
 
       {selected.length > 0 && (
-        <div className="mb-4 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+        <div className="mb-4 px-3 py-2 bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 rounded-lg text-sm text-blue-700 dark:text-blue-400">
           Selected: {selected.map((p) => p.name).join(", ")}
         </div>
       )}
 
-      <div className="bg-white dark:bg-[#12110e] rounded-2xl p-6 shadow-sm border border-gray-100">
+      <div className="bg-white dark:bg-dark-surface rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-white/10">
         <AppDataTable<Product>
           title="Product List"
           description="Manage your product inventory"

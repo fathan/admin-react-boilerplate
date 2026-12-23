@@ -52,7 +52,7 @@ import UIQuickAction from "@/components/shared/molecules/UIQuickAction";
   onClick?: () => void;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>icon</code> menerima komponen ikon, bukan elemen. Tulis <code>icon={"{FileText}"}</code>, bukan <code>icon={"{<FileText />}"}</code>.</li>
         </ul>
       </DocExample>

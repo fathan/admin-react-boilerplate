@@ -141,7 +141,7 @@ toaster.create({ description: "Tampil 10 detik", duration: 10000 });`}
             Simpan dengan Undo
           </Button>
           {lastUndo && (
-            <Text fontSize="sm" color="gray.600">
+            <Text fontSize="sm" color="fg.muted">
               Undo dijalankan pada <code>{lastUndo}</code>.
             </Text>
           )}

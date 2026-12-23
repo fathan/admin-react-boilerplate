@@ -58,14 +58,14 @@ const AppNotificationCenter = ({
             <button
               type="button"
               onClick={onMarkAllRead}
-              className="self-end text-sm text-blue-600 hover:underline"
+              className="self-end text-sm text-blue-600 dark:text-blue-400 hover:underline"
             >
               Tandai semua dibaca
             </button>
           )}
 
           {items.length === 0 && (
-            <p className="py-6 text-center text-sm text-gray-500">{emptyText}</p>
+            <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">{emptyText}</p>
           )}
 
           <ul className="flex max-h-80 flex-col overflow-y-auto">
@@ -74,17 +74,17 @@ const AppNotificationCenter = ({
                 <button
                   type="button"
                   onClick={() => onItemClick?.(item.id)}
-                  className={`flex w-full gap-3 rounded-lg p-2 text-left hover:bg-gray-100 ${
-                    item.read ? "" : "bg-blue-50/60"
+                  className={`flex w-full gap-3 rounded-lg p-2 text-left hover:bg-gray-100 dark:hover:bg-white/10 ${
+                    item.read ? "" : "bg-blue-50/60 dark:bg-blue-500/10"
                   }`}
                 >
                   {item.icon && <span className="mt-0.5 inline-flex shrink-0">{item.icon}</span>}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={`truncate text-sm ${item.read ? "text-gray-600" : "font-medium text-gray-900"}`}>
+                    <span className={`truncate text-sm ${item.read ? "text-gray-600 dark:text-gray-400" : "font-medium text-gray-900 dark:text-gray-100"}`}>
                       {item.title}
                     </span>
                     {item.description && (
-                      <span className="text-xs text-gray-500">{item.description}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{item.description}</span>
                     )}
                     {item.time && <span className="text-xs text-gray-400">{item.time}</span>}
                   </span>

@@ -84,7 +84,7 @@ const DocMiscTextTruncate = () => {
         code={`<BaseTextTruncate lines={1} showTooltip={false}>{text}</BaseTextTruncate>`}
       >
         <DocPropsTable caption="Props BaseTextTruncate" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Ukurannya dihitung ulang saat lebar kontainer berubah.</li>
           <li>Pembaca layar tetap membaca teks lengkap walaupun tampilannya terpotong.</li>
           <li>

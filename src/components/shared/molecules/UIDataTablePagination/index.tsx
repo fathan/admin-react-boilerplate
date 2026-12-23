@@ -25,13 +25,13 @@ function UIDataTablePagination<TData>({
   const to = Math.min((pageIndex + 1) * pageSize, totalCount);
 
   return (
-    <div className="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-gray-100">
+    <div className="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-gray-100 dark:border-white/10">
       {/* Range info */}
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         Showing{" "}
-        <span className="font-medium text-gray-700">{from}–{to}</span>{" "}
+        <span className="font-medium text-gray-700 dark:text-gray-300">{from}–{to}</span>{" "}
         of{" "}
-        <span className="font-medium text-gray-700">{totalCount}</span>{" "}
+        <span className="font-medium text-gray-700 dark:text-gray-300">{totalCount}</span>{" "}
         results
       </p>
 

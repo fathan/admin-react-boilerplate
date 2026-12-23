@@ -101,7 +101,7 @@ type SelectFieldProps = {
 };
 
 const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => (
-  <label className="flex flex-col gap-1 text-xs text-gray-500">
+  <label className="flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400">
     {label}
     <NativeSelect.Root size="sm">
       <NativeSelect.Field value={value} onChange={(event) => onChange(event.target.value)}>
@@ -160,7 +160,7 @@ const InteractiveListExample = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <label className="col-span-2 flex flex-col gap-1 text-xs text-gray-500 md:col-span-1">
+        <label className="col-span-2 flex flex-col gap-1 text-xs text-gray-500 dark:text-gray-400 md:col-span-1">
           Cari nama/email
           <Input
             placeholder="mis. budi"
@@ -227,7 +227,7 @@ const InteractiveListExample = () => {
         emptyText="Ubah halaman, pencarian, filter, atau urutan untuk melihat request-nya."
         entries={entries}
       />
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-gray-500 dark:text-gray-400">
         Kembali ke halaman yang baru dibuka dalam 30 detik tidak menambah request baru: datanya diambil dari cache
         (staleTime).
       </p>
@@ -248,11 +248,11 @@ const ToListParamsExample = () => {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">ServerSideParams (state tabel)</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">ServerSideParams (state tabel)</span>
         <pre className="overflow-x-auto rounded-lg bg-gray-50 p-3 text-xs dark:bg-white/5">{JSON.stringify(params, null, 2)}</pre>
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">toListParams(params) → query API</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">toListParams(params) → query API</span>
         <pre className="overflow-x-auto rounded-lg bg-gray-50 p-3 text-xs dark:bg-white/5">
           {JSON.stringify(toListParams(params), null, 2)}
         </pre>

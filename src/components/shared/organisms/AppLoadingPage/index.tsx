@@ -66,7 +66,7 @@ const AppLoadingPage = ({
   return (
     <div
       className={`flex flex-col items-center justify-center gap-6 px-6 text-center ${
-        isFullScreen ? "fixed inset-0 z-[1500] bg-gray-50 dark:bg-[#12110e]" : "min-h-80 w-full py-10"
+        isFullScreen ? "fixed inset-0 z-[1500] bg-gray-50 dark:bg-dark-page" : "min-h-80 w-full py-10"
       } ${className}`}
     >
       <div className="loading-page-content flex flex-col items-center gap-6" style={{ animationDelay: `${delay}ms` }}>

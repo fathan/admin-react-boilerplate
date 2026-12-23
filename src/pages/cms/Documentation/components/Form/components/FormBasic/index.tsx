@@ -148,7 +148,7 @@ const { register, control, handleSubmit, reset, formState: { errors, isSubmittin
             <div>
               <BaseCheckbox name="agree" control={control} labelSecondary="Saya menyetujui syarat dan ketentuan" />
               {errors.agree && (
-                <Text color="red.500" fontSize="sm" mt={1}>
+                <Text color="fg.error" fontSize="sm" mt={1}>
                   {errors.agree.message}
                 </Text>
               )}
@@ -196,7 +196,7 @@ export const formSchema = z.object({
 
 export type FormSchemaType = z.infer<typeof formSchema>;`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Validasi berjalan saat submit, lalu ulang setiap field berubah (mode default React Hook Form).</li>
           <li>Pesan error dari zod langsung dipakai sebagai <code>error</code> di UIFormField.</li>
           <li>Field angka wajib memakai <code>valueAsNumber</code> agar tipe cocok dengan skema.</li>
@@ -219,7 +219,7 @@ export type FormSchemaType = z.infer<typeof formSchema>;`}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b text-gray-500">
+              <tr className="border-b text-gray-500 dark:text-gray-400">
                 <th className="py-2 pr-4 font-medium">Komponen</th>
                 <th className="py-2 pr-4 font-medium">Binding</th>
                 <th className="py-2 font-medium">Catatan</th>
@@ -234,7 +234,7 @@ export type FormSchemaType = z.infer<typeof formSchema>;`}
                   <td className="py-2 pr-4">
                     <code className="text-xs">{row.binding}</code>
                   </td>
-                  <td className="py-2 text-gray-600">{row.note}</td>
+                  <td className="py-2 text-gray-600 dark:text-gray-400">{row.note}</td>
                 </tr>
               ))}
             </tbody>

@@ -108,7 +108,7 @@ export default function DocFormComplex() {
           </Tabs.Root>
 
           {submit.isError && (
-            <Text color="red.500" fontSize="sm" mt={4}>
+            <Text color="fg.error" fontSize="sm" mt={4}>
               {(submit.error as any)?.message ?? "Terjadi kesalahan saat mengirim data"}
             </Text>
           )}

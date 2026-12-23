@@ -21,15 +21,15 @@ const DocOtherHoverCard = () => {
   <p>Admin, Jakarta</p>
 </UIHoverCard>`}
       >
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-gray-400">
           Arahkan kursor ke nama user:{" "}
           <UIHoverCard trigger={<Button variant="plain" size="xs" px="1">Budi Santoso</Button>} placement="bottom">
             <div className="flex gap-3">
               <BaseAvatar name="Budi Santoso" size="md" />
               <div className="flex flex-col gap-1 text-sm">
-                <span className="font-semibold text-gray-900">Budi Santoso</span>
-                <span className="text-gray-600">Admin, Jakarta</span>
-                <span className="text-gray-500">Bergabung sejak Jan 2025</span>
+                <span className="font-semibold text-gray-900 dark:text-gray-100">Budi Santoso</span>
+                <span className="text-gray-600 dark:text-gray-400">Admin, Jakarta</span>
+                <span className="text-gray-500 dark:text-gray-400">Bergabung sejak Jan 2025</span>
               </div>
             </div>
           </UIHoverCard>
@@ -71,7 +71,7 @@ const DocOtherHoverCard = () => {
   width?: string;
 }`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>trigger</code> harus berupa elemen yang menerima ref, seperti tombol atau span.</li>
           <li>Kartu hover tidak cocok untuk aksi penting, karena pengguna perangkat sentuh tidak bisa melakukan hover.</li>
         </ul>

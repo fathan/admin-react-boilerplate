@@ -6,6 +6,8 @@ type AuthState = {
   token: string | null;
   user: AuthUser | null;
   setAuth: (token: string, user: AuthUser) => void;
+  /** Perbarui data user yang sedang login, mis. setelah profilnya diubah. */
+  setUser: (user: AuthUser) => void;
   logout: () => void;
 };
 
@@ -20,6 +22,8 @@ export const useAuthStore = create<AuthState>()(
           token,
           user,
         }),
+
+      setUser: (user) => set({ user }),
 
       logout: () =>
         set({

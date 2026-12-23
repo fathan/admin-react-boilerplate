@@ -35,7 +35,7 @@ const UIAccordionHeader = ({
   const icon = (
     <ChevronDown
       aria-hidden="true"
-      className={`h-4 w-4 shrink-0 text-gray-500 transition-transform duration-200 ${
+      className={`h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
         isOpen ? "rotate-180" : ""
       }`}
     />
@@ -49,7 +49,7 @@ const UIAccordionHeader = ({
       aria-controls={panelId}
       disabled={disabled}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 text-left font-medium text-gray-800 outline-none transition-colors hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${sizeClass[size]}`}
+      className={`flex w-full items-center gap-3 text-left font-medium text-gray-800 dark:text-gray-100 outline-none transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${sizeClass[size]}`}
     >
       {iconPosition === "start" && icon}
       <span className="flex-1">{children}</span>

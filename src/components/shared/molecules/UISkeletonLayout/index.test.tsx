@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 import BaseSkeleton from "@/components/shared/atoms/BaseSkeleton";
 import { renderWithProviders } from "@/test/test-utils";
 import UISkeletonLayout, { type SkeletonLayoutVariant } from ".";
+import { DEFAULT_COUNT } from "./layouts";
 
-const VARIANTS: SkeletonLayoutVariant[] = ["list", "card", "table", "form", "profile", "stats", "article", "chat"];
+const VARIANTS = Object.keys(DEFAULT_COUNT) as SkeletonLayoutVariant[];
 const countSkeletons = () => document.querySelectorAll(".chakra-skeleton").length;
 
 describe("UISkeletonLayout", () => {
@@ -38,5 +39,18 @@ describe("BaseSkeleton around content", () => {
 
     rerender(<BaseSkeleton isLoading={false}>{content}</BaseSkeleton>);
     expect(screen.getByRole("button", { name: "Bayar" })).toBeInTheDocument();
+  });
+
+  it("can shorten the last line and keep an aspect ratio", () => {
+    renderWithProviders(
+      <>
+        <BaseSkeleton lines={2} lastLineWidth="25%" />
+        <BaseSkeleton variant="rect" aspectRatio={2} />
+      </>
+    );
+    expect(countSkeletons()).toBe(3);
+    const [, last, image] = document.querySelectorAll(".chakra-skeleton");
+    expect(last).toHaveStyle({ width: "25%" });
+    expect(image).toHaveStyle({ aspectRatio: "2" });
   });
 });

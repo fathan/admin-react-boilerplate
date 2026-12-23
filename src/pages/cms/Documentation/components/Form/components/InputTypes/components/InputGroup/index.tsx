@@ -71,7 +71,7 @@ const DocInputInputGroup = () => {
   registration?: UseFormRegisterReturn;
 };`}
       >
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li><code>name</code> wajib diisi.</li>
           <li><code>groupProps</code> mengatur wrapper, misalnya <code>maxW</code> atau <code>width</code>.</li>
           <li>Prop input lain dari Chakra seperti <code>type</code> dan <code>placeholder</code> diteruskan ke input.</li>

@@ -129,7 +129,7 @@ const AppCalendar = ({
         <button
           type="button"
           onClick={() => setViewMonth(startOfMonth(new Date()))}
-          className="text-sm text-blue-600 hover:underline"
+          className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
         >
           Hari ini
         </button>
@@ -137,7 +137,7 @@ const AppCalendar = ({
 
       <div role="grid" aria-label={monthLabel} className="grid grid-cols-7 gap-1">
         {weekdayLabels.map((day) => (
-          <div key={day.toISOString()} role="columnheader" className="py-1 text-center text-xs font-medium text-gray-500">
+          <div key={day.toISOString()} role="columnheader" className="py-1 text-center text-xs font-medium text-gray-500 dark:text-gray-400">
             {format(day, "EEE", { locale })}
           </div>
         ))}

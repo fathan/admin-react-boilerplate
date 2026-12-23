@@ -15,7 +15,7 @@ const itemClass: Record<AccordionVariant, string> = {
   default: "",
   separated: "border rounded-lg overflow-hidden",
   ghost: "",
-  filled: "bg-gray-100 border-b last:border-b-0",
+  filled: "bg-gray-100 dark:bg-white/10 border-b last:border-b-0",
   flat: "",
 }
 
@@ -44,7 +44,7 @@ function AppAccordionItem({
     }
   })
 
-  const filledOpen = variant === "filled" && open ? "bg-white" : ""
+  const filledOpen = variant === "filled" && open ? "bg-white dark:bg-dark-surface" : ""
 
   return (
     <div

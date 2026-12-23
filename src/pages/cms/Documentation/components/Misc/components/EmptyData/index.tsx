@@ -95,7 +95,7 @@ import BaseEmptyData from "@/components/shared/atoms/BaseEmptyData";
   </tbody>
 </table>`}
       >
-        <div className="overflow-x-auto rounded-lg border border-gray-200">
+        <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-white/10">
           <table className="w-full text-sm">
             <tbody>
               <BaseEmptyData tableMode colSpan={4} />
@@ -115,7 +115,7 @@ import BaseEmptyData from "@/components/shared/atoms/BaseEmptyData";
   <BaseEmptyData fullHeight icon={Inbox} title="Kosong" />
 </div>`}
       >
-        <div className="h-64 rounded-lg border border-dashed border-gray-300">
+        <div className="h-64 rounded-lg border border-dashed border-gray-300 dark:border-white/20">
           <BaseEmptyData fullHeight icon={Inbox} title="Kosong" />
         </div>
       </DocExample>

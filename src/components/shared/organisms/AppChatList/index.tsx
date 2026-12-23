@@ -497,7 +497,7 @@ const AppChatList = ({
   return (
     <section
       aria-label={title}
-      className={`flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-[#12110e] ${className}`}
+      className={`flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/10 dark:bg-dark-surface ${className}`}
     >
       {renderHeader()}
       <span role="status" className="sr-only">

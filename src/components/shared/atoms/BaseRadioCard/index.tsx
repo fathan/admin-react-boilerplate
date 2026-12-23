@@ -51,7 +51,7 @@ const BaseRadioCard: React.FC<BaseRadioCardProps> = ({
             </RadioCard.ItemText>
 
             {description && (
-              <RadioCard.ItemDescription fontSize="sm" color="gray.500">
+              <RadioCard.ItemDescription fontSize="sm" color="fg.muted">
                 {description}
               </RadioCard.ItemDescription>
             )}

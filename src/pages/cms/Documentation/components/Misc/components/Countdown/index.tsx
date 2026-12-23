@@ -48,7 +48,7 @@ const ResendOtpExample = () => {
 
   return (
     <div className="flex flex-col items-start gap-2 text-sm">
-      <span className="text-gray-500">Kode dikirim {sentCount} kali ke 0812-xxxx-7890.</span>
+      <span className="text-gray-500 dark:text-gray-400">Kode dikirim {sentCount} kali ke 0812-xxxx-7890.</span>
       <BaseButton
         size="sm"
         variant="outline"
@@ -279,7 +279,7 @@ const { isComplete, remainingMs, start } = useCountdown({ duration: 30 });
           <BaseButton size="sm" variant="outline" onClick={() => setShortKey((key) => key + 1)}>
             Ulangi
           </BaseButton>
-          <span className="text-sm text-gray-500">onComplete dipanggil {completedCount} kali</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400">onComplete dipanggil {completedCount} kali</span>
         </div>
       </DocExample>
 
@@ -315,7 +315,7 @@ const { isComplete, remainingMs, start } = useCountdown({ duration: 30 });
       >
         <DocPropsTable caption="Props BaseCountdown" rows={PROPS_ROWS} />
         <DocPropsTable caption="Hasil useCountdown" rows={HOOK_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>
             Detik dibulatkan ke atas: "0:01" tampil sampai waktunya benar-benar habis, lalu "0:00" bersamaan dengan{" "}
             <code>onComplete</code>.

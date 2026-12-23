@@ -19,7 +19,7 @@ const UIQuickAction = ({ icon, label, onClick }: UIQuickActionProps) => {
       onClick={onClick}
       className="flex items-center gap-2 p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 transition-colors text-left"
     >
-      <BaseIcon icon={icon} size={20} className="text-gray-600" />
+      <BaseIcon icon={icon} size={20} className="text-gray-600 dark:text-gray-400" />
       <BaseText>{label}</BaseText>
     </button>
   );

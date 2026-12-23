@@ -47,11 +47,11 @@ const AppSidebar = ({
   return (
     <aside
       aria-label="Sidebar"
-      className={`flex flex-col h-full bg-white border-r border-gray-200 transition-[width] duration-200 ${
+      className={`flex flex-col h-full bg-white dark:bg-dark-surface border-r border-gray-200 dark:border-white/10 transition-[width] duration-200 ${
         collapsed ? "w-16" : "w-64"
       } ${className}`}
     >
-      <div className="flex items-center justify-between gap-2 px-3 h-16 border-b border-gray-200">
+      <div className="flex items-center justify-between gap-2 px-3 h-16 border-b border-gray-200 dark:border-white/10">
         <div className="min-w-0 overflow-hidden">{!collapsed && header}</div>
         {onCollapsedChange && (
           <BaseIconButton
@@ -82,8 +82,8 @@ const AppSidebar = ({
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                     isActive
-                      ? "bg-blue-50 text-blue-700 font-medium"
-                      : "text-gray-700 hover:bg-gray-100"
+                      ? "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-medium"
+                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10"
                   } ${collapsed ? "justify-center" : ""}`
                 }
               >
@@ -97,7 +97,7 @@ const AppSidebar = ({
       </nav>
 
       {footer && !collapsed && (
-        <div className="border-t border-gray-200 p-3">{footer}</div>
+        <div className="border-t border-gray-200 dark:border-white/10 p-3">{footer}</div>
       )}
     </aside>
   );

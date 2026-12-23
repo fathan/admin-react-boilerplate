@@ -127,7 +127,7 @@ const DocOtherCarousel = () => {
         <UICarousel ariaLabel="Promo terkontrol" page={page} onPageChange={setPage} loop>
           {banners}
         </UICarousel>
-        <Text fontSize="sm" color="gray.500">
+        <Text fontSize="sm" color="fg.muted">
           Halaman {page + 1} dari {BANNERS.length}
         </Text>
       </DocExample>
@@ -138,7 +138,7 @@ const DocOtherCarousel = () => {
         code={`<UICarousel ariaLabel="Galeri" showIndicators={false} spacing="8px">...</UICarousel>`}
       >
         <DocPropsTable caption="Props UICarousel" rows={PROPS_ROWS} />
-        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
           <li>Jangan taruh informasi penting hanya di slide kedua dan seterusnya, karena bisa terlewat.</li>
           <li>
             Untuk melihat gambar dalam ukuran besar, pakai <code>AppImageGallery</code>.

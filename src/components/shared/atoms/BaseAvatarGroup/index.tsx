@@ -37,7 +37,7 @@ const BaseAvatarGroup = ({ users, max = 3, size = "md", className = "" }: BaseAv
       {visible.map((user, index) => (
         <div
           key={`${user.name}-${index}`}
-          className={`rounded-full ring-2 ring-white ${index > 0 ? "-ml-2" : ""}`}
+          className={`rounded-full ring-2 ring-white dark:ring-dark-surface ${index > 0 ? "-ml-2" : ""}`}
         >
           <BaseAvatar name={user.name} src={user.src} size={size} />
         </div>
@@ -45,7 +45,7 @@ const BaseAvatarGroup = ({ users, max = 3, size = "md", className = "" }: BaseAv
       {overflow > 0 && (
         <div
           aria-label={`${overflow} lainnya`}
-          className={`-ml-2 rounded-full ring-2 ring-white bg-gray-200 text-gray-700 font-medium inline-flex items-center justify-center ${overflowSizeClass[size]}`}
+          className={`-ml-2 rounded-full ring-2 ring-white dark:ring-dark-surface bg-gray-200 dark:bg-white/10 text-gray-700 dark:text-gray-300 font-medium inline-flex items-center justify-center ${overflowSizeClass[size]}`}
         >
           +{overflow}
         </div>

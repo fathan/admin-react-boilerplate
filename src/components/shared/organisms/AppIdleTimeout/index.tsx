@@ -93,7 +93,7 @@ const AppIdleTimeout = ({
       }
     >
       <Flex direction="column" align="center" gap={3} textAlign="center">
-        <BaseText display="block" fontSize="sm" color="gray.500">
+        <BaseText display="block" fontSize="sm" color="fg.muted">
           {description}
         </BaseText>
         {idleAt !== null && (

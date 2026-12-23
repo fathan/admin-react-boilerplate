@@ -21,7 +21,7 @@ export default function CmsLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50 dark:bg-[#12110e]">
+    <div className="flex min-h-screen bg-gray-50 dark:bg-dark-page">
       <a
         href="#main-content"
         onClick={skipToContent}
