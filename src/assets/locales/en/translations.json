@@ -33,6 +33,147 @@
     "hello": "Hello, {{name}}!",
     "welcome": "Welcome back, {{name}}!"
   },
+  "appearance": {
+    "open": "Appearance settings",
+    "title": "Customize",
+    "description": "Changes are saved in your browser",
+    "color_mode": "Color mode",
+    "modes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "accent_color": "Accent color",
+    "colors": {
+      "blue": "Blue",
+      "green": "Green",
+      "purple": "Purple",
+      "orange": "Orange",
+      "pink": "Pink",
+      "black": "Black",
+      "teal": "Teal",
+      "fuchsia": "Fuchsia",
+      "cocoa": "Cocoa"
+    },
+    "sidebar": "Sidebar",
+    "sidebars": {
+      "light": "Light",
+      "dark": "Dark",
+      "brand": "Brand"
+    },
+    "collapsed": "Collapsed (icon rail)",
+    "content_width": "Content width",
+    "widths": {
+      "fluid": "Fluid",
+      "boxed": "Boxed"
+    },
+    "direction": "Direction",
+    "reset": "Reset to defaults",
+    "preset": "Preset",
+    "presets": {
+      "classic": "Classic",
+      "forest": "Forest",
+      "sunset": "Sunset",
+      "midnight": "Midnight",
+      "ocean": "Ocean",
+      "mono": "Mono"
+    }
+  },
+  "dashboard": {
+    "range": "Time range",
+    "days": "{{count}} days",
+    "vs_previous": "vs previous",
+    "metrics": {
+      "visitors": "Visitors",
+      "page_views": "Page views",
+      "new_users": "New users",
+      "comments": "Comments"
+    },
+    "visitors_per_day": "Visitors per day",
+    "this_period": "This period",
+    "previous_period": "Previous period",
+    "date": "Date",
+    "show_table": "Table",
+    "show_chart": "Chart",
+    "traffic_sources": "Traffic sources",
+    "sources": {
+      "search": "Search engines",
+      "direct": "Direct",
+      "social": "Social media",
+      "referral": "Other sites"
+    },
+    "recent_activity": "Recent activity",
+    "activity": {
+      "edited": "edited",
+      "created": "created",
+      "published": "published"
+    },
+    "quick_actions": "Quick actions",
+    "actions": {
+      "new_page": "New page",
+      "new_post": "New post",
+      "manage_users": "Manage users",
+      "documentation": "Documentation"
+    },
+    "customize": "Arrange",
+    "done": "Done",
+    "customize_hint": "Drag a handle to move a widget, or hide the ones you don't need. Changes are saved in your browser.",
+    "reset": "Reset",
+    "hidden": "Hidden:",
+    "move": "Move {{name}}",
+    "hide": "Hide {{name}}",
+    "show": "Show {{name}}",
+    "all_hidden": "All widgets are hidden.",
+    "dnd": {
+      "instructions": "To move a widget, press Space or Enter, use the arrow keys, then press Space or Enter again. Press Escape to cancel.",
+      "picked": "Picked up {{name}}.",
+      "over": "{{name}} is over {{target}}.",
+      "dropped": "{{name}} was dropped on {{target}}.",
+      "cancelled": "Moving {{name}} was cancelled."
+    }
+  },
+  "commands": {
+    "placeholder": "Search menu or type a command",
+    "empty": "Nothing found. Try another word.",
+    "actions": "Actions",
+    "account": "Account",
+    "new_post": "Create a new post",
+    "new_page": "Create a new page",
+    "mode_light": "Switch to light mode",
+    "mode_dark": "Switch to dark mode",
+    "mode_system": "Follow the device color mode",
+    "preset": "Use the {{name}} theme",
+    "appearance": "Open appearance settings",
+    "language": "Change language to {{name}}"
+  },
+  "tour": {
+    "start": "Take a tour",
+    "next": "Next",
+    "previous": "Back",
+    "finish": "Done",
+    "close": "Close tour",
+    "progress": "{{current}} of {{total}}",
+    "welcome": {
+      "title": "Welcome!",
+      "description": "Let's take a quick look at the main parts of this app. It takes less than a minute."
+    },
+    "menu": {
+      "title": "Main menu",
+      "description": "Every page is here. The menu only shows what your role may open."
+    },
+    "search": {
+      "title": "Search and commands",
+      "description": "Press Ctrl+K (⌘K on Mac) to jump to a page or run a command, such as switching to dark mode."
+    },
+    "appearance": {
+      "title": "Make it yours",
+      "description": "Pick a theme preset, or set the colors, sidebar, and layout yourself."
+    },
+    "dashboard": {
+      "title": "Arrange your dashboard",
+      "description": "Move the widgets and hide the ones you don't need."
+    }
+  },
   "demo": {
     "order_status": "Order received",
     "order_status_paid": "Order paid",

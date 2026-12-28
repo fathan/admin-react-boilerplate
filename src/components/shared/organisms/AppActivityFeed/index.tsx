@@ -10,7 +10,7 @@ export interface ActivityItem {
   action: string;
   /** Object of the action, e.g. "Home Page". */
   target: string;
-  time: string;
+  time: ReactNode;
 }
 
 export interface AppActivityFeedProps {

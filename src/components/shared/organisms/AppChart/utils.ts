@@ -28,6 +28,8 @@ export interface AppChartSeries {
   color?: string;
   /** Jenis khusus untuk series ini, mis. garis target di atas grafik batang. */
   type?: "line" | "bar";
+  /** Garis putus-putus, mis. untuk target atau periode pembanding. Default: `false`. */
+  isDashed?: boolean;
 }
 
 export interface AppChartPieSlice {
@@ -110,7 +112,8 @@ const buildData = (props: AppChartConfigProps): ChartData => {
     labels,
     datasets: series.map((item, index) => {
       const color = item.color ?? paletteColor(index);
-      const isFilled = type === "area" || type === "radar";
+      // Series dengan jenis sendiri, mis. garis pembanding di grafik area, tidak diarsir
+      const isFilled = !item.type && (type === "area" || type === "radar");
       return {
         ...(item.type && { type: item.type }),
         label: item.name,
@@ -121,7 +124,7 @@ const buildData = (props: AppChartConfigProps): ChartData => {
         order: (item.type ?? type) === "bar" ? 1 : 0,
         ...((item.type ?? type) === "bar"
           ? { borderRadius: 4 }
-          : { borderWidth: 2, fill: isFilled, tension: isSmooth ? 0.4 : 0 }),
+          : { borderWidth: 2, fill: isFilled, tension: isSmooth ? 0.4 : 0, ...(item.isDashed && { borderDash: [6, 4] }) }),
       };
     }),
   };

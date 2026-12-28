@@ -1,11 +1,14 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import "@/i18n/config";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ModalProvider } from "@/providers/modal.providers";
 import { useAppStore } from "@/stores/appStore";
 import { useAuthStore } from "@/stores/authStore";
+import { useTourStore } from "@/stores/tourStore";
 import { renderWithProviders } from "@/test/test-utils";
 import CmsLayout from "./CmsLayout";
 import ErrorPage from "./ErrorPage";
@@ -46,7 +49,8 @@ const open = (path: string) => {
 };
 
 beforeEach(() => {
-  useAppStore.setState({ isMobileMenuOpen: false });
+  useAppStore.setState({ isMobileMenuOpen: false, isAppearanceOpen: false });
+  useTourStore.setState({ isOpen: false, seenBy: [1, 2, 3] });
   useAuthStore.getState().setAuth("token", { id: 1, name: "User", email: "user@example.com", role: "superadmin" });
 });
 
@@ -165,6 +169,73 @@ describe("header", () => {
   });
 });
 
+describe("commands", () => {
+  const run = async (query: string) => {
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    await userEvent.type(await screen.findByRole("combobox"), `${query}{Enter}`);
+  };
+
+  it("opens the appearance settings", async () => {
+    open("/dashboard");
+
+    await run("appearance settings");
+
+    expect(await screen.findByRole("dialog", { name: "Customize" })).toBeInTheDocument();
+  });
+
+  it("applies a theme preset", async () => {
+    open("/dashboard");
+
+    await run("forest");
+
+    expect(useAppStore.getState()).toMatchObject({ themeColor: "green", sidebarStyle: "brand" });
+    act(() => useAppStore.getState().resetAppearance());
+  });
+
+  it("asks before logging out", async () => {
+    open("/dashboard");
+
+    await run("logout");
+
+    expect(await screen.findByText("Are you sure you want to logout?")).toBeInTheDocument();
+    expect(useAuthStore.getState().token).toBe("token");
+  });
+
+  it("only offers what the role may create", async () => {
+    useAuthStore.getState().setAuth("token", { id: 2, name: "Tamu", email: "tamu@example.com", role: "viewer" });
+    open("/dashboard");
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+
+    const results = within(await screen.findByRole("listbox"));
+    expect(results.queryByText("Create a new post")).not.toBeInTheDocument();
+    expect(results.getByText("Take a tour")).toBeInTheDocument();
+  });
+});
+
+describe("welcome tour", () => {
+  it("starts by itself once for each user", async () => {
+    useTourStore.setState({ seenBy: [] });
+    open("/dashboard");
+
+    expect(await screen.findByText("Welcome!")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Close tour" }));
+
+    await waitFor(() => expect(screen.queryByText("Welcome!")).not.toBeInTheDocument());
+    expect(useTourStore.getState().seenBy).toEqual([1]);
+  });
+
+  it("stays closed for a user who has seen it, and can be started again", async () => {
+    open("/dashboard");
+    expect(screen.queryByText("Welcome!")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Account menu for User" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Take a tour" }));
+
+    expect(await screen.findByText("Welcome!")).toBeInTheDocument();
+  });
+});
+
 describe("skip link", () => {
   it("moves the focus past the menu to the content", async () => {
     open("/dashboard");
@@ -172,6 +243,18 @@ describe("skip link", () => {
     await userEvent.click(screen.getByRole("link", { name: "Skip to content" }));
 
     expect(screen.getByRole("main")).toHaveFocus();
+  });
+});
+
+describe("content width", () => {
+  it("is limited only when boxed", () => {
+    open("/dashboard");
+    expect(screen.getByRole("main")).not.toHaveClass("max-w-5xl");
+
+    act(() => useAppStore.getState().setAppearance({ contentWidth: "boxed" }));
+    expect(screen.getByRole("main")).toHaveClass("max-w-5xl");
+
+    act(() => useAppStore.getState().resetAppearance());
   });
 });
 

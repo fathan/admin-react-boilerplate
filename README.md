@@ -92,15 +92,32 @@ atau token Chakra `fg.muted` dan `border`. Hindari `color="gray.500"`, karena wa
 
 ## Warna tema
 
-Tombol pengaturan di header membuka drawer Appearance: warna tema, mode gelap, dan reset. Pilihan warnanya tersimpan di
-`localStorage` lewat `useAppStore`.
+Tombol pengaturan di header membuka drawer untuk mode warna, warna aksen, gaya sidebar, lebar konten, arah tulisan, dan
+reset. Pilihannya tersimpan di `localStorage` lewat `useAppStore` (mode warna lewat `next-themes`). Daftar pilihan dan
+nilai bawaannya ada di `src/config/appearance.ts`.
 
 - Untuk warna utama pakai `primary-*` di Tailwind dan `colorPalette="primary"` di Chakra. Keduanya, juga
   `digital-blue-*`, ikut berganti bersama tema.
 - `blue-*` dan `colorPalette="blue"` selalu biru, untuk yang memang berarti biru, misalnya status info.
-- Halaman dan sidebar CMS memakai `bg-cms-page` dan kelas `sidebar-*`. Tema Default putih (`src/styles/index.css`),
-  tema lain berwarna. Kuat warnanya diatur di bagian bawah `src/styles/theme-colors.css`.
-- Menambah warna: isi skalanya di `src/styles/theme-colors.css`, lalu daftarkan di `src/config/themeColors.ts`.
+- Halaman dan sidebar CMS memakai `bg-cms-page` dan kelas `sidebar-*`. Sidebar Light diatur di
+  `src/styles/index.css`; Dark dan Brand di bagian bawah `src/styles/theme-colors.css`. Brand juga memberi rona pada halaman.
+- Menambah warna: isi skalanya di `src/styles/theme-colors.css`, lalu daftarkan di `src/config/themeColors.ts` dan
+  beri nama di `appearance.colors` pada `src/assets/locales`.
+- Preset tema ada di `THEME_PRESETS` (`src/config/appearance.ts`), dengan nama di `appearance.presets` pada
+  `src/assets/locales`.
+
+### Arah tulisan (RTL)
+
+`scripts/postcss-logical.mjs` mengubah kelas kiri/kanan Tailwind menjadi awal/akhir saat build, jadi `ml-2` atau `left-0`
+otomatis tercermin di RTL. Nilai `50%` (`left-1/2`) tidak diubah. Untuk Chakra dan `style`, pakai properti logis
+(`ms`, `insetEnd`, `insetInlineStart`), karena keduanya tidak melewati PostCSS.
+
+## Tur, perintah, dan susunan dashboard
+
+- **Tur perkenalan** (`src/components/layouts/WelcomeTour.tsx`) muncul sekali per user, lalu bisa diulang dari menu akun.
+  Elemen yang disorot ditandai `data-tour`.
+- **Perintah Ctrl+K** ditulis di `src/components/layouts/Header/useAppCommands.tsx`.
+- **Widget dashboard**: daftar dan urutan bawaannya di `src/pages/cms/Dashboard/layoutStore.ts`, isinya di `index.tsx`.
 
 ## Build Production
 

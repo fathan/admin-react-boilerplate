@@ -206,7 +206,7 @@ const BaseNpwpInput = forwardRef<HTMLInputElement, BaseNpwpInputProps>(function 
                   size="2xs"
                   variant="outline"
                   colorPalette="red"
-                  ml={1}
+                  ms={1}
                   onClick={() => update(`0${current}`, 16)}
                 >
                   Tambahkan 0 di depan

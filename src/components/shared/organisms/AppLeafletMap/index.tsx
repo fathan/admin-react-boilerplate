@@ -118,7 +118,9 @@ const AppLeafletMap = ({
   }, [map, hasScrollZoom]);
 
   return (
+    // Leaflet tidak mendukung RTL
     <div
+      dir="ltr"
       className={`app-leaflet relative isolate w-full overflow-hidden rounded-lg border border-gray-200 dark:border-white/10 ${className}`}
       style={{ height }}
     >

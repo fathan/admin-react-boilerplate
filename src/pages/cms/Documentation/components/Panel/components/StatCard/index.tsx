@@ -60,7 +60,22 @@ import UIStatCard from "@/components/shared/molecules/UIStatCard";
       </DocExample>
 
       <DocExample
-        title="4. Props"
+        title="4. Garis tren"
+        description={
+          <>
+            <code>trend</code> menggambar garis kecil dari nilai terlama ke terbaru, dengan warna aksen aplikasi. Data yang
+            panjang diringkas menjadi 12 titik.
+          </>
+        }
+        code={`<UIStatCard icon={Users} label="Pengunjung" value="2,310" change={12} trend={[210, 260, 240, 310, 380, 420, 490]} />`}
+      >
+        <div className="max-w-xs">
+          <UIStatCard icon={Users} label="Pengunjung" value="2,310" change={12} trend={[210, 260, 240, 310, 380, 420, 490]} />
+        </div>
+      </DocExample>
+
+      <DocExample
+        title="5. Props"
         description="Ringkasan props UIStatCard."
         code={`interface UIStatCardProps {
   icon: ElementType;
@@ -68,6 +83,7 @@ import UIStatCard from "@/components/shared/molecules/UIStatCard";
   value: string | number;
   change?: number;        // persen, positif hijau, negatif merah
   changeLabel?: string;   // teks setelah nilai perubahan
+  trend?: number[];       // nilai terlama ke terbaru, untuk garis kecil
 }`}
       >
         <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">

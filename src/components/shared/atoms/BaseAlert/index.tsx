@@ -86,7 +86,7 @@ const BaseAlert: FC<BaseAlertProps> = ({
       {closable && (
         <CloseButton
           position="absolute"
-          right="8px"
+          insetEnd="8px"
           top="8px"
           size="sm"
           aria-label="Tutup alert"

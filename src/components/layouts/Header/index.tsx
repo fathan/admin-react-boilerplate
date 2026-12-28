@@ -1,5 +1,6 @@
 import { Avatar } from "@chakra-ui/react"
-import { ChevronDown, LogOut, Menu, PanelLeft, UserRound } from "lucide-react"
+import { ChevronDown, LogOut, Menu, PanelLeft, Route, UserRound } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
 import UIBreadcrumbs from "@/components/shared/molecules/UIBreadcrumbs"
 import UIDropdownMenu from "@/components/shared/molecules/UIDropdownMenu"
@@ -8,6 +9,7 @@ import { useConfirmLogout } from "@/hooks/shared/useConfirmLogout"
 import { useIsScrolled } from "@/hooks/shared/useIsScrolled"
 import { useAppStore } from "@/stores/appStore"
 import { useAuthStore } from "@/stores/authStore"
+import { useTourStore } from "@/stores/tourStore"
 import { getRoleLabel } from "@/utils/access.utils"
 import AppearanceSettings from "./AppearanceSettings"
 import MenuSearch from "./MenuSearch"
@@ -26,6 +28,8 @@ const iconButtonClass =
  */
 export default function Header() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const startTour = useTourStore((state) => state.startTour);
   const confirmLogout = useConfirmLogout();
   const pageTitle = useAppStore((state) => state.pageTitle);
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
@@ -47,6 +51,7 @@ export default function Header() {
           type="button"
           onClick={() => setMobileMenuOpen(true)}
           aria-label="Open menu"
+          data-tour="mobile-menu"
           className={`flex lg:hidden ${iconButtonClass}`}
         >
           <Menu className="h-5 w-5" />
@@ -64,8 +69,8 @@ export default function Header() {
 
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold leading-6">{pageTitle}</p>
-          {/* Breadcrumb yang tidak muat memudar di ujung kanan, bukan terpotong */}
-          <div className="overflow-hidden [mask-image:linear-gradient(to_right,black_calc(100%_-_24px),transparent)] [&_ol]:flex-nowrap [&_ol]:whitespace-nowrap [&_ol]:text-xs">
+          {/* Breadcrumb yang tidak muat memudar di ujungnya, bukan terpotong */}
+          <div className="overflow-hidden [mask-image:linear-gradient(to_right,black_calc(100%_-_24px),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%_-_24px),transparent)] [&_ol]:flex-nowrap [&_ol]:whitespace-nowrap [&_ol]:text-xs">
             <UIBreadcrumbs separator="/" />
           </div>
         </div>
@@ -112,6 +117,12 @@ export default function Header() {
               label: "My profile",
               icon: <UserRound className="h-4 w-4" />,
               onSelect: () => navigate("/profile"),
+            },
+            {
+              value: "tour",
+              label: t("tour.start"),
+              icon: <Route className="h-4 w-4" />,
+              onSelect: startTour,
             },
             {
               value: "logout",

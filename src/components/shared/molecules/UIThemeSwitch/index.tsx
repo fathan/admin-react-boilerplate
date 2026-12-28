@@ -2,6 +2,8 @@ import { Flex, Switch } from "@chakra-ui/react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 
+import { runThemeTransition } from "@/utils/themeTransition.utils";
+
 /** Molecule: saklar mode terang dan gelap. */
 const UIThemeSwitch = () => {
   // `resolvedTheme`, bukan `theme`: nilai `theme` bisa "system".
@@ -11,7 +13,7 @@ const UIThemeSwitch = () => {
   return (
     <Flex align="center" gap="2">
       {isDark ? <Moon size={16} /> : <Sun size={16} />}
-      <Switch.Root checked={isDark} onCheckedChange={({ checked }) => setTheme(checked ? "dark" : "light")}>
+      <Switch.Root checked={isDark} onCheckedChange={({ checked }) => runThemeTransition(() => setTheme(checked ? "dark" : "light"))}>
         <Switch.HiddenInput aria-label="Dark mode" />
         <Switch.Control />
       </Switch.Root>

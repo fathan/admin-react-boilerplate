@@ -147,3 +147,23 @@ describe("isChartEmpty", () => {
     expect(isChartEmpty({ type: "pie", data: [{ label: "A", value: 1 }] })).toBe(false);
   });
 });
+
+describe("comparison line", () => {
+  it("is dashed and not filled inside an area chart", () => {
+    const { data } = buildChartConfig(
+      {
+        type: "area",
+        labels: ["Sen"],
+        series: [
+          { name: "Ini", values: [1] },
+          { name: "Lalu", values: [2], type: "line", isDashed: true },
+        ],
+      },
+      false
+    );
+
+    expect(data.datasets[0]).toMatchObject({ fill: true });
+    expect(data.datasets[0]).not.toHaveProperty("borderDash");
+    expect(data.datasets[1]).toMatchObject({ fill: false, borderDash: [6, 4] });
+  });
+});

@@ -68,8 +68,8 @@ function UIDataTableRow<TData>({
               style={{
                 width: cell.column.getSize(),
                 position: isPinned ? "sticky" : undefined,
-                left: isPinned === "left" ? `${cell.column.getStart("left")}px` : undefined,
-                right: isPinned === "right" ? `${cell.column.getAfter("right")}px` : undefined,
+                insetInlineStart: isPinned === "left" ? `${cell.column.getStart("left")}px` : undefined,
+                insetInlineEnd: isPinned === "right" ? `${cell.column.getAfter("right")}px` : undefined,
                 zIndex: isPinned ? 1 : undefined,
               }}
               className={`${cell.column.id === "__select__" ? "pl-3" : "px-3"} py-3 text-sm text-gray-700 dark:text-gray-200 whitespace-nowrap ${

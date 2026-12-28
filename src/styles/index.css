@@ -11,7 +11,7 @@
  * (tailwind.config.js), dan Chakra lewat token `bg.*` (components/ui/theme.ts).
  */
 :root {
-  /* Seberapa kuat warna tema mewarnai permukaan gelap. 0% di tema Default; lainnya di theme-colors.css. */
+  /* Seberapa kuat warna tema mewarnai permukaan gelap. 0% kecuali sidebar Brand (theme-colors.css). */
   --theme-tint: rgb(var(--primary-500, 0 102 255));
   --dark-tint: 0%;
 
@@ -21,7 +21,7 @@
   --dark-raised: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #23221d); /* menu, popover, dan kotak lain yang melayang */
   --dark-hover: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #2b2a24); /* baris yang disorot kursor */
 
-  /* Latar halaman CMS, dan seluruh warna sidebar. Tema selain Default menggantinya di theme-colors.css. */
+  /* Latar halaman CMS, dan seluruh warna sidebar. Sidebar Dark dan Brand menggantinya di theme-colors.css. */
   --cms-page: #f9fafb;
   --cms-header: white; /* header saat halaman di-scroll */
   --sidebar-bg: white;
@@ -31,10 +31,10 @@
   --sidebar-text-hover: #111827;
   --sidebar-muted: #6b7280;
   --sidebar-hover: #f3f4f6;
-  --sidebar-current: #e5f0ff;
-  --sidebar-current-text: #0052cc;
-  --sidebar-logo: #0066ff;
-  --sidebar-focus: #0066ff;
+  --sidebar-current: rgb(var(--primary-100, 229 240 255));
+  --sidebar-current-text: rgb(var(--primary-600, 0 82 204));
+  --sidebar-logo: rgb(var(--primary-500, 0 102 255));
+  --sidebar-focus: rgb(var(--primary-500, 0 102 255));
 
   /* Baris tabel terpilih, mode gelap. Solid, karena sel yang menempel mewarisinya dan sel lain lewat di baliknya.
      Untuk warna selain biru, keduanya diganti di theme-colors.css. */
@@ -56,8 +56,8 @@
   --sidebar-text-hover: #f3f4f6;
   --sidebar-muted: #9ca3af;
   --sidebar-hover: rgb(255 255 255 / 0.05);
-  --sidebar-current: rgb(0 102 255 / 0.2);
-  --sidebar-current-text: #66a3ff;
+  --sidebar-current: rgb(var(--primary-500, 0 102 255) / 0.2);
+  --sidebar-current-text: rgb(var(--primary-300, 102 163 255));
 
   --skeleton-color: #37362f;
   --skeleton-shine-color: #4b4a41;
@@ -146,6 +146,24 @@ body {
 /* ------------------------------------------ */
 
 
+/* Pergantian tema menyebar melingkar (utils/themeTransition.utils.ts). Animasi bawaan browser, yaitu memudar, dimatikan. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Halaman tetap bisa diklik selama transisi */
+::view-transition {
+  pointer-events: none;
+}
+
+[data-theme-transition] *,
+[data-theme-transition] *::before,
+[data-theme-transition] *::after {
+  transition: none !important;
+}
+
 /* Indikator pindah halaman. Jeda 150ms supaya tidak berkedip saat halamannya cepat siap. */
 .navigation-progress {
   animation: navigation-progress 1.1s ease-in-out 150ms infinite backwards;
@@ -158,6 +176,30 @@ body {
   to {
     transform: translateX(300%);
   }
+}
+
+[dir="rtl"] .navigation-progress {
+  animation-name: navigation-progress-rtl;
+}
+
+@keyframes navigation-progress-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-300%);
+  }
+}
+
+/* RTL: ikon yang menunjuk arah ikut tercermin. `scale` tidak bertabrakan dengan `rotate-*` dari Tailwind. */
+[dir="rtl"] :is(.lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right, .lucide-arrow-left, .lucide-arrow-right, .lucide-panel-left) {
+  scale: -1 1;
+}
+
+/* Kode selalu ditulis dari kiri */
+[dir="rtl"] :is(pre, code) {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 @media (prefers-reduced-motion: reduce) {

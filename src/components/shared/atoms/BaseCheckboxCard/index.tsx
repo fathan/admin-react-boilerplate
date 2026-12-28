@@ -61,7 +61,7 @@ export const BaseCheckboxCard = forwardRef<
                   <CheckboxCard.Label fontWeight="semibold">
                     {label}
                     {isRequired && (
-                      <Text as="span" color="fg.error" ml={1}>
+                      <Text as="span" color="fg.error" ms={1}>
                         *
                       </Text>
                     )}

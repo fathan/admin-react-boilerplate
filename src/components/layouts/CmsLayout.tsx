@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from "react-router-dom"
 import Header from "./Header"
 import Sidebar from "./Sidebar"
 import MobileSidebar from "./Sidebar/MobileSidebar"
+import WelcomeTour from "./WelcomeTour"
 import AppIdleTimeout from "@/components/shared/organisms/AppIdleTimeout";
 import { useSyncProfile } from "@/hooks/api/profile";
 import { useAppStore } from "@/stores/appStore";
@@ -14,6 +15,7 @@ const IDLE_PROMPT_SECONDS = 60;
 export default function CmsLayout() {
   useSyncProfile();
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
+  const isBoxed = useAppStore((state) => state.contentWidth === "boxed");
   const mainRef = useRef<HTMLElement>(null);
 
   // Fokus dipindah langsung supaya URL tidak ikut berubah menjadi `#main-content`.
@@ -37,18 +39,17 @@ export default function CmsLayout() {
 
       {/* `min-w-0`: konten lebar (mis. tabel) digeser di dalam kotaknya, bukan melebarkan halaman */}
       <div
-        className={`min-w-0 flex-1 transition-[margin-left] duration-300 ease-in-out motion-reduce:transition-none ${
+        className={`min-w-0 flex-1 transition-[margin] duration-300 ease-in-out motion-reduce:transition-none ${
           isSidebarCollapsed ? "lg:ml-[69px]" : "lg:ml-64"
         }`}
       >
         <Header />
 
-        {/* Batas lebar baru terasa di monitor di atas 1920px */}
         <main
           ref={mainRef}
           id="main-content"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[116rem] scroll-mt-16 px-4 pb-8 pt-4 outline-none lg:px-8 lg:pt-6"
+          className={`mx-auto w-full scroll-mt-16 px-4 pb-8 pt-4 outline-none lg:px-8 lg:pt-6 ${isBoxed ? "max-w-5xl" : ""}`}
         >
           <Outlet />
         </main>
@@ -57,6 +58,7 @@ export default function CmsLayout() {
       {/* Halaman baru mulai dari atas; tombol Back kembali ke posisi sebelumnya */}
       <ScrollRestoration />
 
+      <WelcomeTour />
       <AppIdleTimeout timeout={IDLE_TIMEOUT_SECONDS} promptBefore={IDLE_PROMPT_SECONDS} />
     </div>
   )

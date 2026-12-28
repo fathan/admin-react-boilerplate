@@ -148,7 +148,7 @@ const DatePickerCore = ({
           px={3}
           justifyContent="space-between"
           fontWeight="normal"
-          textAlign="left"
+          textAlign="start"
         >
           <DatePicker.ValueText placeholder={placeholder} />
           <CalendarDays size={16} />

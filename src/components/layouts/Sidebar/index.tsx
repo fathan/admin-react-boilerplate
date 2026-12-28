@@ -63,17 +63,21 @@ interface NavTooltipProps {
 
 // Memakai `open={false}`, bukan `disabled`: `disabled` melepas wrapper-nya sehingga
 // children di-mount ulang dan transisi teks terputus.
-const NavTooltip = ({ label, isCollapsed, children }: NavTooltipProps) => (
-  <Tooltip
-    content={label}
-    open={isCollapsed ? undefined : false}
-    openDelay={150}
-    closeDelay={0}
-    positioning={{ placement: 'right' }}
-  >
-    {children}
-  </Tooltip>
-);
+const NavTooltip = ({ label, isCollapsed, children }: NavTooltipProps) => {
+  const isRtl = useAppStore((state) => state.direction === 'rtl');
+
+  return (
+    <Tooltip
+      content={label}
+      open={isCollapsed ? undefined : false}
+      openDelay={150}
+      closeDelay={0}
+      positioning={{ placement: isRtl ? 'left' : 'right' }}
+    >
+      {children}
+    </Tooltip>
+  );
+};
 
 interface NavRowProps {
   item: NavChild;

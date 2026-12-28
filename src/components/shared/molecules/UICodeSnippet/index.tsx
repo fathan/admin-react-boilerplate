@@ -90,6 +90,7 @@ const UICodeSnippet = ({
       <Highlight theme={monokaiTheme} code={source} language={language}>
         {({ style, tokens, getLineProps, getTokenProps }) => (
           <pre
+            dir="ltr"
             style={{ ...style, maxHeight }}
             className="overflow-auto py-3 text-[13px] leading-relaxed [&::-webkit-scrollbar-corner]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-white/20 [&::-webkit-scrollbar-track]:bg-transparent"
           >

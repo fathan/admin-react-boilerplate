@@ -33,6 +33,147 @@
     "hello": "Halo, {{name}}!",
     "welcome": "Selamat datang kembali, {{name}}!"
   },
+  "appearance": {
+    "open": "Pengaturan tampilan",
+    "title": "Sesuaikan tampilan",
+    "description": "Perubahan tersimpan di browser Anda",
+    "color_mode": "Mode warna",
+    "modes": {
+      "light": "Terang",
+      "dark": "Gelap",
+      "system": "Sistem"
+    },
+    "accent_color": "Warna aksen",
+    "colors": {
+      "blue": "Biru",
+      "green": "Hijau",
+      "purple": "Ungu",
+      "orange": "Oranye",
+      "pink": "Merah muda",
+      "black": "Hitam",
+      "teal": "Toska",
+      "fuchsia": "Fuchsia",
+      "cocoa": "Cokelat"
+    },
+    "sidebar": "Sidebar",
+    "sidebars": {
+      "light": "Terang",
+      "dark": "Gelap",
+      "brand": "Aksen"
+    },
+    "collapsed": "Ciutkan (hanya ikon)",
+    "content_width": "Lebar konten",
+    "widths": {
+      "fluid": "Penuh",
+      "boxed": "Terbatas"
+    },
+    "direction": "Arah tulisan",
+    "reset": "Kembalikan ke bawaan",
+    "preset": "Preset",
+    "presets": {
+      "classic": "Classic",
+      "forest": "Forest",
+      "sunset": "Sunset",
+      "midnight": "Midnight",
+      "ocean": "Ocean",
+      "mono": "Mono"
+    }
+  },
+  "dashboard": {
+    "range": "Rentang waktu",
+    "days": "{{count}} hari",
+    "vs_previous": "vs sebelumnya",
+    "metrics": {
+      "visitors": "Pengunjung",
+      "page_views": "Tayangan halaman",
+      "new_users": "Pengguna baru",
+      "comments": "Komentar"
+    },
+    "visitors_per_day": "Pengunjung per hari",
+    "this_period": "Periode ini",
+    "previous_period": "Periode sebelumnya",
+    "date": "Tanggal",
+    "show_table": "Tabel",
+    "show_chart": "Grafik",
+    "traffic_sources": "Sumber kunjungan",
+    "sources": {
+      "search": "Mesin pencari",
+      "direct": "Langsung",
+      "social": "Media sosial",
+      "referral": "Situs lain"
+    },
+    "recent_activity": "Aktivitas terbaru",
+    "activity": {
+      "edited": "mengubah",
+      "created": "membuat",
+      "published": "menerbitkan"
+    },
+    "quick_actions": "Aksi cepat",
+    "actions": {
+      "new_page": "Halaman baru",
+      "new_post": "Post baru",
+      "manage_users": "Kelola pengguna",
+      "documentation": "Dokumentasi"
+    },
+    "customize": "Atur",
+    "done": "Selesai",
+    "customize_hint": "Geser pegangannya untuk memindahkan widget, atau sembunyikan yang tidak perlu. Perubahan tersimpan di browser Anda.",
+    "reset": "Kembalikan",
+    "hidden": "Disembunyikan:",
+    "move": "Pindahkan {{name}}",
+    "hide": "Sembunyikan {{name}}",
+    "show": "Tampilkan {{name}}",
+    "all_hidden": "Semua widget disembunyikan.",
+    "dnd": {
+      "instructions": "Untuk memindahkan widget, tekan Spasi atau Enter, gunakan tombol panah, lalu tekan Spasi atau Enter lagi. Tekan Escape untuk batal.",
+      "picked": "{{name}} diangkat.",
+      "over": "{{name}} berada di atas {{target}}.",
+      "dropped": "{{name}} diletakkan di {{target}}.",
+      "cancelled": "Pemindahan {{name}} dibatalkan."
+    }
+  },
+  "commands": {
+    "placeholder": "Cari menu atau ketik perintah",
+    "empty": "Tidak ditemukan. Coba kata lain.",
+    "actions": "Aksi",
+    "account": "Akun",
+    "new_post": "Buat post baru",
+    "new_page": "Buat halaman baru",
+    "mode_light": "Ganti ke mode terang",
+    "mode_dark": "Ganti ke mode gelap",
+    "mode_system": "Ikuti mode warna perangkat",
+    "preset": "Pakai tema {{name}}",
+    "appearance": "Buka pengaturan tampilan",
+    "language": "Ganti bahasa ke {{name}}"
+  },
+  "tour": {
+    "start": "Mulai tur",
+    "next": "Lanjut",
+    "previous": "Kembali",
+    "finish": "Selesai",
+    "close": "Tutup tur",
+    "progress": "{{current}} dari {{total}}",
+    "welcome": {
+      "title": "Selamat datang!",
+      "description": "Mari kenali bagian utama aplikasi ini. Tidak sampai satu menit."
+    },
+    "menu": {
+      "title": "Menu utama",
+      "description": "Semua halaman ada di sini. Menu hanya menampilkan yang boleh dibuka oleh role Anda."
+    },
+    "search": {
+      "title": "Pencarian dan perintah",
+      "description": "Tekan Ctrl+K (⌘K di Mac) untuk membuka halaman atau menjalankan perintah, misalnya mengganti ke mode gelap."
+    },
+    "appearance": {
+      "title": "Sesuaikan tampilannya",
+      "description": "Pilih preset tema, atau atur sendiri warna, sidebar, dan tata letaknya."
+    },
+    "dashboard": {
+      "title": "Atur dashboard Anda",
+      "description": "Pindahkan widget dan sembunyikan yang tidak perlu."
+    }
+  },
   "demo": {
     "order_status": "Pesanan diterima",
     "order_status_paid": "Pesanan dibayar",

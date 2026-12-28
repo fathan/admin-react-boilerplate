@@ -17,6 +17,8 @@ export interface BaseSegmentedControlProps {
   disabled?: boolean;
   /** Nama grup untuk form native (hidden input). */
   name?: string;
+  /** Nama grup untuk pembaca layar. */
+  ariaLabel?: string;
 }
 
 /**
@@ -31,6 +33,7 @@ const BaseSegmentedControl = ({
   size = "md",
   disabled = false,
   name,
+  ariaLabel,
 }: BaseSegmentedControlProps) => {
   return (
     <SegmentGroup.Root
@@ -42,8 +45,10 @@ const BaseSegmentedControl = ({
       size={size}
       disabled={disabled}
       name={name}
+      // Ark memasang `aria-labelledby` ke label yang tidak dirender di sini
+      {...(ariaLabel && { "aria-label": ariaLabel, "aria-labelledby": undefined })}
     >
-      <SegmentGroup.Indicator />
+      <SegmentGroup.Indicator className="dark:bg-white/20" />
       <SegmentGroup.Items items={options} />
     </SegmentGroup.Root>
   );

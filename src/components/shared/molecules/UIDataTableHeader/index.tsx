@@ -21,8 +21,8 @@ function UIDataTableHeader<TData>({
     if (!col.getIsPinned()) return {};
     return {
       position: "sticky",
-      left: col.getIsPinned() === "left" ? `${col.getStart("left")}px` : undefined,
-      right: col.getIsPinned() === "right" ? `${col.getAfter("right")}px` : undefined,
+      insetInlineStart: col.getIsPinned() === "left" ? `${col.getStart("left")}px` : undefined,
+      insetInlineEnd: col.getIsPinned() === "right" ? `${col.getAfter("right")}px` : undefined,
       zIndex: 1,
     };
   };

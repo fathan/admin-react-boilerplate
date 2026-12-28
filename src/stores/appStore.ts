@@ -1,50 +1,60 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { DEFAULT_THEME_COLOR, isThemeColor, type ThemeColor } from "@/config/themeColors";
+import { DEFAULT_APPEARANCE, sanitizeAppearance, type Appearance } from "@/config/appearance";
 
-interface AppState {
+/** Pengaturan tampilan dipasang di `<html>` oleh `useApplyAppearance`. */
+interface AppState extends Appearance {
   pageTitle: string;
   setPageTitle: (title: string) => void;
-  isSidebarCollapsed: boolean;
   toggleSidebar: () => void;
   /** Menu geser di layar kecil. Tidak disimpan, jadi selalu tertutup saat halaman dibuka. */
   isMobileMenuOpen: boolean;
   setMobileMenuOpen: (isOpen: boolean) => void;
-  /** Warna utama aplikasi, dipasang di `<html>` oleh `useApplyThemeColor`. */
-  themeColor: ThemeColor;
-  setThemeColor: (color: ThemeColor) => void;
-  resetThemeColor: () => void;
+  /** Drawer pengaturan tampilan. Tidak disimpan. */
+  isAppearanceOpen: boolean;
+  setAppearanceOpen: (isOpen: boolean) => void;
+  setAppearance: (changes: Partial<Appearance>) => void;
+  resetAppearance: () => void;
 }
+
+/**
+ * Versi 0 hanya punya warna tema: `default` bersidebar putih, warna lain sekaligus mewarnai sidebar.
+ * Sekarang keduanya terpisah, jadi pilihan lama dipecah supaya tampilannya tidak berubah.
+ */
+const migrateFromThemeColor = (saved: Record<string, unknown>) => {
+  const { themeColor } = saved;
+  if (!themeColor || themeColor === "default") return { ...saved, themeColor: DEFAULT_APPEARANCE.themeColor };
+  return { ...saved, sidebarStyle: "brand" };
+};
 
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
+      ...DEFAULT_APPEARANCE,
+
       pageTitle: "Dashboard",
       setPageTitle: (title) => set({ pageTitle: title }),
 
-      isSidebarCollapsed: false,
       toggleSidebar: () =>
         set((state) => ({ isSidebarCollapsed: !state.isSidebarCollapsed })),
 
       isMobileMenuOpen: false,
       setMobileMenuOpen: (isOpen) => set({ isMobileMenuOpen: isOpen }),
 
-      themeColor: DEFAULT_THEME_COLOR,
-      setThemeColor: (themeColor) => set({ themeColor }),
-      resetThemeColor: () => set({ themeColor: DEFAULT_THEME_COLOR }),
+      isAppearanceOpen: false,
+      setAppearanceOpen: (isOpen) => set({ isAppearanceOpen: isOpen }),
+
+      setAppearance: (changes) => set(changes),
+      resetAppearance: () => set(DEFAULT_APPEARANCE),
     }),
     {
       name: "app-storage", // key on localStorage
-      partialize: (state) => ({
-        isSidebarCollapsed: state.isSidebarCollapsed,
-        themeColor: state.themeColor,
-      }),
-      // Warna tersimpan bisa tidak dikenal lagi, mis. setelah satu pilihan dihapus dari daftar.
-      merge: (persisted, current) => {
-        const saved = { ...current, ...(persisted as Partial<AppState> | undefined) };
-        return { ...saved, themeColor: isThemeColor(saved.themeColor) ? saved.themeColor : DEFAULT_THEME_COLOR };
-      },
+      version: 1,
+      partialize: (state) => sanitizeAppearance(state),
+      migrate: (saved, version) =>
+        (version === 0 ? migrateFromThemeColor((saved ?? {}) as Record<string, unknown>) : saved) as Appearance,
+      merge: (saved, current) => ({ ...current, ...sanitizeAppearance((saved ?? {}) as Partial<Appearance>) }),
     }
   )
 );

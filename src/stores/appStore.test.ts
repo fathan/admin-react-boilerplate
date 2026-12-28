@@ -1,55 +1,65 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { DEFAULT_APPEARANCE } from "@/config/appearance";
 import { useAppStore } from "./appStore";
 
 const STORAGE_KEY = "app-storage";
 const readStorage = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
 
 /** Meniru halaman yang dibuka ulang dengan isi localStorage ini. */
-const reloadWith = (state: object) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, version: 0 }));
+const reloadWith = (state: object, version = 1) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, version }));
   return useAppStore.persist.rehydrate();
 };
 
-describe("theme color", () => {
+const CUSTOM = {
+  themeColor: "teal",
+  sidebarStyle: "dark",
+  isSidebarCollapsed: true,
+  contentWidth: "boxed",
+  direction: "rtl",
+} as const;
+
+describe("appearance", () => {
   beforeEach(() => {
     useAppStore.setState(useAppStore.getInitialState(), true);
     localStorage.clear();
   });
 
-  it("starts with the default", () => {
-    expect(useAppStore.getState().themeColor).toBe("default");
-  });
-
-  it("saves the chosen color and restores it after a reload", async () => {
-    useAppStore.getState().setThemeColor("teal");
+  it("saves every choice and restores it after a reload", async () => {
+    useAppStore.getState().setAppearance(CUSTOM);
     const saved = readStorage().state;
-    expect(saved.themeColor).toBe("teal");
+    expect(saved).toEqual(CUSTOM);
 
-    useAppStore.setState({ themeColor: "default" });
+    useAppStore.setState(DEFAULT_APPEARANCE);
     await reloadWith(saved);
 
-    expect(useAppStore.getState().themeColor).toBe("teal");
+    expect(useAppStore.getState()).toMatchObject(CUSTOM);
   });
 
-  it("resets to the default without touching the sidebar", () => {
-    useAppStore.getState().toggleSidebar();
-    useAppStore.getState().setThemeColor("cocoa");
+  it("resets everything to the default", () => {
+    useAppStore.getState().setAppearance(CUSTOM);
 
-    useAppStore.getState().resetThemeColor();
+    useAppStore.getState().resetAppearance();
 
-    expect(readStorage().state).toEqual({ isSidebarCollapsed: true, themeColor: "default" });
+    expect(readStorage().state).toEqual(DEFAULT_APPEARANCE);
   });
 
-  it("falls back to the default when the saved color is unknown", async () => {
-    await reloadWith({ isSidebarCollapsed: true, themeColor: "neon" });
+  it("falls back to the default for unknown values only", async () => {
+    await reloadWith({ ...CUSTOM, themeColor: "neon", direction: "up" });
 
-    expect(useAppStore.getState()).toMatchObject({ isSidebarCollapsed: true, themeColor: "default" });
+    expect(useAppStore.getState()).toMatchObject({ ...CUSTOM, themeColor: "blue", direction: "ltr" });
   });
 
-  it("keeps settings saved before theme colors existed", async () => {
-    await reloadWith({ isSidebarCollapsed: true });
+  // Sebelum versi 1, warna selain `default` sekaligus mewarnai sidebar.
+  it.each([
+    [{ isSidebarCollapsed: true }, { themeColor: "blue", sidebarStyle: "light" }],
+    [{ isSidebarCollapsed: true, themeColor: "default" }, { themeColor: "blue", sidebarStyle: "light" }],
+    [{ isSidebarCollapsed: true, themeColor: "blue" }, { themeColor: "blue", sidebarStyle: "brand" }],
+    [{ isSidebarCollapsed: true, themeColor: "purple" }, { themeColor: "purple", sidebarStyle: "brand" }],
+  ])("keeps the look saved by the older version: %o", async (saved, expected) => {
+    await reloadWith(saved, 0);
 
-    expect(useAppStore.getState()).toMatchObject({ isSidebarCollapsed: true, themeColor: "default" });
+    expect(useAppStore.getState()).toMatchObject({ isSidebarCollapsed: true, ...expected });
   });
 });
