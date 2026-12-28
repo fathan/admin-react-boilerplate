@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { redirect } from "react-router-dom";
 
 import CmsLayout from "@/components/layouts/CmsLayout";
 import ErrorPage from "@/components/layouts/ErrorPage";
@@ -32,7 +32,7 @@ export const privateRoutes = {
       children: [
         {
           index: true,
-          element: <Navigate to="dashboard" replace />
+          loader: () => redirect("dashboard")
         },
         {
           element: <RoleRoute />,

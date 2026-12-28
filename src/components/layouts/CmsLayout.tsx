@@ -6,6 +6,7 @@ import MobileSidebar from "./Sidebar/MobileSidebar"
 import WelcomeTour from "./WelcomeTour"
 import AppIdleTimeout from "@/components/shared/organisms/AppIdleTimeout";
 import { useSyncProfile } from "@/hooks/api/profile";
+import { usePageTransition } from "@/hooks/shared/usePageTransition";
 import { useAppStore } from "@/stores/appStore";
 
 /** Logout otomatis setelah 15 menit tidak aktif, dengan peringatan 1 menit sebelumnya. */
@@ -17,6 +18,7 @@ export default function CmsLayout() {
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
   const isBoxed = useAppStore((state) => state.contentWidth === "boxed");
   const mainRef = useRef<HTMLElement>(null);
+  usePageTransition(mainRef);
 
   // Fokus dipindah langsung supaya URL tidak ikut berubah menjadi `#main-content`.
   const skipToContent = (event: React.MouseEvent) => {

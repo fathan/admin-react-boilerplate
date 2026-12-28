@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { redirect } from "react-router-dom";
 
 import { lazyPage } from "../lazyPage";
 
@@ -7,7 +7,7 @@ export const menusRoutes = {
   lazy: lazyPage(() => import("@/pages/cms/Menus")),
   children: [
     { index: true,
-      element: <Navigate to="list" replace />
+      loader: () => redirect("list")
     },
     {
       path: "list",

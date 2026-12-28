@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { redirect } from "react-router-dom";
 
 import { lazyPage } from "../lazyPage";
 
@@ -7,7 +7,7 @@ export const documentationRoutes = {
   lazy: lazyPage(() => import("@/pages/cms/Documentation")),
   children: [
     { index: true,
-      element: <Navigate to="button" replace />
+      loader: () => redirect("button")
     },
     {
       path: "module-generator",
@@ -34,7 +34,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Button")),
       children: [
         { index: true,
-          element: <Navigate to="basic" replace />
+          loader: () => redirect("basic")
         },
         {
           path: "basic",
@@ -67,7 +67,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/IntegrationApi")),
       children: [
         { index: true,
-          element: <Navigate to="overview" replace />
+          loader: () => redirect("overview")
         },
         {
           path: "overview",
@@ -120,7 +120,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form")),
       children: [
         { index: true,
-          element: <Navigate to="basic" replace />
+          loader: () => redirect("basic")
         },
         {
           path: "basic",
@@ -130,7 +130,7 @@ export const documentationRoutes = {
           path: "layouts",
           children: [
             { index: true,
-              element: <Navigate to="vertical" replace />
+              loader: () => redirect("vertical")
             },
             {
               path: "vertical",
@@ -151,7 +151,7 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes")),
           children: [
             { index: true,
-              element: <Navigate to="text" replace />
+              loader: () => redirect("text")
             },
             {
               path: "text",
@@ -325,7 +325,7 @@ export const documentationRoutes = {
       path: "icons",
       children: [
         { index: true,
-          element: <Navigate to="lucide" replace />
+          loader: () => redirect("lucide")
         },
         {
           path: "lucide",
@@ -349,7 +349,7 @@ export const documentationRoutes = {
       path: "leaflet-maps",
       children: [
         { index: true,
-          element: <Navigate to="basic" replace />
+          loader: () => redirect("basic")
         },
         {
           path: "basic",
@@ -386,7 +386,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/StateManagement")),
       children: [
         { index: true,
-          element: <Navigate to="basic" replace />
+          loader: () => redirect("basic")
         },
         {
           path: "basic",
@@ -403,7 +403,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Messages")),
       children: [
         { index: true,
-          element: <Navigate to="alert" replace />
+          loader: () => redirect("alert")
         },
         {
           path: "alert",
@@ -420,7 +420,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table")),
       children: [
         { index: true,
-          element: <Navigate to="basic" replace />
+          loader: () => redirect("basic")
         },
         {
           path: "basic",
@@ -431,7 +431,7 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Table/components/Datatable")),
           children: [
             { index: true,
-              element: <Navigate to="client-side" replace />
+              loader: () => redirect("client-side")
             },
             {
               path: "client-side",
@@ -462,7 +462,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Misc")),
       children: [
         { index: true,
-          element: <Navigate to="avatar" replace />
+          loader: () => redirect("avatar")
         },
         {
           path: "avatar",
@@ -571,7 +571,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Panel")),
       children: [
         { index: true,
-          element: <Navigate to="accordion" replace />
+          loader: () => redirect("accordion")
         },
         {
           path: "accordion",
@@ -668,7 +668,7 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Other")),
       children: [
         { index: true,
-          element: <Navigate to="modal" replace />
+          loader: () => redirect("modal")
         },
         {
           path: "dialog",

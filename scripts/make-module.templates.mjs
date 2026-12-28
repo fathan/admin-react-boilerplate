@@ -103,7 +103,7 @@ ${unique.length ? `  unique: [${quote(unique)}],\n` : ""}});
 `;
 };
 
-const routesFile = ({ plural, Plural, routes }) => `import { Navigate } from "react-router-dom";
+const routesFile = ({ plural, Plural, routes }) => `import { redirect } from "react-router-dom";
 
 import { lazyPage } from "../lazyPage";
 
@@ -111,7 +111,7 @@ export const ${routes} = {
   path: "${plural}",
   lazy: lazyPage(() => import("@/pages/cms/${Plural}")),
   children: [
-    { index: true, element: <Navigate to="list" replace /> },
+    { index: true, loader: () => redirect("list") },
     { path: "list", lazy: lazyPage(() => import("@/pages/cms/${Plural}/List")) },
     { path: "create", lazy: lazyPage(() => import("@/pages/cms/${Plural}/Create")) },
     { path: "detail/:id", lazy: lazyPage(() => import("@/pages/cms/${Plural}/Detail")) },
