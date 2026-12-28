@@ -21,7 +21,7 @@ const TypeText = ({ value }: { value: string }) => {
   return (
     <Clipboard.Root value={value} timeout={1000}>
       <Clipboard.Trigger asChild>
-        <Link as="span" color="blue.fg" textStyle="sm">
+        <Link as="span" color="primary.fg" textStyle="sm">
           <Clipboard.Indicator />
           <Clipboard.ValueText />
         </Link>

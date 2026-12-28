@@ -136,7 +136,7 @@ const SendFormDataExample = () => {
         <UIFormField isRequired error={errors.role?.message} label="Role">
           <RoleSelect registration={register("role")} />
         </UIFormField>
-        <BaseButton colorPalette="blue" isLoading={isPending} type="submit">
+        <BaseButton colorPalette="primary" isLoading={isPending} type="submit">
           Kirim sebagai FormData
         </BaseButton>
       </form>
@@ -191,7 +191,7 @@ const UploadExample = () => {
           <input type="checkbox" {...register("receive_newsletter")} />
           Terima newsletter (boolean → "1" / "0")
         </label>
-        <BaseButton colorPalette="blue" isLoading={isPending} loadingText="Mengunggah..." type="submit">
+        <BaseButton colorPalette="primary" isLoading={isPending} loadingText="Mengunggah..." type="submit">
           Upload
         </BaseButton>
       </form>

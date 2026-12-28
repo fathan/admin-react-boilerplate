@@ -301,7 +301,7 @@ const InfiniteMenuList = (props: MenuListProps<Select2Option, boolean, GroupBase
 
 const buildStyles = (invalid: boolean): StylesConfig<Select2Option, boolean> => {
   const borderIdle = invalid ? "var(--chakra-colors-border-error)" : "var(--chakra-colors-border)";
-  const borderFocus = invalid ? "var(--chakra-colors-border-error)" : "#3b82f6";
+  const borderFocus = invalid ? "var(--chakra-colors-border-error)" : "var(--chakra-colors-primary-500)";
 
   return {
     control: (base, state) => ({
@@ -330,18 +330,18 @@ const buildStyles = (invalid: boolean): StylesConfig<Select2Option, boolean> => 
       ...base,
       cursor: "pointer",
       backgroundColor: state.isSelected
-        ? "#3b82f6"
+        ? "var(--chakra-colors-primary-500)"
         : state.isFocused
-          ? "var(--chakra-colors-blue-subtle)"
+          ? "var(--chakra-colors-primary-subtle)"
           : "transparent",
       color: state.isSelected ? "#ffffff" : "var(--chakra-colors-fg)",
     }),
     multiValue: (base) => ({
       ...base,
-      backgroundColor: "var(--chakra-colors-blue-subtle)",
+      backgroundColor: "var(--chakra-colors-primary-subtle)",
       borderRadius: 4,
     }),
-    multiValueLabel: (base) => ({ ...base, color: "var(--chakra-colors-blue-fg)" }),
+    multiValueLabel: (base) => ({ ...base, color: "var(--chakra-colors-primary-fg)" }),
     placeholder: (base) => ({ ...base, color: "var(--chakra-colors-fg-muted)" }),
   };
 };
@@ -577,7 +577,7 @@ const Select2Core = ({
           {errorMessage(query.error)}{" "}
           <button
             type="button"
-            className="cursor-pointer text-blue-600 dark:text-blue-400 underline"
+            className="cursor-pointer text-primary-600 dark:text-primary-400 underline"
             onClick={() => query.refetch()}
           >
             Coba lagi

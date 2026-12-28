@@ -98,7 +98,7 @@ const CreateFormExample = () => {
       <form noValidate onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
         <UserFields form={form} />
         <div className="flex flex-wrap gap-2">
-          <BaseButton colorPalette="blue" isLoading={isPending} loadingText="Menyimpan..." type="submit">
+          <BaseButton colorPalette="primary" isLoading={isPending} loadingText="Menyimpan..." type="submit">
             Simpan user
           </BaseButton>
           <BaseButton disabled={isPending} variant="outline" onClick={() => form.reset(makeSampleUser())}>
@@ -153,7 +153,7 @@ const ServerValidationExample = () => {
       >
         <BaseTextInput name="email" registration={register("email")} type="email" />
       </UIFormField>
-      <BaseButton colorPalette="blue" isLoading={isPending} type="submit">
+      <BaseButton colorPalette="primary" isLoading={isPending} type="submit">
         Kirim
       </BaseButton>
     </form>

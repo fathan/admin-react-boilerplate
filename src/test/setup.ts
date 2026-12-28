@@ -34,6 +34,9 @@ Element.prototype.scrollTo ??= () => undefined;
 // Idem, untuk pilihan aktif di AppCommandPalette.
 Element.prototype.scrollIntoView ??= () => undefined;
 
+// Leaflet memeriksa ini untuk memastikan browser mendukung SVG. Dibutuhkan bentuk di AppLeafletMap.
+Object.assign(SVGElement.prototype, { createSVGRect: () => undefined });
+
 // Versi jsdom hanya mencetak error "not implemented"; dipanggil oleh ScrollRestoration.
 window.scrollTo = () => undefined;
 

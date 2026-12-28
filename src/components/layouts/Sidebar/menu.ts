@@ -12,6 +12,9 @@ import {
   ListTree,
   Users2,
   Tags,
+  Store,
+  ShoppingCart,
+  ReceiptText,
 } from 'lucide-react';
 import { NavGroup } from '.';
 import { documentationMenu } from './documentation.menu';
@@ -23,6 +26,29 @@ export const navGroups: NavGroup[] = [
         icon: LayoutDashboard,
         label: 'Dashboard',
         path: '/dashboard',
+      },
+    ],
+  },
+  {
+    title: 'Sales',
+    items: [
+      {
+        icon: Store,
+        label: 'Point of Sale',
+        children: [
+          {
+            label: 'Kasir',
+            path: '/pos/cashier',
+            permission: 'pos.create',
+            icon: ShoppingCart,
+          },
+          {
+            label: 'Transaksi',
+            path: '/pos/transactions',
+            permission: 'pos.view',
+            icon: ReceiptText,
+          },
+        ],
       },
     ],
   },

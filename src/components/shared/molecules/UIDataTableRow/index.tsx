@@ -42,7 +42,7 @@ function UIDataTableRow<TData>({
 
   // Sel yang menempel (pin & aksi) butuh warna solid, karena sel lain lewat di baliknya.
   const getStickyBackground = () => {
-    if (isSelected) return "bg-blue-50 dark:bg-[#111d33]";
+    if (isSelected) return "bg-primary-50 dark:bg-[var(--dark-selected)]";
     return `${isStriped ? "bg-[#fbfcfc] dark:bg-dark-subtle" : "bg-white dark:bg-dark-surface"} ${
       highlightOnHover ? "group-hover:bg-[#f9fbff] dark:group-hover:bg-dark-hover" : ""
     }`;
@@ -55,8 +55,8 @@ function UIDataTableRow<TData>({
         className={`
           group border-b border-gray-100 dark:border-white/10 transition-colors
           ${isStriped ? "bg-gray-50/60 dark:bg-white/[0.03]" : "bg-white dark:bg-transparent"}
-          ${highlightOnHover ? "hover:bg-blue-50/40 dark:hover:bg-white/5" : ""}
-          ${isSelected ? "bg-blue-50 hover:bg-blue-50 dark:bg-digital-blue-500/15 dark:hover:bg-digital-blue-500/15" : ""}
+          ${highlightOnHover ? "hover:bg-primary-50/40 dark:hover:bg-white/5" : ""}
+          ${isSelected ? "bg-primary-50 hover:bg-primary-50 dark:bg-digital-blue-500/15 dark:hover:bg-digital-blue-500/15" : ""}
           ${onRowClick ? "cursor-pointer" : ""}
         `}
       >
@@ -167,7 +167,7 @@ function UIDataTableRow<TData>({
 
       {/* Expanded Row */}
       {expandable && isExpanded && renderExpandedRow && (
-        <tr className="bg-blue-50/30 border-b border-blue-100 dark:border-blue-500/30">
+        <tr className="bg-primary-50/30 border-b border-primary-100 dark:border-primary-500/30">
           <td colSpan={columnCount} className="px-6 py-4">
             {renderExpandedRow(row.original)}
           </td>

@@ -71,10 +71,10 @@ export function BaseInputGroup({
       opacity={disabled ? 0.5 : 1}
       cursor={disabled ? "not-allowed" : undefined}
       _focusWithin={{
-        borderColor: invalid ? "red.500" : "blue.500",
+        borderColor: invalid ? "red.500" : "primary.500",
         boxShadow: invalid
           ? "0 0 0 1px var(--chakra-colors-red-500)"
-          : "0 0 0 1px var(--chakra-colors-blue-500)",
+          : "0 0 0 1px var(--chakra-colors-primary-500)",
       }}
       {...groupProps}
     >

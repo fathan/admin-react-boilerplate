@@ -88,7 +88,7 @@ export const LoginForm = ({
           type="submit"
           size="lg"
           width="full"
-          colorPalette="blue"
+          colorPalette="primary"
           isLoading={loginMutation.isPending}
           loadingText="Memproses..."
         >

@@ -101,7 +101,7 @@ export default function Register() {
           size="lg"
           width="full"
           rounded="xl"
-          colorPalette="blue"
+          colorPalette="primary"
           isLoading={registerMutation.isPending}
           loadingText="Memproses..."
         >

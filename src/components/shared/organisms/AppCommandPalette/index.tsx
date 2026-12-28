@@ -171,7 +171,7 @@ const AppCommandPalette = ({
                       onClick={() => runCommand(command)}
                       className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm cursor-pointer ${
                         isActive
-                          ? "bg-blue-50 text-blue-700 dark:bg-digital-blue-500/20 dark:text-digital-blue-300"
+                          ? "bg-primary-50 text-primary-700 dark:bg-digital-blue-500/20 dark:text-digital-blue-300"
                           : "text-gray-700 dark:text-gray-300"
                       } ${command.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
                     >

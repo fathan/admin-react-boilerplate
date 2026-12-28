@@ -130,7 +130,7 @@ const { control, handleSubmit, formState: { errors } } = useForm({
             <BasePasswordStrengthInput name="password" control={control} onChange={() => setIsSaved(false)} />
           </UIFormField>
           <Stack direction="row" align="center" gap={2}>
-            <Button type="submit" colorPalette="blue">
+            <Button type="submit" colorPalette="primary">
               Simpan
             </Button>
             <Button

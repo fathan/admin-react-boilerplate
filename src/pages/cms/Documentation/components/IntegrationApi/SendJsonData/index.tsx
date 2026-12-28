@@ -100,7 +100,7 @@ const SendJsonExample = () => {
             <NativeSelect.Indicator />
           </NativeSelect.Root>
         </UIFormField>
-        <BaseButton colorPalette="blue" isLoading={isPending} type="submit">
+        <BaseButton colorPalette="primary" isLoading={isPending} type="submit">
           Kirim sebagai JSON
         </BaseButton>
       </form>

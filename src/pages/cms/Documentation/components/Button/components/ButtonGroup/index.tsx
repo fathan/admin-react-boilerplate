@@ -169,7 +169,7 @@ import BaseButtonGroup from "@/components/shared/atoms/BaseButtonGroup";
         </BaseButtonGroup>
         <BaseButtonGroup ariaLabel="Keputusan" isFullWidth>
           <BaseButton variant="outline">Tolak</BaseButton>
-          <BaseButton colorPalette="blue">Setujui</BaseButton>
+          <BaseButton colorPalette="primary">Setujui</BaseButton>
         </BaseButtonGroup>
       </DocExample>
 

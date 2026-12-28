@@ -10,7 +10,7 @@ export interface UIFormActionButton {
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
   variant?: ButtonProps["variant"];
-  /** Warna tombol (Chakra v3). Default: "blue" */
+  /** Warna tombol (Chakra v3). Default: "primary" */
   colorPalette?: ButtonProps["colorPalette"];
   /** @deprecated Gunakan `colorPalette`. Tetap didukung agar kode lama tidak rusak. */
   colorScheme?: ButtonProps["colorPalette"];
@@ -26,6 +26,11 @@ export interface UIFormActionsProps {
   actions: UIFormActionButton[];
   /** Alignment horizontal seluruh group tombol */
   align?: UIFormActionsAlign;
+  /**
+   * Tombol menempel di tepi bawah layar selama form-nya masih terlihat. Latarnya mengikuti kartu.
+   * Tidak berfungsi jika ada induk dengan `overflow` selain `visible`. Default: `false`.
+   */
+  isSticky?: boolean;
   /** Tambahan className Tailwind untuk wrapper */
   className?: string;
   /** Tambahan props Chakra Stack untuk wrapper */
@@ -46,6 +51,7 @@ const alignMap: Record<UIFormActionsAlign, string> = {
 const UIFormActions = ({
   actions,
   align = "right",
+  isSticky = false,
   className = "",
   stackProps,
 }: UIFormActionsProps) => {
@@ -54,7 +60,9 @@ const UIFormActions = ({
   return (
     <Stack
       direction="row"
-      className={`w-full ${alignMap[align]} pt-4 border-t border-gray-100 dark:border-white/10 ${className}`}
+      className={`w-full ${alignMap[align]} pt-4 border-t border-gray-100 dark:border-white/10 ${
+        isSticky ? "sticky bottom-0 z-10 bg-white pb-4 dark:bg-dark-surface" : ""
+      } ${className}`}
       {...stackProps}
     >
       {actions.map((action, idx) => (
@@ -62,7 +70,7 @@ const UIFormActions = ({
           key={idx}
           type={action.type ?? "button"}
           variant={action.variant ?? "solid"}
-          colorPalette={action.colorPalette ?? action.colorScheme ?? "blue"}
+          colorPalette={action.colorPalette ?? action.colorScheme ?? "primary"}
           loading={action.isLoading}
           disabled={action.isDisabled}
           loadingText={action.loadingText}

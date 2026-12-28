@@ -41,7 +41,7 @@ const AppPrintPreview = ({
         <p className="min-w-0 truncate font-semibold">{title}</p>
         <div className="flex flex-wrap items-center gap-2">
           {actions}
-          <BaseButton size="sm" colorPalette="blue" leftIcon={<Printer />} isLoading={isPrinting} onClick={() => void print()}>
+          <BaseButton size="sm" colorPalette="primary" leftIcon={<Printer />} isLoading={isPrinting} onClick={() => void print()}>
             {printLabel}
           </BaseButton>
         </div>

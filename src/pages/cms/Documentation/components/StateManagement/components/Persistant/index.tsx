@@ -61,7 +61,7 @@ const CarList = () => {
           onChange={(event) => setColor(event.target.value)}
           aria-label="Warna mobil"
         />
-        <Button type="submit" size="sm" colorPalette="blue">
+        <Button type="submit" size="sm" colorPalette="primary">
           Tambah
         </Button>
       </form>
@@ -128,7 +128,7 @@ const Settings = () => {
               key={value}
               size="sm"
               variant={theme === value ? "solid" : "outline"}
-              colorPalette="blue"
+              colorPalette="primary"
               onClick={() => setTheme(value)}
             >
               {value === "light" ? "Terang" : "Gelap"}

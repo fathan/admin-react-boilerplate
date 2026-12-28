@@ -110,7 +110,7 @@ export default function DocTableDatatableColMixin() {
       </div>
 
       {selected.length > 0 && (
-        <div className="mb-4 px-3 py-2 bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 rounded-lg text-sm text-blue-700 dark:text-blue-400">
+        <div className="mb-4 px-3 py-2 bg-primary-50 dark:bg-primary-500/15 border border-primary-200 dark:border-primary-500/30 rounded-lg text-sm text-primary-700 dark:text-primary-400">
           Selected: {selected.map((p) => p.name).join(", ")}
         </div>
       )}

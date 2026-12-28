@@ -50,7 +50,7 @@ const EVENT_ROWS: DocPropsRow[] = [
   { name: "id", type: "string", defaultValue: "wajib diisi", note: "Harus unik." },
   { name: "date", type: "Date", defaultValue: "wajib diisi", note: "Tanggal event." },
   { name: "title", type: "string", defaultValue: "wajib diisi", note: "Judul event." },
-  { name: "color", type: "string", defaultValue: '"#3b82f6"', note: "Warna penanda." },
+  { name: "color", type: "string", defaultValue: "warna tema", note: "Warna penanda." },
 ];
 
 const DocPanelCalendar = () => {
@@ -182,7 +182,7 @@ const addHoliday = () =>
           <UIFormField label="Tanggal" className="!mb-0 !w-44">
             <Input type="date" value={holidayDate} required onChange={(event) => setHolidayDate(event.target.value)} />
           </UIFormField>
-          <Button type="submit" colorPalette="blue" disabled={!holidayName.trim() || !holidayDate}>
+          <Button type="submit" colorPalette="primary" disabled={!holidayName.trim() || !holidayDate}>
             Tambah libur
           </Button>
         </form>

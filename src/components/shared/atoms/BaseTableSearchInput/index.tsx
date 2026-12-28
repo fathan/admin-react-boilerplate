@@ -49,7 +49,7 @@ const BaseTableSearchInput: React.FC<BaseTableSearchInputProps> = ({
         className="
           pl-9 pr-9 py-2 text-sm rounded-lg border border-gray-200 dark:border-white/10
           bg-white dark:bg-dark-surface text-gray-700 dark:text-gray-300 placeholder-gray-400
-          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+          focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent
           transition-all w-64
         "
       />

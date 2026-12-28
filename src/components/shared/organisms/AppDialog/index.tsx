@@ -39,7 +39,7 @@ export interface AppDialogProps
 }
 
 const CONFIRM_PALETTE: Record<AppDialogVariant, string> = {
-  default: "blue",
+  default: "primary",
   info: "blue",
   success: "green",
   warning: "orange",

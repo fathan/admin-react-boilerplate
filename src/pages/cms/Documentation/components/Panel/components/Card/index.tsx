@@ -52,21 +52,21 @@ const DocPanelCard = () => {
   <BaseCard.Body>Isi kartu</BaseCard.Body>
   <BaseCard.Footer justify="between">
     <Button>Batal</Button>
-    <Button colorPalette="blue">Simpan</Button>
+    <Button colorPalette="primary">Simpan</Button>
   </BaseCard.Footer>
 </BaseCard>`}
       >
         <BaseCard variant="outlined">
           <BaseCard.Header
             image={<img src={AVATAR} alt="" className="h-10 w-10 rounded-full" />}
-            badge={<span className="rounded-full bg-blue-500 px-2 py-1 text-xs text-white">NEW</span>}
+            badge={<span className="rounded-full bg-primary-500 px-2 py-1 text-xs text-white">NEW</span>}
           >
             <h3 className="text-lg font-semibold">Judul kartu</h3>
           </BaseCard.Header>
           <BaseCard.Body>Isi kartu dengan header, body, dan footer.</BaseCard.Body>
           <BaseCard.Footer justify="between">
             <Button variant="outline">Batal</Button>
-            <Button colorPalette="blue">Simpan</Button>
+            <Button colorPalette="primary">Simpan</Button>
           </BaseCard.Footer>
         </BaseCard>
       </DocExample>

@@ -303,7 +303,7 @@ export default function DocFormValidation() {
                 required
                 items={billingItems}
                 orientation="horizontal"
-                colorPalette="blue"
+                colorPalette="primary"
                 variant="subtle"
                 error={errors.billing?.message}
               />
@@ -323,7 +323,7 @@ export default function DocFormValidation() {
                 required
                 items={regionItems}
                 orientation="horizontal"
-                colorPalette="blue"
+                colorPalette="primary"
                 variant="surface"
                 error={errors.region?.message}
               />
@@ -441,7 +441,7 @@ export default function DocFormValidation() {
             {
               label: "Submit",
               type: "submit",
-              colorScheme: "blue",
+              colorScheme: "primary",
               isLoading: isSubmitting,
               loadingText: "Menyimpan...",
               leftIcon: <CheckIcon />,

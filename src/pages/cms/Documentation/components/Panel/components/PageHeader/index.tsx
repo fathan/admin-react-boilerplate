@@ -34,7 +34,7 @@ const DocPanelPageHeader = () => {
   actions={
     <>
       <Button variant="outline">Ekspor</Button>
-      <Button colorPalette="blue"><Plus size={16} /> Artikel baru</Button>
+      <Button colorPalette="primary"><Plus size={16} /> Artikel baru</Button>
     </>
   }
 />`}
@@ -45,7 +45,7 @@ const DocPanelPageHeader = () => {
           actions={
             <>
               <Button variant="outline">Ekspor</Button>
-              <Button colorPalette="blue">
+              <Button colorPalette="primary">
                 <Plus size={16} /> Artikel baru
               </Button>
             </>

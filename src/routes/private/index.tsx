@@ -19,6 +19,7 @@ import { tagsRoutes } from "./tags.routes";
 import { mediasRoutes } from "./media.routes";
 import { menusRoutes } from "./menus.routes";
 import { visitorsRoutes } from "./visitors.routes";
+import { posRoutes } from "./pos.routes";
 // make:module menambahkan import di atas baris ini
 
 export const privateRoutes = {
@@ -51,6 +52,7 @@ export const privateRoutes = {
             mediasRoutes,
             menusRoutes,
             visitorsRoutes,
+            posRoutes,
             // make:module menambahkan route di atas baris ini
           ]
         }

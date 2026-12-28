@@ -9,7 +9,7 @@ const CardSecondary = () => {
     <div>
       Card Secondary: {status ? "true" : "false"}
       <br />
-      <Button colorPalette="blue" size={'xs'} onClick={() => addStatus(!status)}>
+      <Button colorPalette="primary" size={'xs'} onClick={() => addStatus(!status)}>
         Toggle
       </Button>
     </div>

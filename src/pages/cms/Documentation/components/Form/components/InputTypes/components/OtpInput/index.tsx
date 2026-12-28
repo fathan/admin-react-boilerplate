@@ -95,7 +95,7 @@ const { control, handleSubmit, formState: { errors } } = useForm({
             <BaseOtpInput name="otp" control={control} />
           </UIFormField>
           <Stack direction="row" align="center" gap={2}>
-            <Button type="submit" colorPalette="blue">
+            <Button type="submit" colorPalette="primary">
               Verifikasi
             </Button>
             <Button

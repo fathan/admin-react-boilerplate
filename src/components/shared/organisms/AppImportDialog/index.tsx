@@ -137,7 +137,7 @@ const ImportFlow = <T,>({
         )}
 
         <div className="flex justify-end">
-          <BaseButton colorPalette="blue" onClick={onClose}>
+          <BaseButton colorPalette="primary" onClick={onClose}>
             Done
           </BaseButton>
         </div>
@@ -176,7 +176,7 @@ const ImportFlow = <T,>({
               Choose another file
             </BaseButton>
             <BaseButton
-              colorPalette="blue"
+              colorPalette="primary"
               disabled={!validRows.length}
               isLoading={isImporting}
               loadingText={`Importing ${doneCount} of ${validRows.length}`}

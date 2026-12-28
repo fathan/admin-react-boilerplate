@@ -113,7 +113,7 @@ const CmsTagsList = () => {
         highlightOnHover
         rightToolbarContent={
           can("tags.create") && (
-            <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/tags/create")}>
+            <BaseButton colorPalette="primary" leftIcon={<Plus />} onClick={() => navigate("/tags/create")}>
               Add tag
             </BaseButton>
           )

@@ -227,7 +227,7 @@ const [tanggal, setTanggal] = useState<AppDateValue>(null);
               error={formState.errors.tanggalLahir?.message}
             />
             <Stack direction="row" gap={2}>
-              <Button type="submit" size="sm" colorPalette="blue">
+              <Button type="submit" size="sm" colorPalette="primary">
                 Simpan
               </Button>
               <Button

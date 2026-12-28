@@ -108,7 +108,7 @@ const BaseSignaturePad = ({
 
         <SignaturePad.Control
           style={{ height }}
-          className={`w-full overflow-hidden rounded-md border bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${
+          className={`w-full overflow-hidden rounded-md border bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500 ${
             error ? "border-red-500" : "border-gray-300"
           } ${disabled ? "cursor-not-allowed opacity-60" : "cursor-crosshair"}`}
         >

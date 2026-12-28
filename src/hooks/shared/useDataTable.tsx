@@ -170,7 +170,7 @@ export function useDataTable<TData extends object>({
               if (el) el.indeterminate = table.getIsSomePageRowsSelected();
             }}
             onChange={table.getToggleAllPageRowsSelectedHandler()}
-            className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400 cursor-pointer"
+            className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-primary-600 dark:text-primary-400 cursor-pointer"
             aria-label="Select all rows"
           />
         ),
@@ -181,7 +181,7 @@ export function useDataTable<TData extends object>({
             disabled={!row.getCanSelect()}
             onChange={row.getToggleSelectedHandler()}
             onClick={(e) => e.stopPropagation()}
-            className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400 cursor-pointer disabled:opacity-40"
+            className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-primary-600 dark:text-primary-400 cursor-pointer disabled:opacity-40"
             aria-label="Select row"
           />
         ),
@@ -201,7 +201,7 @@ export function useDataTable<TData extends object>({
               setSelectedRows({ [row.id]: row.original });
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-4 h-4 border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400 cursor-pointer"
+            className="w-4 h-4 border-gray-300 dark:border-white/20 text-primary-600 dark:text-primary-400 cursor-pointer"
             aria-label="Select row"
           />
         ),

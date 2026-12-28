@@ -17,4 +17,17 @@ describe("UIFormField", () => {
 
     expect(screen.getByLabelText("Alamat")).toHaveAttribute("name", "field");
   });
+
+  it("keeps the label and the error working when horizontal", () => {
+    renderWithProviders(
+      <UIFormField label="Alamat" orientation="horizontal" error="Alamat wajib diisi">
+        <BaseTextInput name="field" />
+      </UIFormField>
+    );
+
+    const input = screen.getByLabelText("Alamat");
+    expect(input).toHaveAttribute("name", "field");
+    expect(input).toBeInvalid();
+    expect(screen.getByText("Alamat wajib diisi")).toBeInTheDocument();
+  });
 });

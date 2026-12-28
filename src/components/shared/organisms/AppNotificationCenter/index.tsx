@@ -58,7 +58,7 @@ const AppNotificationCenter = ({
             <button
               type="button"
               onClick={onMarkAllRead}
-              className="self-end text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="self-end text-sm text-primary-600 dark:text-primary-400 hover:underline"
             >
               Tandai semua dibaca
             </button>
@@ -75,7 +75,7 @@ const AppNotificationCenter = ({
                   type="button"
                   onClick={() => onItemClick?.(item.id)}
                   className={`flex w-full gap-3 rounded-lg p-2 text-left hover:bg-gray-100 dark:hover:bg-white/10 ${
-                    item.read ? "" : "bg-blue-50/60 dark:bg-blue-500/10"
+                    item.read ? "" : "bg-primary-50/60 dark:bg-primary-500/10"
                   }`}
                 >
                   {item.icon && <span className="mt-0.5 inline-flex shrink-0">{item.icon}</span>}
@@ -89,7 +89,7 @@ const AppNotificationCenter = ({
                     {item.time && <span className="text-xs text-gray-400">{item.time}</span>}
                   </span>
                   {!item.read && (
-                    <span aria-label="Belum dibaca" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-500" />
+                    <span aria-label="Belum dibaca" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary-500" />
                   )}
                 </button>
               </li>

@@ -48,7 +48,7 @@ function UIRadioCardGroupField<T extends FieldValues>({
   control,
   items,
   orientation = "horizontal",
-  colorPalette = "blue",
+  colorPalette = "primary",
   variant = "outline",
   columns,
   className,

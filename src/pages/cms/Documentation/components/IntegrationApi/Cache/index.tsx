@@ -100,7 +100,7 @@ const CacheInspector = () => {
                   <code>{query.queryHash}</code>
                 </td>
                 <td className="px-3 py-1.5">{query.state.status}</td>
-                <td className={`px-3 py-1.5 ${query.state.fetchStatus === "fetching" ? "font-semibold text-blue-600 dark:text-blue-400" : ""}`}>
+                <td className={`px-3 py-1.5 ${query.state.fetchStatus === "fetching" ? "font-semibold text-primary-600 dark:text-primary-400" : ""}`}>
                   {query.state.fetchStatus}
                 </td>
                 <td className="px-3 py-1.5">{query.isStale() ? "ya" : "tidak"}</td>
@@ -225,7 +225,7 @@ const PrefetchExample = () => {
             <li key={user.id}>
               <button
                 className={`w-full rounded-md px-3 py-1.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-white/10 ${
-                  selectedId === id ? "bg-blue-50 font-medium dark:bg-blue-500/10" : ""
+                  selectedId === id ? "bg-primary-50 font-medium dark:bg-primary-500/10" : ""
                 }`}
                 type="button"
                 onClick={() => setSelectedId(id)}

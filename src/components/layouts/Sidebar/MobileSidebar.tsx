@@ -4,7 +4,6 @@ import { X } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 import UILanguageSwitcher from "@/components/shared/molecules/UILanguageSwitcher";
-import UIThemeSwitch from "@/components/shared/molecules/UIThemeSwitch";
 import { useAppStore } from "@/stores/appStore";
 import { SidebarContent } from ".";
 
@@ -31,7 +30,7 @@ const MobileSidebar = () => {
           <Drawer.Content
             maxW="72"
             onClick={closeOnLinkClick}
-            className="overflow-hidden bg-white dark:bg-dark-surface"
+            className="overflow-hidden bg-sidebar"
           >
             <Drawer.Title className="sr-only">Menu</Drawer.Title>
 
@@ -42,16 +41,15 @@ const MobileSidebar = () => {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Close menu"
-                  className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors duration-200 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
+                  className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sidebar-text transition-colors duration-200 hover:bg-sidebar-hover"
                 >
                   <X className="h-5 w-5" />
                 </button>
               }
             >
-              {/* Di HP, header tidak punya ruang untuk dua pengaturan ini */}
-              <div className="flex shrink-0 items-center justify-between border-t border-gray-200 px-5 py-3 dark:border-white/10 sm:hidden">
+              {/* Di HP, header tidak punya ruang untuk pilihan bahasa */}
+              <div className="flex shrink-0 items-center border-t border-sidebar-border px-5 py-3 sm:hidden">
                 <UILanguageSwitcher align="start" direction="up" />
-                <UIThemeSwitch />
               </div>
             </SidebarContent>
           </Drawer.Content>

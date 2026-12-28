@@ -23,7 +23,7 @@ export interface AppCalendarEvent {
   id: string;
   date: Date;
   title: string;
-  /** Warna penanda event, mis. `"#3b82f6"`. */
+  /** Warna penanda event, mis. `"#3b82f6"`. Default: warna tema. */
   color?: string;
 }
 
@@ -129,7 +129,7 @@ const AppCalendar = ({
         <button
           type="button"
           onClick={() => setViewMonth(startOfMonth(new Date()))}
-          className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+          className="text-sm text-primary-600 dark:text-primary-400 hover:underline"
         >
           Hari ini
         </button>
@@ -165,12 +165,12 @@ const AppCalendar = ({
               disabled={isDisabled}
               onClick={() => handleSelect(day)}
               className={`flex flex-col items-stretch gap-0.5 min-h-[72px] rounded-md p-1 text-left text-sm transition-colors ${
-                isSelected ? "bg-blue-600 text-white" : isDisabled ? "bg-gray-50 dark:bg-white/5" : "hover:bg-gray-100 dark:hover:bg-white/10"
+                isSelected ? "bg-primary-600 text-white" : isDisabled ? "bg-gray-50 dark:bg-white/5" : "hover:bg-gray-100 dark:hover:bg-white/10"
               } ${isDisabled ? "cursor-not-allowed" : ""} ${inMonth ? "" : "opacity-40"}`}
             >
               <span
                 className={`self-end inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${
-                  isToday(day) && !isSelected ? "ring-1 ring-blue-500 font-semibold" : ""
+                  isToday(day) && !isSelected ? "ring-1 ring-primary-500 font-semibold" : ""
                 } ${isDayOff && !isSelected ? HOLIDAY_CLASS : ""}`}
                 style={isSelected ? undefined : { color: dayHolidays[0]?.color }}
               >
@@ -191,7 +191,7 @@ const AppCalendar = ({
                   key={event.id}
                   title={event.title}
                   className="truncate rounded px-1 text-[11px] text-white"
-                  style={{ backgroundColor: event.color ?? "#3b82f6" }}
+                  style={{ backgroundColor: event.color ?? "var(--chakra-colors-primary-500)" }}
                 >
                   {event.title}
                 </span>

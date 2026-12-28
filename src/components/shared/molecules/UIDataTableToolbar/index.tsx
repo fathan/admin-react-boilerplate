@@ -84,7 +84,7 @@ function UIDataTableToolbar<TData>({
   const hasBulkActions = bulkActions.length > 0;
 
   const selectionBar = selectedCount > 0 && (
-    <div className="flex min-h-10 flex-wrap items-center gap-2 px-3 py-0.5 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700 dark:bg-digital-blue-500/15 dark:border-digital-blue-500/30 dark:text-digital-blue-200">
+    <div className="flex min-h-10 flex-wrap items-center gap-2 px-3 py-0.5 bg-primary-50 border border-primary-200 rounded-lg text-sm text-primary-700 dark:bg-digital-blue-500/15 dark:border-digital-blue-500/30 dark:text-digital-blue-200">
       <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
       </svg>
@@ -97,7 +97,7 @@ function UIDataTableToolbar<TData>({
       ))}
       <button
         onClick={onClearSelection}
-        className="ml-1 text-blue-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        className="ml-1 text-primary-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
         aria-label="Clear selection"
       >
         <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
@@ -159,7 +159,7 @@ function UIDataTableToolbar<TData>({
 
           <UIDropdownMenu
             trigger={
-              <Button variant="subtle" colorPalette="blue">
+              <Button variant="subtle" colorPalette="primary">
                 <LuDownload className="mr-2" />
                 Export
               </Button>
@@ -198,7 +198,7 @@ function UIDataTableToolbar<TData>({
                       </span>
                       <button
                         onClick={() => table.resetColumnVisibility()}
-                        className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-400"
+                        className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-400"
                       >
                         Reset
                       </button>
@@ -212,7 +212,7 @@ function UIDataTableToolbar<TData>({
                           type="checkbox"
                           checked={col.getIsVisible()}
                           onChange={col.getToggleVisibilityHandler()}
-                          className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-blue-600 dark:text-blue-400"
+                          className="w-4 h-4 rounded border-gray-300 dark:border-white/20 text-primary-600 dark:text-primary-400"
                         />
                         <span className="text-sm text-gray-700 dark:text-gray-300 capitalize">
                           {typeof col.columnDef.header === "string"

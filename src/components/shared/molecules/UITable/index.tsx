@@ -65,7 +65,7 @@ const HIDE_BELOW = { sm: "hidden sm:table-cell", md: "hidden md:table-cell", lg:
 // Warnanya solid, karena sel yang menempel mewarisinya dan sel lain lewat di baliknya.
 const SURFACE = "bg-white dark:bg-dark-surface";
 const STRIPE = "bg-[#f7f8f9] dark:bg-dark-subtle";
-const HOVER = "hover:bg-[#f0f5ff] dark:hover:bg-dark-hover";
+const HOVER = "hover:bg-[var(--row-hover)] dark:hover:bg-dark-hover";
 const TONE: Record<TableRowTone, string> = {
   info: "bg-blue-50 dark:bg-[#111d33]",
   success: "bg-green-50 dark:bg-[#10261a]",

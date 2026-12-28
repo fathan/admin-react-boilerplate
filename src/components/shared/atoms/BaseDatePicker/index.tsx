@@ -137,7 +137,7 @@ export const BaseDatePicker: React.FC<BaseDatePickerProps> = ({
                 className="w-full"
               />
             }
-            className={ `w-full ${error ? "border-red-500" : "border-gray-300 dark:border-white/20"} focus:border-blue-400 focus:ring-blue-400` }
+            className={ `w-full ${error ? "border-red-500" : "border-gray-300 dark:border-white/20"} focus:border-primary-400 focus:ring-primary-400` }
           />
         )}
       />

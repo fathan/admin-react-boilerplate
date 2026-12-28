@@ -21,7 +21,7 @@ const columns = createColumns<User>({
     header: "Name",
     cell: (info) => (
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
           {info.row.original.name.charAt(0)}
         </div>
         <span className="font-medium">{info.getValue()}</span>
@@ -138,7 +138,7 @@ export default function CmsRolesList() {
             </Button>
           }
           rightToolbarContent={
-            <Button variant="solid" colorPalette="blue">
+            <Button variant="solid" colorPalette="primary">
               <PlusCircle size={14} strokeWidth={2} className="w-4 h-4 mr-2" />
               Add User
             </Button>

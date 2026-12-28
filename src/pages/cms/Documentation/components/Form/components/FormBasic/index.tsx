@@ -155,7 +155,7 @@ const { register, control, handleSubmit, reset, formState: { errors, isSubmittin
             </div>
 
             <Stack direction="row" gap={2} pt={2}>
-              <Button type="submit" colorPalette="blue" loading={isSubmitting}>
+              <Button type="submit" colorPalette="primary" loading={isSubmitting}>
                 Kirim
               </Button>
               <Button type="button" variant="outline" onClick={() => { reset(DEFAULT_VALUES); setResult(null); }}>

@@ -27,6 +27,7 @@ const open = (path: string) => {
               { path: "dashboard", element: <p>Isi dashboard</p> },
               { path: "categories", element: <p>Isi kategori</p> },
               { path: "posts/create", element: <p>Isi buat post</p> },
+              { path: "users/list", element: <p>Isi user</p> },
               { path: "documentations/table/datatable/filter", element: <p>Isi filter</p> },
               { path: "rusak", element: <Broken /> },
             ],
@@ -94,16 +95,16 @@ describe("sidebar", () => {
       .getAllByRole("link")
       .filter((link) => link.getAttribute("aria-current") === "page");
 
-    expect(current.map((link) => link.textContent)).toEqual(["Create Post"]);
+    expect(current.map((link) => link.textContent)).toEqual(["Posts"]);
   });
 
   it("opens a group when one of its pages is reached from elsewhere", async () => {
     const router = open("/dashboard");
-    expect(getSidebar().getByRole("button", { name: "Posts" })).toHaveAttribute("aria-expanded", "false");
+    expect(getSidebar().getByRole("button", { name: "Users" })).toHaveAttribute("aria-expanded", "false");
 
-    await act(() => router.navigate("/posts/create"));
+    await act(() => router.navigate("/users/list"));
 
-    expect(getSidebar().getByRole("button", { name: "Posts" })).toHaveAttribute("aria-expanded", "true");
+    expect(getSidebar().getByRole("button", { name: "Users" })).toHaveAttribute("aria-expanded", "true");
   });
 });
 
@@ -151,7 +152,7 @@ describe("header", () => {
     // Mencari teks di daftar jauh lebih cepat daripada menghitung nama semua `option`.
     const results = within(await screen.findByRole("listbox"));
     expect(results.getByText("Comments")).toBeInTheDocument();
-    expect(results.queryByText("All Posts")).not.toBeInTheDocument();
+    expect(results.queryByText("Posts")).not.toBeInTheDocument();
   });
 
   it("shows who is signed in", async () => {

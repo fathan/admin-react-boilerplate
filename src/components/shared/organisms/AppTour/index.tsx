@@ -58,7 +58,7 @@ const LAYER = { "--tour-z-index": "zIndex.modal", zIndex: "calc(var(--tour-z-ind
 const Backdrop = chakra(Tour.Backdrop, { base: { ...LAYER, bg: "blackAlpha.700" } });
 
 const Spotlight = chakra(Tour.Spotlight, {
-  base: { ...LAYER, outline: "2px solid", outlineColor: "blue.solid" },
+  base: { ...LAYER, outline: "2px solid", outlineColor: "primary.solid" },
 });
 
 const Positioner = chakra(Tour.Positioner, {
@@ -166,7 +166,7 @@ const ActiveTour = ({
                   {(actions) =>
                     actions.map((action) => (
                       <Tour.ActionTrigger key={action.label} action={action} asChild>
-                        <Button size="xs" {...(action.action === "prev" ? { variant: "outline" } : { colorPalette: "blue" })}>
+                        <Button size="xs" {...(action.action === "prev" ? { variant: "outline" } : { colorPalette: "primary" })}>
                           {action.label}
                         </Button>
                       </Tour.ActionTrigger>

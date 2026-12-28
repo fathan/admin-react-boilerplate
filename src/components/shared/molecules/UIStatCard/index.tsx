@@ -23,8 +23,8 @@ const UIStatCard = ({ icon, label, value, change, changeLabel }: UIStatCardProps
   return (
     <div className="bg-white dark:bg-dark-surface p-6 rounded-lg border border-gray-200 dark:border-white/10">
       <div className="flex items-center justify-between mb-4">
-        <div className="p-2 bg-blue-50 dark:bg-blue-500/15 rounded-lg">
-          <BaseIcon icon={icon} size={24} className="text-blue-600 dark:text-blue-400" />
+        <div className="p-2 bg-primary-50 dark:bg-primary-500/15 rounded-lg">
+          <BaseIcon icon={icon} size={24} className="text-primary-600 dark:text-primary-400" />
         </div>
 
         {change !== undefined && (

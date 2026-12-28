@@ -38,13 +38,13 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
         <div
           {...getRootProps()}
           className={`border-2 border-dashed rounded-lg p-8 text-center mb-6 ${
-            isDragActive ? 'border-blue-400 bg-blue-50 dark:bg-blue-500/15' : 'border-gray-300 dark:border-white/20'
+            isDragActive ? 'border-primary-400 bg-primary-50 dark:bg-primary-500/15' : 'border-gray-300 dark:border-white/20'
           }`}
         >
           <input {...getInputProps()} />
           <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           {isDragActive ? (
-            <p className="text-blue-600 dark:text-blue-400">Drop the files here...</p>
+            <p className="text-primary-600 dark:text-primary-400">Drop the files here...</p>
           ) : (
             <div>
               <p className="text-gray-600 dark:text-gray-400 mb-2">Drag and drop files here, or click to select files</p>
@@ -82,7 +82,7 @@ const UploadModal = ({ isOpen, onClose, onUpload }: UploadModalProps) => {
             className={`px-4 py-2 rounded-lg transition-colors ${
               uploadQueue.length === 0
                 ? 'bg-gray-200 dark:bg-white/10 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                : 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-primary-600 text-white hover:bg-primary-700'
             }`}
           >
             Upload {uploadQueue.length > 0 && `(${uploadQueue.length})`}

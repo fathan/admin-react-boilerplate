@@ -112,7 +112,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
             </NativeSelect.Root>
           </UIFormField>
         </div>
-        <BaseButton colorPalette="blue" disabled={!hasChanges} isLoading={isPending} loadingText="Menyimpan..." type="submit">
+        <BaseButton colorPalette="primary" disabled={!hasChanges} isLoading={isPending} loadingText="Menyimpan..." type="submit">
           Simpan perubahan
         </BaseButton>
       </form>

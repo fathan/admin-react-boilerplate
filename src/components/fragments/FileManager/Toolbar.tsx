@@ -29,7 +29,7 @@ const Toolbar = ({
           title={isAllSelected ? "Deselect all" : "Select all"}
         >
           {isAllSelected ? (
-            <CheckSquare className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <CheckSquare className="w-5 h-5 text-primary-600 dark:text-primary-400" />
           ) : isPartiallySelected ? (
             <CheckSquare className="w-5 h-5 text-gray-400" />
           ) : (

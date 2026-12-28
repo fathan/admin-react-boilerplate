@@ -1,6 +1,8 @@
 import { Dialog, Portal } from "@chakra-ui/react";
 import { ReactNode } from "react";
 
+import BaseCloseButton from "@/components/shared/atoms/BaseCloseButton";
+
 export interface AppModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,7 +42,9 @@ export const AppModal = ({
         <Dialog.Positioner>
           <Dialog.Content mx={size === "full" ? 0 : 4} minW={0} className={`rounded-xl shadow-xl ${className}`}>
             {showCloseButton && (
-              <Dialog.CloseTrigger className="absolute right-4 top-4" />
+              <Dialog.CloseTrigger asChild>
+                <BaseCloseButton variant="ghost" size="sm" />
+              </Dialog.CloseTrigger>
             )}
 
             {title && (

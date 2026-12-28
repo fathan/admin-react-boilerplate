@@ -117,13 +117,13 @@ import { User } from "lucide-react";
             Ubah bentuk dengan <code>borderRadius="full"</code>.
           </>
         }
-        code={`<BaseIconButton ariaLabel="Tambah" borderRadius="full" colorPalette="blue" icon={<BaseIcon icon={Plus} />} />`}
+        code={`<BaseIconButton ariaLabel="Tambah" borderRadius="full" colorPalette="primary" icon={<BaseIcon icon={Plus} />} />`}
       >
         <div className="flex flex-row flex-wrap items-center gap-3">
           <BaseIconButton
             ariaLabel="Tambah"
             borderRadius="full"
-            colorPalette="blue"
+            colorPalette="primary"
             icon={<BaseIcon icon={Plus} />}
           />
           <BaseIconButton

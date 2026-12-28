@@ -34,7 +34,7 @@ const ActionButton = ({ icon: Icon, label, onClick, primary = false }: ActionBut
     onClick={onClick}
     className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
       primary
-        ? 'bg-blue-600 text-white hover:bg-blue-700'
+        ? 'bg-primary-600 text-white hover:bg-primary-700'
         : 'border border-gray-300 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-white/5'
     }`}
   >

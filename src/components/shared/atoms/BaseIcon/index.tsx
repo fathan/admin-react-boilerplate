@@ -41,9 +41,11 @@ const extractTailwindSize = (className?: string): number | undefined => {
 
 export interface BaseIconProps
   extends Omit<React.SVGProps<SVGSVGElement>, "stroke"> {
+  /** Komponen ikon dari `lucide-react` atau `react-icons`. */
   icon?: ElementType;
   size?: number | string;
   color?: string;
+  /** Tebal garis. Default: mengikuti ikonnya, supaya ikon isi seperti Font Awesome tidak ikut menebal. */
   strokeWidth?: number;
   variant?: "outline" | "solid";
   asChild?: boolean;
@@ -60,7 +62,7 @@ const BaseIcon = forwardRef<SVGSVGElement, BaseIconProps>(
       icon: Icon,
       size,
       color = "currentColor",
-      strokeWidth = 2,
+      strokeWidth,
       variant = "outline",
       asChild = false,
       className,
@@ -73,9 +75,8 @@ const BaseIcon = forwardRef<SVGSVGElement, BaseIconProps>(
     // Auto detect Tailwind size jika size tidak diberikan
     const autoSize = size ?? extractTailwindSize(className) ?? 20;
 
-    // Solid mode → hilangkan stroke
-    const resolvedStroke =
-      variant === "solid" ? undefined : strokeWidth;
+    // Solid mode → abaikan strokeWidth
+    const hasStroke = variant !== "solid" && strokeWidth !== undefined;
 
     if (asChild && React.isValidElement(props.children)) {
       return cloneElement(props.children as ReactElement, {
@@ -89,8 +90,8 @@ const BaseIcon = forwardRef<SVGSVGElement, BaseIconProps>(
         ref={ref}
         size={autoSize}
         color={color}
-        strokeWidth={resolvedStroke}
         className={className}
+        {...(hasStroke && { strokeWidth })}
         {...props}
       />
     );

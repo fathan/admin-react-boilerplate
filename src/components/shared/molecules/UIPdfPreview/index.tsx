@@ -113,7 +113,7 @@ const UIPdfPreview = ({
               download={fileName ?? getFileName(src)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-700"
             >
               <Download className="h-4 w-4" />
               Unduh PDF

@@ -61,7 +61,7 @@ const DocPanelChart = () => {
         description={
           <>
             <code>AppChart</code> memakai{" "}
-            <a href="https://www.chartjs.org/" target="_blank" rel="noreferrer" className="text-blue-600 dark:text-blue-400 underline">
+            <a href="https://www.chartjs.org/" target="_blank" rel="noreferrer" className="text-primary-600 dark:text-primary-400 underline">
               Chart.js
             </a>
             . Arahkan kursor untuk melihat tooltip, dan klik legenda untuk menyembunyikan satu series.

@@ -1,0 +1,128 @@
+/*
+ * Skala warna tema. `<html data-theme-color="...">` (hooks/shared/useApplyThemeColor.ts) memilih salah satunya, lalu
+ * Tailwind (`primary-*`, `digital-blue-*`) dan Chakra (`colorPalette="primary"`) memakai `--primary-*`.
+ *
+ * Menambah warna: salin satu blok di sini, lalu daftarkan di config/themeColors.ts. Isinya angka RGB tanpa `rgb()`
+ * supaya opasitas Tailwind (`bg-primary-500/20`) tetap jalan. Kontrasnya dijaga oleh theme-colors.test.ts.
+ */
+
+/* Default dan Blue: `initial` membuat Tailwind dan Chakra kembali ke skala biru aslinya masing-masing. */
+[data-theme-color="default"],
+[data-theme-color="blue"] {
+  --primary-50: initial;
+  --primary-100: initial;
+  --primary-200: initial;
+  --primary-300: initial;
+  --primary-400: initial;
+  --primary-500: initial;
+  --primary-600: initial;
+  --primary-700: initial;
+  --primary-800: initial;
+  --primary-900: initial;
+  --primary-950: initial;
+}
+
+[data-theme-color="purple"] {
+  --primary-50: 248 245 254;
+  --primary-100: 239 233 254;
+  --primary-200: 225 210 255;
+  --primary-300: 205 179 255;
+  --primary-400: 180 131 255;
+  --primary-500: 136 63 220;
+  --primary-600: 120 42 201;
+  --primary-700: 100 33 169;
+  --primary-800: 81 31 136;
+  --primary-900: 59 26 100;
+  --primary-950: 31 10 57;
+}
+
+[data-theme-color="teal"] {
+  --primary-50: 239 249 250;
+  --primary-100: 220 242 244;
+  --primary-200: 186 228 233;
+  --primary-300: 138 208 216;
+  --primary-400: 74 179 190;
+  --primary-500: 0 127 138;
+  --primary-600: 3 110 119;
+  --primary-700: 3 91 99;
+  --primary-800: 1 74 81;
+  --primary-900: 0 56 61;
+  --primary-950: 0 29 33;
+}
+
+[data-theme-color="green"] {
+  --primary-50: 240 250 242;
+  --primary-100: 221 244 226;
+  --primary-200: 189 231 199;
+  --primary-300: 143 214 162;
+  --primary-400: 84 186 117;
+  --primary-500: 5 134 68;
+  --primary-600: 3 116 57;
+  --primary-700: 2 96 47;
+  --primary-800: 1 79 37;
+  --primary-900: 0 60 26;
+  --primary-950: 0 31 10;
+}
+
+[data-theme-color="fuchsia"] {
+  --primary-50: 254 244 248;
+  --primary-100: 254 229 240;
+  --primary-200: 255 201 225;
+  --primary-300: 254 161 206;
+  --primary-400: 250 95 179;
+  --primary-500: 197 6 130;
+  --primary-600: 172 0 112;
+  --primary-700: 144 0 93;
+  --primary-800: 119 1 76;
+  --primary-900: 89 5 57;
+  --primary-950: 50 1 30;
+}
+
+[data-theme-color="cocoa"] {
+  --primary-50: 251 245 243;
+  --primary-100: 247 234 228;
+  --primary-200: 238 213 202;
+  --primary-300: 224 185 168;
+  --primary-400: 199 148 126;
+  --primary-500: 149 98 75;
+  --primary-600: 132 82 60;
+  --primary-700: 110 68 48;
+  --primary-800: 89 56 40;
+  --primary-900: 66 42 31;
+  --primary-950: 35 20 13;
+}
+
+/* Selain biru: sesuaikan bagian yang nilai bawaannya ditulis sebagai biru di index.css */
+:root[data-theme-color]:not([data-theme-color="default"], [data-theme-color="blue"]) {
+  --dark-selected: color-mix(in srgb, rgb(var(--primary-500)) 28%, var(--dark-surface));
+  --row-hover: rgb(var(--primary-50));
+  /* Checkbox, radio, dan slider bawaan browser */
+  accent-color: rgb(var(--primary-600));
+}
+
+/*
+ * Tema berwarna: sidebar solid, halaman dan permukaan gelap ikut berona. Default tetap putih.
+ * Nilai di belakang koma adalah skala `digital-blue`, dipakai oleh Blue.
+ */
+:root[data-theme-color]:not([data-theme-color="default"]) {
+  --cms-page: color-mix(in srgb, var(--theme-tint) 12%, white);
+  --cms-header: var(--cms-page);
+  --dark-tint: 12%;
+
+  --sidebar-bg: rgb(var(--primary-700, 0 61 153));
+  --sidebar-border: rgb(255 255 255 / 0.15);
+  --sidebar-title: white;
+  --sidebar-text: rgb(255 255 255 / 0.85);
+  --sidebar-text-hover: white;
+  --sidebar-muted: rgb(255 255 255 / 0.75);
+  --sidebar-hover: rgb(255 255 255 / 0.1);
+  --sidebar-current: rgb(255 255 255 / 0.2);
+  --sidebar-current-text: white;
+  --sidebar-logo: rgb(255 255 255 / 0.2);
+  --sidebar-focus: white;
+}
+
+:root.dark[data-theme-color]:not([data-theme-color="default"]) {
+  --cms-page: var(--dark-page);
+  --sidebar-bg: rgb(var(--primary-900, 0 20 51));
+}

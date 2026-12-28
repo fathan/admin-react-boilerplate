@@ -1,6 +1,8 @@
 import { Drawer, Portal } from "@chakra-ui/react";
 import { ReactNode } from "react";
 
+import BaseCloseButton from "@/components/shared/atoms/BaseCloseButton";
+
 export interface AppDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,7 +42,9 @@ export const AppDrawer = ({
         <Drawer.Positioner>
           <Drawer.Content className={`rounded-xl shadow-xl ${className}`}>
             {showCloseButton && (
-              <Drawer.CloseTrigger className="absolute right-4 top-4" />
+              <Drawer.CloseTrigger asChild>
+                <BaseCloseButton variant="ghost" size="sm" />
+              </Drawer.CloseTrigger>
             )}
 
             {title && (

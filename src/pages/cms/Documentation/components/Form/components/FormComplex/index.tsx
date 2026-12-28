@@ -125,7 +125,7 @@ export default function DocFormComplex() {
               {
                 label: "Submit",
                 type: "submit",
-                colorScheme: "blue",
+                colorScheme: "primary",
                 isLoading: submit.isPending,
                 loadingText: "Mengirim...",
                 leftIcon: <CheckIcon />,

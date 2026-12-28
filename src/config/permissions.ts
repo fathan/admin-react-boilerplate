@@ -33,6 +33,7 @@ export const PERMISSION_MODULES = [
   { key: "tags", label: "Tags", actions: CRUD },
   { key: "comments", label: "Comments", actions: ["view", "update", "delete"] },
   { key: "media", label: "Media", actions: ["view", "create", "delete"] },
+  { key: "pos", label: "Point of Sale", actions: ["view", "create", "update"] },
   // make:module menambahkan izin di atas baris ini
   { key: "users", label: "Users", actions: CRUD },
   { key: "visitors", label: "Visitors", actions: ["view"], isRestricted: true },

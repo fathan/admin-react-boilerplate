@@ -307,7 +307,7 @@ const Cms${Plural}List = () => {
         highlightOnHover
         rightToolbarContent={
           can("${plural}.create") && (
-            <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/${plural}/create")}>
+            <BaseButton colorPalette="primary" leftIcon={<Plus />} onClick={() => navigate("/${plural}/create")}>
               Add ${singularLabel.toLowerCase()}
             </BaseButton>
           )

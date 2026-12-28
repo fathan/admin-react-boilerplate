@@ -124,7 +124,7 @@ const nodes: UITreeNode[] = [
 <UITree ariaLabel="Berkas" nodes={nodes} value={selected} onChange={setSelected} />`}
       >
         <div className="max-w-sm">
-          <UITree ariaLabel="Berkas" nodes={FILES} value={selected} onChange={setSelected} colorPalette="blue" />
+          <UITree ariaLabel="Berkas" nodes={FILES} value={selected} onChange={setSelected} colorPalette="primary" />
         </div>
         <Text fontSize="sm" color="fg.muted">
           Terpilih: {selected.join(", ") || "-"}
@@ -215,7 +215,7 @@ const nodes: UITreeNode[] = [
             defaultValue={["budi"]}
             size="sm"
             variant="solid"
-            colorPalette="blue"
+            colorPalette="primary"
           />
         </div>
       </DocExample>

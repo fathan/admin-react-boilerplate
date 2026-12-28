@@ -252,7 +252,7 @@ const UIChatInput = ({
         <BaseIconButton
           type="submit"
           ariaLabel="Kirim"
-          colorPalette="blue"
+          colorPalette="primary"
           icon={<SendHorizontal />}
           loading={isSending}
           isDisabled={!canSubmit}

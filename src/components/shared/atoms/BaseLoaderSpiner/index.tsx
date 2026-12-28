@@ -15,7 +15,7 @@ export interface BaseLoaderSpinerProps {
  */
 const BaseLoaderSpiner = ({
   size = "md",
-  color = "blue.500",
+  color = "primary.500",
   label,
   centered = false,
 }: BaseLoaderSpinerProps) => {

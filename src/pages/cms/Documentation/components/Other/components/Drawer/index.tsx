@@ -43,7 +43,7 @@ const [open, setOpen] = useState(false);
   Yakin ingin menghapus item ini?
 </AppDrawer>`}
       >
-        <Button colorPalette="blue" onClick={() => setOpenSmall(true)}>
+        <Button colorPalette="primary" onClick={() => setOpenSmall(true)}>
           Buka drawer
         </Button>
         <AppDrawer

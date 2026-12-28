@@ -38,7 +38,7 @@ const [current, setCurrent] = useState(0);
             <Button variant="outline" disabled={current === 0} onClick={() => setCurrent((c) => c - 1)}>
               Kembali
             </Button>
-            <Button colorPalette="blue" disabled={current === last} onClick={() => setCurrent((c) => c + 1)}>
+            <Button colorPalette="primary" disabled={current === last} onClick={() => setCurrent((c) => c + 1)}>
               Lanjut
             </Button>
           </HStack>
@@ -49,7 +49,7 @@ const [current, setCurrent] = useState(0);
         title="2. Warna"
         description={
           <>
-            <code>colorPalette</code> mengubah warna langkah aktif dan langkah selesai. Default-nya <code>blue</code>.
+            <code>colorPalette</code> mengubah warna langkah aktif dan langkah selesai. Default-nya <code>primary</code>, mengikuti warna tema.
           </>
         }
         code={`<UIStepper steps={steps.slice(0, 3)} currentStep={1} colorPalette="green" />`}
@@ -68,7 +68,7 @@ const [current, setCurrent] = useState(0);
 interface UIStepperProps {
   steps: UIStepperStep[];
   currentStep: number;        // indeks mulai dari 0
-  colorPalette?: string;      // default "blue"
+  colorPalette?: string;      // default "primary"
 }`}
       >
         <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">

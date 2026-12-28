@@ -130,8 +130,22 @@ describe("page permissions", () => {
   });
 
   it("uses the menu of its own for a create page that has one", () => {
-    expect(canAccessPath(navGroups, "/posts/create", as("kasir", ["posts.view"]))).toBe(false);
-    expect(canAccessPath(navGroups, "/posts/create", as("kasir", ["posts.create"]))).toBe(true);
+    const groups = [
+      {
+        items: [
+          {
+            icon: () => null,
+            label: "Posts",
+            children: [
+              { label: "All Posts", path: "/posts", permission: "posts.view" as const },
+              { label: "Create Post", path: "/posts/create", permission: "posts.create" as const },
+            ],
+          },
+        ],
+      },
+    ];
+    expect(canAccessPath(groups, "/posts/create", as("kasir", ["posts.view"]))).toBe(false);
+    expect(canAccessPath(groups, "/posts/create", as("kasir", ["posts.create"]))).toBe(true);
   });
 });
 

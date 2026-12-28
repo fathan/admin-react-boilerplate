@@ -55,7 +55,7 @@ export const ModalProvider = ({ children }: { children: ReactNode }) => {
               {options.cancelText ?? "Cancel"}
             </Button>
             <Button
-              colorPalette={options.confirmColor ?? "blue"}
+              colorPalette={options.confirmColor ?? "primary"}
               onClick={() => {
                 options.onConfirm?.();
                 hideModal();

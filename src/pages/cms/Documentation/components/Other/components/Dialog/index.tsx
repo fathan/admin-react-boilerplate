@@ -17,7 +17,7 @@ type DialogDemoProps = {
 /** Tombol pemicu dan AppDialog dengan state buka-tutup lokal, untuk keperluan demo. */
 const DialogDemo = ({
   trigger,
-  triggerColor = "blue",
+  triggerColor = "primary",
   triggerVariant = "solid",
   simulateLoading = false,
   dialog,
@@ -111,7 +111,7 @@ const [open, setOpen] = useState(false);
         <Stack direction="row" flexWrap="wrap" gap={3}>
           <DialogDemo
             trigger="Info"
-            triggerColor="blue"
+            triggerColor="primary"
             triggerVariant="outline"
             dialog={{
               variant: "info",

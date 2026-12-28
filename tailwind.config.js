@@ -1,3 +1,10 @@
+import colors from "tailwindcss/colors";
+import { primaryColor } from "./src/utils/themeColor.utils.ts";
+
+/** Skala yang mengikuti warna tema pilihan user (src/styles/theme-colors.css). Warna di sini hanya bawaannya. */
+const themed = (scale) =>
+  Object.fromEntries(Object.entries(scale).map(([step, hex]) => [step, primaryColor(step, hex, "<alpha-value>")]));
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: "class",
@@ -17,6 +24,26 @@ export default {
           raised: "var(--dark-raised)",
           hover: "var(--dark-hover)",
         },
+
+        // Halaman CMS dan sidebar. Sudah mencakup mode gelap dan warna tema (src/styles/index.css).
+        "cms-page": "var(--cms-page)",
+        "cms-header": "var(--cms-header)",
+        sidebar: {
+          DEFAULT: "var(--sidebar-bg)",
+          border: "var(--sidebar-border)",
+          title: "var(--sidebar-title)",
+          text: "var(--sidebar-text)",
+          "text-hover": "var(--sidebar-text-hover)",
+          muted: "var(--sidebar-muted)",
+          hover: "var(--sidebar-hover)",
+          current: "var(--sidebar-current)",
+          "current-text": "var(--sidebar-current-text)",
+          logo: "var(--sidebar-logo)",
+          focus: "var(--sidebar-focus)",
+        },
+
+        // Warna utama aplikasi. `blue-*` tetap biru, untuk yang memang berarti biru (mis. info).
+        primary: themed(colors.blue),
 
         brand: {
           50:  "#fef9f4",
@@ -96,7 +123,8 @@ export default {
           900: "#18181b",
         },
 
-        'digital-blue': {
+        // Warna utama yang lebih tegas, dipakai layout dan chat. Ikut berganti bersama `primary`.
+        'digital-blue': themed({
           50:  "#E5F0FF",
           100: "#CCE0FF",
           200: "#99C2FF",
@@ -108,7 +136,7 @@ export default {
           800: "#002966",
           900: "#001433",
           950: "#000E24",
-        },
+        }),
       },
     },
   },

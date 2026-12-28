@@ -97,7 +97,7 @@ const [isOpen, setIsOpen] = useState(false);
       >
         <div className="flex flex-wrap items-center gap-3 rounded-lg border p-4">
           <Input id="tour-search" aria-label="Cari data" placeholder="Cari nama atau email" maxW="2xs" />
-          <Button id="tour-create" colorPalette="blue">
+          <Button id="tour-create" colorPalette="primary">
             <Plus />
             Tambah
           </Button>

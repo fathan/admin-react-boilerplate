@@ -105,7 +105,7 @@ const CmsRolesList = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-600 dark:text-gray-400">A role decides which pages and buttons a user can use.</p>
         {can("roles.create") && (
-          <BaseButton colorPalette="blue" leftIcon={<Plus />} onClick={() => navigate("/roles/create")}>
+          <BaseButton colorPalette="primary" leftIcon={<Plus />} onClick={() => navigate("/roles/create")}>
             Add role
           </BaseButton>
         )}

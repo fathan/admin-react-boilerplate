@@ -72,7 +72,7 @@ const BaseTextTruncate = ({
           height="auto"
           px={0}
           mt={1}
-          colorPalette="blue"
+          colorPalette="primary"
           color="colorPalette.fg"
           aria-expanded={isExpanded}
           onClick={() => setIsExpanded((current) => !current)}

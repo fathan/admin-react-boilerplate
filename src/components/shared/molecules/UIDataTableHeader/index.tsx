@@ -87,7 +87,7 @@ function UIDataTableHeader<TData>({
                             absolute right-0 top-1/2 -translate-y-1/2
                             opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity
                             w-5 h-5 rounded flex items-center justify-center
-                            ${isPinned ? "opacity-100 text-blue-500" : "text-gray-300 hover:text-gray-500 dark:hover:text-gray-200"}
+                            ${isPinned ? "opacity-100 text-primary-500" : "text-gray-300 hover:text-gray-500 dark:hover:text-gray-200"}
                           `}
                           title={isPinned ? "Unpin column" : "Pin column left"}
                         >

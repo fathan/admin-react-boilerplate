@@ -1,0 +1,52 @@
+/* Penyesuaian gaya bawaan Leaflet. `.app-leaflet` di depan supaya selalu menang atas leaflet.css. */
+.app-leaflet .leaflet-container {
+  background-color: #e5e7eb;
+  font-family: inherit;
+}
+
+.dark .app-leaflet .leaflet-container {
+  background-color: var(--dark-raised);
+}
+
+/* OpenStreetMap tidak punya versi gelap, jadi warnanya dibalik. */
+.dark .app-leaflet .app-leaflet-dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+
+.app-leaflet .leaflet-popup-content {
+  margin: 12px 16px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.app-leaflet .leaflet-popup-content p {
+  margin: 0;
+}
+
+.dark .app-leaflet :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip) {
+  background-color: var(--dark-raised);
+  color: #f3f4f6;
+}
+
+.dark .app-leaflet .leaflet-popup-close-button {
+  color: #9ca3af;
+}
+
+.dark .app-leaflet .leaflet-control-attribution {
+  background-color: rgb(0 0 0 / 0.7);
+  color: #d1d5db;
+}
+
+.dark .app-leaflet .leaflet-control-attribution a {
+  color: #93c5fd;
+}
+
+/* Leaflet mematikan garis fokus. Tampilkan lagi untuk pemakai keyboard. */
+.app-leaflet :is(.leaflet-container, .leaflet-interactive, .app-leaflet-marker):focus-visible {
+  outline: 2px solid var(--chakra-colors-primary-500);
+  outline-offset: 2px;
+}
+
+.app-leaflet .leaflet-container:focus-visible {
+  outline-offset: -2px;
+}

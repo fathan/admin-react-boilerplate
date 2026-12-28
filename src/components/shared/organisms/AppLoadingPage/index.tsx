@@ -34,7 +34,7 @@ const DefaultLogo = () => (
 );
 
 const INDICATORS: Record<NonNullable<AppLoadingPageProps["variant"]>, (logo: ReactNode) => ReactNode> = {
-  spinner: () => <Spinner size="xl" color="blue.500" borderWidth="3px" />,
+  spinner: () => <Spinner size="xl" color="primary.500" borderWidth="3px" />,
   dots: () => <BaseLoadingDots size="lg" className="text-digital-blue-500" />,
   logo: (logo) => <div className="loading-page-logo">{logo ?? <DefaultLogo />}</div>,
 };

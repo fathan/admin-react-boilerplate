@@ -80,7 +80,7 @@ const AvatarDemo = () => {
         {avatarUrl && <img src={avatarUrl} alt="Foto profil" className="h-full w-full object-cover" />}
       </div>
       <BaseButton asChild variant="outline">
-        <label className="cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-blue-500">
+        <label className="cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-primary-500">
           Pilih foto
           <input type="file" accept="image/*" className="sr-only" onChange={handleSelect} />
         </label>

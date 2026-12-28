@@ -82,7 +82,7 @@ const AppSidebar = ({
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                     isActive
-                      ? "bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400 font-medium"
+                      ? "bg-primary-50 dark:bg-primary-500/15 text-primary-700 dark:text-primary-400 font-medium"
                       : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10"
                   } ${collapsed ? "justify-center" : ""}`
                 }

@@ -79,7 +79,7 @@ const ItemList = () => {
           onChange={(event) => setName(event.target.value)}
           aria-label="Nama item"
         />
-        <Button type="submit" size="sm" colorPalette="blue">
+        <Button type="submit" size="sm" colorPalette="primary">
           Tambah
         </Button>
       </form>
@@ -184,7 +184,7 @@ const status = useStateDemoStore((state) => state.status);`}
           <StatusBadge />
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={decrement} aria-label="Kurangi">−</Button>
-            <Button size="sm" colorPalette="blue" onClick={increment} aria-label="Tambah">+</Button>
+            <Button size="sm" colorPalette="primary" onClick={increment} aria-label="Tambah">+</Button>
             <Button size="sm" variant="outline" onClick={toggleStatus}>Toggle status</Button>
           </div>
         </Stack>
@@ -287,7 +287,7 @@ const current = useStateDemoStore.getState().count;`}
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={decrement}>−</Button>
-            <Button size="sm" colorPalette="blue" onClick={increment}>+</Button>
+            <Button size="sm" colorPalette="primary" onClick={increment}>+</Button>
           </div>
           <ChangeLog />
         </div>

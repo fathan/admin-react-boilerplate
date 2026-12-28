@@ -25,7 +25,7 @@ import { Upload, Trash2, AlertCircle, RefreshCw, X } from "lucide-react";
 
 const BaseProgress: React.FC<{ value: number; colorScheme?: string }> = ({
   value,
-  colorScheme = "blue",
+  colorScheme = "primary",
 }) => {
   const colors: Record<string, string> = {
     blue: "#4361ee",
@@ -167,9 +167,9 @@ const WideDropZone: React.FC<{
     <Box
       w="full"
       border="2px dashed"
-      borderColor={dragging ? "blue.400" : "blue.muted"}
+      borderColor={dragging ? "primary.400" : "primary.muted"}
       borderRadius="xl"
-      bg={dragging ? "blue.subtle" : "bg.panel"}
+      bg={dragging ? "primary.subtle" : "bg.panel"}
       transition="all 0.2s"
       py={16}
       textAlign="center"
@@ -366,7 +366,7 @@ const ThumbnailCell: React.FC<{
           </Flex>
           <BaseProgress
             value={uf.progress}
-            colorScheme={uf.sizeMb > uf.maxSizeMb * 0.9 ? "orange" : "blue"}
+            colorScheme={uf.sizeMb > uf.maxSizeMb * 0.9 ? "orange" : "primary"}
           />
         </Box>
       )}
@@ -408,11 +408,11 @@ const UploadButtonCell: React.FC<{
         pt="75%"
         borderRadius="lg"
         border="2px solid"
-        borderColor="blue.400"
+        borderColor="primary.400"
         bg="bg.panel"
         cursor="pointer"
         transition="background 0.15s"
-        _hover={{ bg: "blue.subtle" }}
+        _hover={{ bg: "primary.subtle" }}
         onClick={() => inputRef.current?.click()}
       >
         <input
@@ -739,7 +739,7 @@ const UIFileUploadZone: React.FC<UIFileUploadZoneProps> = ({
           <Box
             w="full"
             border="2px dashed"
-            borderColor="blue.muted"
+            borderColor="primary.muted"
             borderRadius="xl"
             p={4}
           >
@@ -758,7 +758,7 @@ const UIFileUploadZone: React.FC<UIFileUploadZoneProps> = ({
     <Box
       w="full"
       border="2px dashed"
-      borderColor="blue.muted"
+      borderColor="primary.muted"
       borderRadius="xl"
       p={4}
     >

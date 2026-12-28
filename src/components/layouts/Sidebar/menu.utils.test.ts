@@ -11,12 +11,17 @@ describe("getActiveMenuPath", () => {
   const pages = getMenuPages(navGroups, as("superadmin"));
 
   it("picks only the most specific menu", () => {
-    expect(getActiveMenuPath(pages, "/posts/create")).toBe("/posts/create");
-    expect(getActiveMenuPath(pages, "/posts/list")).toBe("/posts");
+    const postPages = [
+      { label: "All Posts", path: "/posts" },
+      { label: "Create Post", path: "/posts/create" },
+    ];
+    expect(getActiveMenuPath(postPages, "/posts/create")).toBe("/posts/create");
+    expect(getActiveMenuPath(postPages, "/posts/list")).toBe("/posts");
   });
 
   it("keeps the parent menu active on pages that are not in the menu", () => {
     expect(getActiveMenuPath(pages, "/users/detail/7")).toBe("/users");
+    expect(getActiveMenuPath(pages, "/posts/create")).toBe("/posts");
   });
 
   it("does not match paths that only share a prefix", () => {
@@ -36,7 +41,7 @@ describe("getMenuPages", () => {
 
   it("keeps the parent label so that child pages can be found by it", () => {
     expect(getMenuPages(navGroups, as("superadmin"))).toContainEqual(
-      expect.objectContaining({ label: "Create Post", path: "/posts/create", parent: "Posts" })
+      expect.objectContaining({ label: "Roles & Permissions", path: "/roles", parent: "Users" })
     );
   });
 

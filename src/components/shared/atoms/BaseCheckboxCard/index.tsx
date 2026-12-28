@@ -49,7 +49,7 @@ export const BaseCheckboxCard = forwardRef<
             borderWidth="1px"
             borderColor={error ? "red.500" : "border"}
             _hover={{
-              borderColor: error ? "red.500" : "blue.400",
+              borderColor: error ? "red.500" : "primary.400",
             }}
             className="w-full"
           >

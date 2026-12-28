@@ -39,7 +39,7 @@ const columns = createColumns<User>({
     header: "Name",
     cell: (info) => (
       <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
           {info.row.original.name.charAt(0)}
         </div>
         <span className="font-medium">{info.getValue()}</span>
@@ -88,7 +88,7 @@ const columns = createColumns<User>({
       return (
         <div className="flex items-center gap-2">
           <div className="w-16 h-1.5 bg-gray-100 dark:bg-white/10 rounded-full overflow-hidden">
-            <div className="h-full bg-blue-500 rounded-full" style={{ width: `${score}%` }} />
+            <div className="h-full bg-primary-500 rounded-full" style={{ width: `${score}%` }} />
           </div>
           <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{score}</span>
         </div>
@@ -148,7 +148,7 @@ export default function DocTableDatatableClientSide() {
       </div>
 
       {selected.length > 0 && (
-        <div className="mb-4 px-3 py-2 bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-500/30 rounded-lg text-sm text-blue-700 dark:text-blue-400">
+        <div className="mb-4 px-3 py-2 bg-primary-50 dark:bg-primary-500/15 border border-primary-200 dark:border-primary-500/30 rounded-lg text-sm text-primary-700 dark:text-primary-400">
           Selected: {selected.map((u) => u.name).join(", ")}
         </div>
       )}
@@ -178,7 +178,7 @@ export default function DocTableDatatableClientSide() {
           maxVisibleRowActions={2}
           renderExpandedRow={(row) => (
             <div className="flex items-start gap-3 py-1">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
                 {row.name.charAt(0)}
               </div>
               <div>

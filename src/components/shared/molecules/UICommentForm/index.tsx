@@ -97,7 +97,7 @@ const UICommentForm = ({
         <BaseButton
           type="submit"
           size="sm"
-          colorPalette="blue"
+          colorPalette="primary"
           disabled={!canSubmit}
           isLoading={isSending}
         >

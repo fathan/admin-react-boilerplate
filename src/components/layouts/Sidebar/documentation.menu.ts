@@ -6,12 +6,14 @@ import {
   KeyRound,
   Languages,
   LayoutPanelLeft,
+  Map,
   Mail,
   MessageSquare,
   MousePointerClick,
   Plug,
   Shapes,
   ShieldCheck,
+  Smile,
   Table,
 } from 'lucide-react';
 import type { NavChild } from '.';
@@ -70,6 +72,14 @@ export const documentationMenu: NavChild[] = [
     icon: FormInput,
     children: [
       { label: 'Basic', path: '/documentations/form/basic' },
+      {
+        label: 'Form Layouts',
+        children: [
+          { label: 'Vertical Form', path: '/documentations/form/layouts/vertical' },
+          { label: 'Horizontal Form', path: '/documentations/form/layouts/horizontal' },
+          { label: 'Sticky Form', path: '/documentations/form/layouts/sticky' },
+        ],
+      },
       {
         label: 'Input Types',
         children: [
@@ -169,6 +179,29 @@ export const documentationMenu: NavChild[] = [
       { label: 'Sidebar', path: '/documentations/panel/sidebar' },
       { label: 'Stat Card', path: '/documentations/panel/stat-card' },
       { label: 'Tabs', path: '/documentations/panel/tabs' },
+    ],
+  },
+  {
+    label: 'Icons',
+    icon: Smile,
+    children: [
+      { label: 'Lucide', path: '/documentations/icons/lucide' },
+      { label: 'Font Awesome', path: '/documentations/icons/font-awesome' },
+      { label: 'Phosphor', path: '/documentations/icons/phosphor' },
+      { label: 'Tabler Icons', path: '/documentations/icons/tabler' },
+    ],
+  },
+  {
+    label: 'Leaflet Maps',
+    icon: Map,
+    children: [
+      { label: 'Basic Map', path: '/documentations/leaflet-maps/basic' },
+      { label: 'Marker, Circle & Polygon', path: '/documentations/leaflet-maps/marker-circle-polygon' },
+      { label: 'Draggable Marker', path: '/documentations/leaflet-maps/draggable-marker' },
+      { label: 'User Location', path: '/documentations/leaflet-maps/user-location' },
+      { label: 'Custom Icons', path: '/documentations/leaflet-maps/custom-icons' },
+      { label: 'GeoJSON', path: '/documentations/leaflet-maps/geojson' },
+      { label: 'Layer Control', path: '/documentations/leaflet-maps/layer-control' },
     ],
   },
   {

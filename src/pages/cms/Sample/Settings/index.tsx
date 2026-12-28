@@ -8,7 +8,7 @@ const Settings = () => {
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
           <p className="text-gray-600 mt-1 dark:text-white">Manage your website settings</p>
         </div>
-        <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+        <button className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
           <Save className="w-4 h-4" />
           <span>Save Changes</span>
         </button>
@@ -25,7 +25,7 @@ const Settings = () => {
                 </label>
                 <input id="site-name"
                   type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                   defaultValue="My Website"
                 />
               </div>
@@ -34,7 +34,7 @@ const Settings = () => {
                   Site Description
                 </label>
                 <textarea id="site-description"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                   rows={3}
                   defaultValue="A brief description of your website"
                 />
@@ -51,7 +51,7 @@ const Settings = () => {
                 </label>
                 <input id="smtp-host"
                   type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                   placeholder="smtp.example.com"
                 />
               </div>
@@ -62,7 +62,7 @@ const Settings = () => {
                   </label>
                   <input id="smtp-port"
                     type="text"
-                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                     placeholder="587"
                   />
                 </div>
@@ -70,7 +70,7 @@ const Settings = () => {
                   <label htmlFor="smtp-encryption" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Encryption
                   </label>
-                  <select id="smtp-encryption" className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <select id="smtp-encryption" className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500">
                     <option>TLS</option>
                     <option>SSL</option>
                     <option>None</option>
@@ -89,7 +89,7 @@ const Settings = () => {
                 </label>
                 <input id="facebook-url"
                   type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                   placeholder="https://facebook.com/..."
                 />
               </div>
@@ -99,7 +99,7 @@ const Settings = () => {
                 </label>
                 <input id="twitter-url"
                   type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                   placeholder="https://twitter.com/..."
                 />
               </div>

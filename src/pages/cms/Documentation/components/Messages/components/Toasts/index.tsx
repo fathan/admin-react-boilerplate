@@ -165,7 +165,7 @@ toaster.create({ description: "Tampil 10 detik", duration: 10000 });`}
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
-            colorPalette="blue"
+            colorPalette="primary"
             onClick={() =>
               toaster.promise(fakeRequest(true), {
                 loading: { title: "Menyimpan...", description: "Mohon tunggu" },

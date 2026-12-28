@@ -61,7 +61,7 @@ const SaveFeedback = () => {
   return (
     <Stack gap={3}>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" colorPalette="blue" onClick={() => save(false)} loading={result === "saving"}>
+        <Button size="sm" colorPalette="primary" onClick={() => save(false)} loading={result === "saving"}>
           Simpan (berhasil)
         </Button>
         <Button size="sm" variant="outline" colorPalette="red" onClick={() => save(true)} loading={result === "saving"}>

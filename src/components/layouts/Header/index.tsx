@@ -4,12 +4,12 @@ import { useNavigate } from "react-router-dom"
 import UIBreadcrumbs from "@/components/shared/molecules/UIBreadcrumbs"
 import UIDropdownMenu from "@/components/shared/molecules/UIDropdownMenu"
 import UILanguageSwitcher from "@/components/shared/molecules/UILanguageSwitcher"
-import UIThemeSwitch from "@/components/shared/molecules/UIThemeSwitch"
 import { useConfirmLogout } from "@/hooks/shared/useConfirmLogout"
 import { useIsScrolled } from "@/hooks/shared/useIsScrolled"
 import { useAppStore } from "@/stores/appStore"
 import { useAuthStore } from "@/stores/authStore"
 import { getRoleLabel } from "@/utils/access.utils"
+import AppearanceSettings from "./AppearanceSettings"
 import MenuSearch from "./MenuSearch"
 
 const iconButtonClass =
@@ -39,9 +39,7 @@ export default function Header() {
   return (
     <header
       className={`sticky top-0 z-30 border-b transition-colors duration-200 motion-reduce:transition-none ${
-        isScrolled
-          ? "border-gray-200 bg-white dark:border-white/10 dark:bg-dark-surface"
-          : "border-transparent bg-gray-50 dark:bg-dark-page"
+        isScrolled ? "border-gray-200 bg-cms-header dark:border-white/10" : "border-transparent bg-cms-page"
       }`}
     >
       <div className="flex h-16 items-center gap-2 px-4 sm:gap-4 lg:px-8">
@@ -74,11 +72,12 @@ export default function Header() {
 
         <MenuSearch />
 
-        {/* Di HP, keduanya ada di menu geser */}
-        <div className="hidden items-center gap-4 sm:flex">
+        {/* Di HP, pilihan bahasa ada di menu geser */}
+        <div className="hidden sm:block">
           <UILanguageSwitcher />
-          <UIThemeSwitch />
         </div>
+
+        <AppearanceSettings />
 
         <UIDropdownMenu
           width="56"

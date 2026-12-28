@@ -36,7 +36,7 @@ const DocOtherPopover = () => {
 <UIPopover trigger={<Button>Kanan</Button>} placement="right" width="56">...</UIPopover>`}
       >
         <Stack direction="row" gap={3} flexWrap="wrap">
-          <UIPopover trigger={<Button colorPalette="blue">Posisi atas</Button>} placement="top" title="Atas">
+          <UIPopover trigger={<Button colorPalette="primary">Posisi atas</Button>} placement="top" title="Atas">
             Popover ini muncul di atas trigger.
           </UIPopover>
           <UIPopover trigger={<Button variant="subtle">Tanpa judul</Button>} placement="right" width="56">

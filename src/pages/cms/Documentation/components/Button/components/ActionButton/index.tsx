@@ -43,7 +43,7 @@ const DocButtonActionButton = () => {
   align="right"
   actions={[
     { label: "Batal", variant: "ghost", colorPalette: "gray", onClick: onCancel },
-    { label: "Simpan", type: "submit", colorPalette: "blue" },
+    { label: "Simpan", type: "submit", colorPalette: "primary" },
   ]}
 />`}
       >
@@ -57,7 +57,7 @@ const DocButtonActionButton = () => {
                 align={align}
                 actions={[
                   { label: "Batal", variant: "ghost", colorPalette: "gray", onClick: () => setLastAction(`Batal (${align})`) },
-                  { label: "Simpan", colorPalette: "blue", onClick: () => setLastAction(`Simpan (${align})`) },
+                  { label: "Simpan", colorPalette: "primary", onClick: () => setLastAction(`Simpan (${align})`) },
                 ]}
               />
             </div>
@@ -71,7 +71,7 @@ const DocButtonActionButton = () => {
         description={
           <>
             Setiap tombol bisa punya <code>variant</code> dan <code>colorPalette</code> sendiri. Nilai default{" "}
-            <code>colorPalette</code> adalah <code>blue</code>. Prop <code>colorScheme</code> masih diterima untuk kode lama.
+            <code>colorPalette</code> adalah <code>primary</code>, mengikuti warna tema. Prop <code>colorScheme</code> masih diterima untuk kode lama.
           </>
         }
         code={`<UIFormActions

@@ -49,7 +49,7 @@ const UIAccordionHeader = ({
       aria-controls={panelId}
       disabled={disabled}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 text-left font-medium text-gray-800 dark:text-gray-100 outline-none transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${sizeClass[size]}`}
+      className={`flex w-full items-center gap-3 text-left font-medium text-gray-800 dark:text-gray-100 outline-none transition-colors hover:bg-gray-50 dark:hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent ${sizeClass[size]}`}
     >
       {iconPosition === "start" && icon}
       <span className="flex-1">{children}</span>

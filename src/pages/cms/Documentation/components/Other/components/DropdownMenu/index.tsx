@@ -74,7 +74,7 @@ const DocOtherDropdownMenu = () => {
 ]}`}
       >
         <UIDropdownMenu
-          trigger={<Button variant="subtle" colorPalette="blue">Item tersembunyi</Button>}
+          trigger={<Button variant="subtle" colorPalette="primary">Item tersembunyi</Button>}
           items={[
             { value: "admin", label: "Khusus admin", hidden: true },
             { value: "public", label: "Terlihat semua orang", onSelect: () => undefined },

@@ -113,7 +113,7 @@ const Cropper = ({
             onError={() => setStatus("failed")}
           />
           <ImageCropper.Selection
-            className={`cursor-move outline outline-2 outline-white focus-visible:outline-blue-400 ${
+            className={`cursor-move outline outline-2 outline-white focus-visible:outline-primary-400 ${
               shape === "circle" ? "rounded-full" : ""
             }`}
             // Bayangan besar menggelapkan bagian di luar area potong
@@ -192,7 +192,7 @@ const Cropper = ({
             {cancelText}
           </BaseButton>
         )}
-        <BaseButton colorPalette="blue" disabled={status !== "ready"} isLoading={isCropping} onClick={handleCrop}>
+        <BaseButton colorPalette="primary" disabled={status !== "ready"} isLoading={isCropping} onClick={handleCrop}>
           {cropText}
         </BaseButton>
       </div>

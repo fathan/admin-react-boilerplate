@@ -3,6 +3,11 @@ import type { ReactNode } from "react";
 import { formatNumber } from "@/components/shared/atoms/BaseNumberFormat/utils";
 import { getDocumentTotals, getItemTotal, type DocumentAdjustment, type DocumentItem } from "@/utils/document.utils";
 
+interface ReceiptPayment {
+  method: string;
+  amount: number;
+}
+
 export interface AppReceiptProps {
   store: { name: string; address?: string; phone?: string };
   number: string;
@@ -10,8 +15,8 @@ export interface AppReceiptProps {
   details?: { label: string; value: string }[];
   items: DocumentItem[];
   adjustments?: DocumentAdjustment[];
-  /** Uang yang diterima. Kembaliannya dihitung sendiri. */
-  payment?: { method: string; amount: number };
+  /** Uang yang diterima. Kembaliannya dihitung sendiri. Isi array jika dibayar dengan beberapa cara. */
+  payment?: ReceiptPayment | ReceiptPayment[];
   /** Isi di akhir, mis. QR atau ucapan terima kasih. */
   footer?: ReactNode;
 }
@@ -28,7 +33,8 @@ const Line = () => <div className="my-1.5 border-t border-dashed border-black" /
 /** Organism: struk kasir untuk printer thermal. Pakai kertas `receipt80` atau `receipt58`. */
 const AppReceipt = ({ store, number, details = [], items, adjustments = [], payment, footer }: AppReceiptProps) => {
   const totals = getDocumentTotals(items, adjustments);
-  const change = payment ? payment.amount - totals.total : 0;
+  const payments = payment ? [payment].flat() : [];
+  const change = payments.reduce((sum, { amount }) => sum + amount, 0) - totals.total;
 
   return (
     // Hitam pekat, karena printer thermal tidak bisa mencetak abu-abu
@@ -60,9 +66,11 @@ const AppReceipt = ({ store, number, details = [], items, adjustments = [], paym
         <Row key={line.label} label={line.label} value={formatNumber(line.value)} />
       ))}
       <Row isStrong label="TOTAL" value={formatNumber(totals.total, { type: "currency" })} />
-      {payment && (
+      {payments.length > 0 && (
         <>
-          <Row label={payment.method} value={formatNumber(payment.amount)} />
+          {payments.map(({ method, amount }, index) => (
+            <Row key={index} label={method} value={formatNumber(amount)} />
+          ))}
           {change > 0 && <Row label="Kembali" value={formatNumber(change)} />}
         </>
       )}

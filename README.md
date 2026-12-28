@@ -90,6 +90,18 @@ variabel yang sama, jadi mengganti satu nilai mengubah seluruh aplikasi.
 Untuk teks dan garis di komponen baru: `text-gray-500 dark:text-gray-400`, `border-gray-200 dark:border-white/10`,
 atau token Chakra `fg.muted` dan `border`. Hindari `color="gray.500"`, karena warnanya tidak ikut berganti.
 
+## Warna tema
+
+Tombol pengaturan di header membuka drawer Appearance: warna tema, mode gelap, dan reset. Pilihan warnanya tersimpan di
+`localStorage` lewat `useAppStore`.
+
+- Untuk warna utama pakai `primary-*` di Tailwind dan `colorPalette="primary"` di Chakra. Keduanya, juga
+  `digital-blue-*`, ikut berganti bersama tema.
+- `blue-*` dan `colorPalette="blue"` selalu biru, untuk yang memang berarti biru, misalnya status info.
+- Halaman dan sidebar CMS memakai `bg-cms-page` dan kelas `sidebar-*`. Tema Default putih (`src/styles/index.css`),
+  tema lain berwarna. Kuat warnanya diatur di bagian bawah `src/styles/theme-colors.css`.
+- Menambah warna: isi skalanya di `src/styles/theme-colors.css`, lalu daftarkan di `src/config/themeColors.ts`.
+
 ## Build Production
 
 Isi `VITE_API_URL` di `.env.production` dan `.env.staging` dengan alamat backend. Bawaannya `/api`, yang diteruskan

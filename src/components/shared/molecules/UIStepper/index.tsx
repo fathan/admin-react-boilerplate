@@ -20,7 +20,7 @@ export interface UIStepperProps {
  * Molecule: horizontal progress indicator for multi-step flows.
  * Steps before currentStep show a check mark; the active step is highlighted.
  */
-const UIStepper = ({ steps, currentStep, colorPalette = "blue" }: UIStepperProps) => {
+const UIStepper = ({ steps, currentStep, colorPalette = "primary" }: UIStepperProps) => {
   return (
     <Flex align="flex-start" w="full">
       {steps.map((step, index) => {

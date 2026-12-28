@@ -71,7 +71,7 @@ const UILanguageSwitcher: React.FC<UILanguageSwitcherProps> = ({ align = "end", 
                 className={`
                   w-full flex items-center gap-2.5 px-3 py-2.5 text-sm transition-colors
                   ${isActive(lang.code)
-                    ? "bg-blue-50 text-blue-700 font-medium dark:bg-digital-blue-500/20 dark:text-digital-blue-300"
+                    ? "bg-primary-50 text-primary-700 font-medium dark:bg-digital-blue-500/20 dark:text-digital-blue-300"
                     : "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-white/5"
                   }
                 `}
@@ -80,7 +80,7 @@ const UILanguageSwitcher: React.FC<UILanguageSwitcherProps> = ({ align = "end", 
                 <span>{lang.label}</span>
                 {isActive(lang.code) && (
                   <svg
-                    className="w-3.5 h-3.5 ml-auto text-blue-600 flex-shrink-0 dark:text-digital-blue-300"
+                    className="w-3.5 h-3.5 ml-auto text-primary-600 flex-shrink-0 dark:text-digital-blue-300"
                     fill="currentColor" viewBox="0 0 20 20"
                   >
                     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />

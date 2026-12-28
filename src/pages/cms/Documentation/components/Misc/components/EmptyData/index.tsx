@@ -30,7 +30,7 @@ import BaseEmptyData from "@/components/shared/atoms/BaseEmptyData";
           title="Belum ada produk"
           description="Tambahkan produk pertama Anda."
           action={
-            <button className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+            <button className="rounded-lg bg-primary-600 px-4 py-2 text-white hover:bg-primary-700">
               Tambah produk
             </button>
           }

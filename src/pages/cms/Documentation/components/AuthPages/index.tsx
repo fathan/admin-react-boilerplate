@@ -43,7 +43,7 @@ const DocAuthPages = () => (
               target="_blank"
               rel="noreferrer"
               aria-label={`Buka preview ${name} di tab baru`}
-              className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:underline dark:text-blue-400"
+              className="inline-flex items-center gap-1.5 text-sm text-primary-600 hover:underline dark:text-primary-400"
             >
               Buka preview <ExternalLink className="h-3.5 w-3.5" />
             </a>

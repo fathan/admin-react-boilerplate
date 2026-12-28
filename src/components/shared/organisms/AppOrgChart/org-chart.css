@@ -91,12 +91,17 @@
   border-top-left-radius: 6px;
 }
 
-/* Anak terakhir: tidak ada garis ke kanan, sudut membulat di pertemuan dengan vertikal. */
-.org-chart li:last-child::after {
-  border-top: 0;
+/*
+ * Anak terakhir: garis vertikal digambar ::before (agar sudutnya membulat), jadi ::after
+ * dimatikan supaya tidak dobel. Digeser selebar garis agar sejajar dengan vertikal lainnya.
+ */
+.org-chart li:last-child:not(:only-child)::after {
+  display: none;
 }
 
 .org-chart li:last-child::before {
+  right: calc(50% - var(--org-line-width));
+  width: calc(50% + var(--org-line-width));
   border-top-right-radius: 6px;
   border-right: var(--org-line-width) solid var(--org-line);
 }
@@ -108,4 +113,5 @@
 
 .org-chart li:only-child::after {
   border-top: 0;
+  border-top-left-radius: 0;
 }

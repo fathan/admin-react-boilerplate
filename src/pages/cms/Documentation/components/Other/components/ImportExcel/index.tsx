@@ -61,7 +61,7 @@ const schema = z.object({
   }}
 />`}
       >
-        <Button colorPalette="blue" onClick={() => setIsOpen(true)}>
+        <Button colorPalette="primary" onClick={() => setIsOpen(true)}>
           Import produk
         </Button>
         <AppImportDialog

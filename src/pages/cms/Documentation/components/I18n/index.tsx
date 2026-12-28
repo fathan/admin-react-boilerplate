@@ -264,7 +264,7 @@ t("demo.order_status", { context: order.status })`}
             i18nKey="demo.terms"
             components={{
               bold: <strong />,
-              docsLink: <Link to="/documentations" className="text-blue-600 underline dark:text-digital-blue-300" />,
+              docsLink: <Link to="/documentations" className="text-primary-600 underline dark:text-digital-blue-300" />,
             }}
           />
         </p>

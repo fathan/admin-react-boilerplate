@@ -104,7 +104,7 @@ const DocButtonCloseButton = () => {
               Semua tag sudah dihapus.{" "}
               <button
                 type="button"
-                className="cursor-pointer text-blue-600 dark:text-blue-400 underline"
+                className="cursor-pointer text-primary-600 dark:text-primary-400 underline"
                 onClick={() => setTags(["React", "TypeScript", "Chakra UI"])}
               >
                 Reset

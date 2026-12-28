@@ -43,15 +43,15 @@ const labelClass = (isCollapsed: boolean) =>
   }`;
 
 const focusClass =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-digital-blue-500';
+  'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-focus';
 
 const rowClass = `w-full flex items-center rounded-lg overflow-hidden text-left transition-colors duration-200 ${focusClass}`;
 
 const idleClass =
-  'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-100';
+  'text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-hover';
 
 const currentClass =
-  'bg-digital-blue-50 text-digital-blue-600 dark:bg-digital-blue-500/20 dark:text-digital-blue-300';
+  'bg-sidebar-current text-sidebar-current-text';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -127,11 +127,11 @@ const NavRow = ({ item, activePath, isCollapsed, depth = 0 }: NavRowProps) => {
     );
   }
 
-  // Latar biru hanya di satu tempat: di halaman aktif, atau di induknya saat submenu tertutup.
+  // Latar berwarna hanya di satu tempat: di halaman aktif, atau di induknya saat submenu tertutup.
   const parentClass = !hasCurrentChild
     ? idleClass
     : isOpen
-      ? 'text-digital-blue-600 hover:bg-gray-100 dark:text-digital-blue-300 dark:hover:bg-white/5'
+      ? 'text-sidebar-current-text hover:bg-sidebar-hover'
       : currentClass;
 
   return (
@@ -169,8 +169,8 @@ const NavRow = ({ item, activePath, isCollapsed, depth = 0 }: NavRowProps) => {
           <ul
             className={`my-1 space-y-0.5 border-l transition-[margin,padding] duration-300 ease-in-out motion-reduce:transition-none ${
               isCollapsed
-                ? 'ml-0 pl-0 rounded-lg border-transparent bg-gray-50 dark:bg-white/5'
-                : `${guideClass[Math.min(depth, guideClass.length - 1)]} border-gray-200 dark:border-white/10`
+                ? 'ml-0 pl-0 rounded-lg border-transparent bg-sidebar-hover'
+                : `${guideClass[Math.min(depth, guideClass.length - 1)]} border-sidebar-border`
             }`}
           >
             {isMounted &&
@@ -215,10 +215,10 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
       {/* Tingginya sama dengan header */}
       <div className="flex h-16 shrink-0 items-center gap-2 px-4">
         <Link to="/" className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg ${focusClass}`}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-digital-blue-500 text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-logo text-white">
             <Atom className="h-5 w-5" />
           </span>
-          <span className={`text-base font-bold text-gray-900 dark:text-white ${labelClass(isCollapsed)}`}>
+          <span className={`text-base font-bold text-sidebar-title ${labelClass(isCollapsed)}`}>
             React.js CMS
           </span>
         </Link>
@@ -242,12 +242,12 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
               {/* Saat diciutkan, judul grup diganti garis pemisah */}
               {group.title && (
                 <div className="relative mb-1 flex h-6 items-center px-3">
-                  <p className={`select-none text-xs font-medium text-gray-500 dark:text-gray-400 ${labelClass(isCollapsed)}`}>
+                  <p className={`select-none text-xs font-medium text-sidebar-muted ${labelClass(isCollapsed)}`}>
                     {group.title}
                   </p>
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-3 h-px bg-gray-200 transition-opacity duration-200 motion-reduce:transition-none dark:bg-white/10 ${
+                    className={`absolute inset-x-3 h-px bg-sidebar-border transition-opacity duration-200 motion-reduce:transition-none ${
                       isCollapsed ? 'opacity-100' : 'opacity-0'
                     }`}
                   />
@@ -270,7 +270,7 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
 
       {children}
 
-      <div className="shrink-0 border-t border-gray-200 px-3 py-2 dark:border-white/10">
+      <div className="shrink-0 border-t border-sidebar-border px-3 py-2">
         <NavTooltip label="Logout" isCollapsed={isCollapsed}>
           <button
             type="button"
@@ -296,7 +296,7 @@ const Sidebar = () => {
   return (
     <aside
       id="cms-sidebar"
-      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-gray-200 bg-white transition-[width] duration-300 ease-in-out motion-reduce:transition-none dark:border-white/10 dark:bg-dark-surface lg:flex ${
+      className={`fixed left-0 top-0 z-40 hidden h-screen flex-col overflow-hidden border-r border-sidebar-border bg-sidebar transition-[width] duration-300 ease-in-out motion-reduce:transition-none lg:flex ${
         isCollapsed ? 'w-[69px]' : 'w-64'
       }`}
     >

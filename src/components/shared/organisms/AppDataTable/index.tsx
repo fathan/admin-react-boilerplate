@@ -180,7 +180,7 @@ function AppDataTable<TData extends object>(props: AppDataTableProps<TData>) {
         {/* Loading overlay (server-side refetch) */}
         {loading && rows.length > 0 && (
           <div className="absolute inset-0 bg-white/60 dark:bg-black/40 flex items-center justify-center">
-            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-primary-600 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
       </div>

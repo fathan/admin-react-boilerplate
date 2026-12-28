@@ -76,7 +76,7 @@ export default function ForgotPassword() {
           size="lg"
           width="full"
           rounded="xl"
-          colorPalette="blue"
+          colorPalette="primary"
           isLoading={mutation.isPending}
           loadingText="Mengirim..."
         >

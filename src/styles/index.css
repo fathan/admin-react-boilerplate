@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap');
+@import './theme-colors.css';
 
 @tailwind base;
 @tailwind components;
@@ -10,11 +11,35 @@
  * (tailwind.config.js), dan Chakra lewat token `bg.*` (components/ui/theme.ts).
  */
 :root {
-  --dark-page: #0e0d0b; /* latar halaman */
-  --dark-surface: #171613; /* kartu, tabel, sidebar, header */
-  --dark-subtle: #1d1c18; /* baris selang-seling */
-  --dark-raised: #23221d; /* menu, popover, dan kotak lain yang melayang */
-  --dark-hover: #2b2a24; /* baris yang disorot kursor */
+  /* Seberapa kuat warna tema mewarnai permukaan gelap. 0% di tema Default; lainnya di theme-colors.css. */
+  --theme-tint: rgb(var(--primary-500, 0 102 255));
+  --dark-tint: 0%;
+
+  --dark-page: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #0e0d0b); /* latar halaman */
+  --dark-surface: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #171613); /* kartu, tabel, sidebar, header */
+  --dark-subtle: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #1d1c18); /* baris selang-seling */
+  --dark-raised: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #23221d); /* menu, popover, dan kotak lain yang melayang */
+  --dark-hover: color-mix(in srgb, var(--theme-tint) var(--dark-tint), #2b2a24); /* baris yang disorot kursor */
+
+  /* Latar halaman CMS, dan seluruh warna sidebar. Tema selain Default menggantinya di theme-colors.css. */
+  --cms-page: #f9fafb;
+  --cms-header: white; /* header saat halaman di-scroll */
+  --sidebar-bg: white;
+  --sidebar-border: #e5e7eb;
+  --sidebar-title: #111827;
+  --sidebar-text: #4b5563;
+  --sidebar-text-hover: #111827;
+  --sidebar-muted: #6b7280;
+  --sidebar-hover: #f3f4f6;
+  --sidebar-current: #e5f0ff;
+  --sidebar-current-text: #0052cc;
+  --sidebar-logo: #0066ff;
+  --sidebar-focus: #0066ff;
+
+  /* Baris tabel terpilih, mode gelap. Solid, karena sel yang menempel mewarisinya dan sel lain lewat di baliknya.
+     Untuk warna selain biru, keduanya diganti di theme-colors.css. */
+  --dark-selected: #111d33;
+  --row-hover: #f0f5ff; /* baris UITable yang disorot kursor, mode terang */
 
   /* Warna bawaan skeleton */
   --skeleton-color: #e4e4e7;
@@ -22,6 +47,18 @@
 }
 
 .dark {
+  --cms-page: var(--dark-page);
+  --cms-header: var(--dark-surface);
+  --sidebar-bg: var(--dark-surface);
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-title: white;
+  --sidebar-text: #9ca3af;
+  --sidebar-text-hover: #f3f4f6;
+  --sidebar-muted: #9ca3af;
+  --sidebar-hover: rgb(255 255 255 / 0.05);
+  --sidebar-current: rgb(0 102 255 / 0.2);
+  --sidebar-current-text: #66a3ff;
+
   --skeleton-color: #37362f;
   --skeleton-shine-color: #4b4a41;
 }
@@ -93,7 +130,7 @@ body {
 }
 
 .dark .react-datepicker .react-datepicker__day--keyboard-selected:not(.react-datepicker__day--selected) {
-  background-color: rgb(59 130 246 / 0.3);
+  background-color: rgb(var(--primary-500, 59 130 246) / 0.3);
 }
 
 .dark .react-datepicker :is(.react-datepicker__day--outside-month, .react-datepicker__day--disabled) {

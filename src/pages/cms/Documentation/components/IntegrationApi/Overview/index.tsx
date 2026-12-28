@@ -111,7 +111,7 @@ const LayerDiagram = () => (
         )}
         <div className="flex flex-1 flex-col gap-1 rounded-lg border bg-gray-50 p-3 dark:border-white/10 dark:bg-white/5">
           <span className="text-sm font-semibold">{layer.name}</span>
-          <code className="text-xs text-blue-600 dark:text-blue-300">{layer.path}</code>
+          <code className="text-xs text-primary-600 dark:text-primary-300">{layer.path}</code>
           <span className="text-xs text-gray-600 dark:text-gray-400">{layer.job}</span>
         </div>
       </Fragment>

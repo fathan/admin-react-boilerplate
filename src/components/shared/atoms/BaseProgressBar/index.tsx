@@ -29,7 +29,7 @@ const sizeMap: Record<Size, string> = {
 };
 
 const variantMap: Record<Variant, string> = {
-  primary: "bg-blue-500",
+  primary: "bg-primary-500",
   success: "bg-green-500",
   warning: "bg-yellow-500",
   danger: "bg-red-500",
@@ -91,7 +91,7 @@ const BaseProgressBar = forwardRef<HTMLDivElement, BaseProgressBarProps>(
               ${sizeMap[size]}
               ${rounded ? "rounded-full" : ""}
               ${striped ? "bg-[length:1rem_1rem]" : ""}
-              ${gradient ? "bg-gradient-to-r from-blue-400 to-blue-600" : ""}
+              ${gradient ? "bg-gradient-to-r from-primary-400 to-primary-600" : ""}
               ${!gradient && !customColor ? baseColor : ""}
               flex items-center justify-center
               text-white text-xs font-semibold

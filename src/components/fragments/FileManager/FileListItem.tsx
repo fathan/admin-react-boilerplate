@@ -46,7 +46,7 @@ const FileListItem = ({ item, selected, onSelect }: FileItemProps) => {
       {...attributes}
       {...listeners}
       className={`border-b border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5 ${
-        selected ? 'bg-blue-50 dark:bg-blue-500/15' : ''
+        selected ? 'bg-primary-50 dark:bg-primary-500/15' : ''
       }`}
     >
       <td className="py-3 px-4">

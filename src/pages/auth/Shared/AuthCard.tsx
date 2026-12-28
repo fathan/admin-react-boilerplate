@@ -6,7 +6,7 @@ import LoginBackdrop from "@/pages/auth/Login/components/LoginBackdrop";
 export const glassInputProps = {
   size: "lg",
   rounded: "xl",
-  colorPalette: "blue",
+  colorPalette: "primary",
   bg: { base: "whiteAlpha.700", _dark: "whiteAlpha.100" },
   borderColor: { base: "blackAlpha.300", _dark: "whiteAlpha.300" },
   _invalid: { borderColor: { base: "red.500", _dark: "red.400" } },

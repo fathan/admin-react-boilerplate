@@ -127,6 +127,26 @@ export const documentationRoutes = {
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormBasic"))
         },
         {
+          path: "layouts",
+          children: [
+            { index: true,
+              element: <Navigate to="vertical" replace />
+            },
+            {
+              path: "vertical",
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormLayouts/components/VerticalForm"))
+            },
+            {
+              path: "horizontal",
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormLayouts/components/HorizontalForm"))
+            },
+            {
+              path: "sticky",
+              lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/FormLayouts/components/StickyForm"))
+            }
+          ]
+        },
+        {
           path: "input-types",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/InputTypes")),
           children: [
@@ -298,6 +318,66 @@ export const documentationRoutes = {
         {
           path: "unsaved-changes",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Form/components/UnsavedChanges"))
+        }
+      ]
+    },
+    {
+      path: "icons",
+      children: [
+        { index: true,
+          element: <Navigate to="lucide" replace />
+        },
+        {
+          path: "lucide",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Icons/components/Lucide"))
+        },
+        {
+          path: "font-awesome",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Icons/components/FontAwesome"))
+        },
+        {
+          path: "phosphor",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Icons/components/Phosphor"))
+        },
+        {
+          path: "tabler",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Icons/components/Tabler"))
+        }
+      ]
+    },
+    {
+      path: "leaflet-maps",
+      children: [
+        { index: true,
+          element: <Navigate to="basic" replace />
+        },
+        {
+          path: "basic",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/BasicMap"))
+        },
+        {
+          path: "marker-circle-polygon",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/MarkerCirclePolygon"))
+        },
+        {
+          path: "draggable-marker",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/DraggableMarker"))
+        },
+        {
+          path: "user-location",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/UserLocation"))
+        },
+        {
+          path: "custom-icons",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/CustomIcons"))
+        },
+        {
+          path: "geojson",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/GeoJson"))
+        },
+        {
+          path: "layer-control",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/LeafletMap/components/LayerControl"))
         }
       ]
     },
