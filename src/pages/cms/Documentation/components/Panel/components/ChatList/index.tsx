@@ -41,8 +41,23 @@ const CONVERSATION_ROWS: DocPropsRow[] = [
   { name: "labels", type: "{ name, color }[]", note: "Label berwarna, ikut dicari." },
 ];
 
+const PROFILE_ROWS: DocPropsRow[] = [
+  { name: "name, onClose", type: "string, () => void", note: "Wajib. Escape juga memanggil onClose." },
+  { name: "avatar, presence, subtitle", type: "string, status, ReactNode", note: "Foto, titik status, dan keterangan di bawah nama." },
+  { name: "isGroup", type: "boolean", defaultValue: "false", note: 'Menampilkan anggota, dan "Keluar dari grup" sebagai ganti "Hapus chat".' },
+  { name: "about, labels", type: "string, { name, color }[]", note: "Bio atau deskripsi grup, dan label berwarna." },
+  { name: "actions", type: "{ label, icon, href?, onSelect? }[]", note: "Tombol di bawah nama, mis. telepon." },
+  { name: "fields", type: "{ label, value, icon?, href? }[]", note: "Data kontak, masing-masing dengan tombol salin." },
+  { name: "messages", type: "ChatMessage[]", note: "Foto, file, dan tautannya dikumpulkan sendiri." },
+  { name: "members, currentUserId, onSelectMember", type: "ChatProfileMember[], string, (id) => void", note: "Anggota grup. Bisa diklik jika onSelectMember diisi." },
+  { name: "isMuted, onMute, isPinned, onPin", type: "boolean, (value) => void", note: "Yang tidak diisi tidak tampil." },
+  { name: "isBlocked, onBlock, onDelete", type: "boolean, (value) => void, () => void", note: "Memblokir dan menghapus meminta konfirmasi dulu." },
+  { name: "onBack", type: "() => void", note: "Tombol kembali, mis. dari profil anggota ke info grup." },
+];
+
 const LAYOUT_ROWS: DocPropsRow[] = [
   { name: "list, children", type: "ReactNode", note: "Daftar dan percakapannya. Wajib." },
+  { name: "detail", type: "ReactNode", note: "Panel di kanan, biasanya AppChatProfile. Isi hanya saat terbuka." },
   { name: "isRoomOpen", type: "boolean", note: "Di tempat sempit, menentukan sisi mana yang tampil. Wajib." },
   { name: "isListCompact", type: "boolean", defaultValue: "false", note: "Samakan dengan isCompact di AppChatList." },
   { name: "className", type: "string", defaultValue: '"h-[38rem]"', note: "Class termasuk tingginya." },
@@ -78,16 +93,35 @@ const DocPanelChatList = () => (
       description={
         <>
           <code>UIChatLayout</code> menyandingkan <code>AppChatList</code> dengan <code>AppChatRoom</code>. Kirim pesan,
-          cari kata seperti <code>invoice</code>, atau buka menu titik tiga. Di tempat sempit, hanya satu sisi yang tampil.
+          cari kata seperti <code>invoice</code>, atau buka menu titik tiga. Klik nama atau foto di atas percakapan untuk
+          membuka <code>AppChatProfile</code> di kanan. Di tempat sempit, hanya satu sisi yang tampil.
         </>
       }
       code={`import UIChatLayout from "@/components/shared/molecules/UIChatLayout";
 import AppChatList from "@/components/shared/organisms/AppChatList";
+import AppChatProfile from "@/components/shared/organisms/AppChatProfile";
 import AppChatRoom from "@/components/shared/organisms/AppChatRoom";
 
 <UIChatLayout
   className="h-[42rem]"
   isRoomOpen={!!activeId}
+  detail={
+    isProfileOpen && (
+      <AppChatProfile
+        name={contact.name}
+        presence={contact.presence}
+        about={contact.about}
+        actions={[{ label: "Telepon", icon: Phone, href: \`tel:\${contact.phone}\` }]}
+        fields={[{ label: "Email", value: contact.email, icon: Mail, href: \`mailto:\${contact.email}\` }]}
+        messages={messages}
+        isMuted={contact.isMuted}
+        onMute={(isMuted) => mute({ ids: [activeId], isMuted })}
+        onBlock={(isBlocked) => block({ id: activeId, isBlocked })}
+        onDelete={() => remove([activeId])}
+        onClose={() => setIsProfileOpen(false)}
+      />
+    )
+  }
   list={
     <AppChatList
       conversations={conversations}
@@ -115,6 +149,8 @@ import AppChatRoom from "@/components/shared/organisms/AppChatRoom";
     className="h-full"
     focusMessageId={focusMessageId}
     onBack={() => setActiveId(undefined)}
+    isProfileOpen={isProfileOpen}
+    onProfileClick={() => setIsProfileOpen(!isProfileOpen)}
     {...room}
   />
 </UIChatLayout>`}
@@ -196,6 +232,7 @@ import AppChatRoom from "@/components/shared/organisms/AppChatRoom";
 
     <DocPropsTable caption="Props AppChatList" rows={LIST_PROPS} />
     <DocPropsTable caption="Isi ChatConversation" rows={CONVERSATION_ROWS} />
+    <DocPropsTable caption="Props AppChatProfile" rows={PROFILE_ROWS} />
     <DocPropsTable caption="Props UIChatLayout" rows={LAYOUT_ROWS} />
   </Stack>
 );

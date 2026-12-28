@@ -1,17 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { Briefcase, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 
 import BaseButton from "@/components/shared/atoms/BaseButton";
 import BaseEmptyData from "@/components/shared/atoms/BaseEmptyData";
 import UIChatLayout from "@/components/shared/molecules/UIChatLayout";
 import AppChatList, { type ChatConversation, type ChatMessageResult } from "@/components/shared/organisms/AppChatList";
 import { toChatPreview } from "@/components/shared/organisms/AppChatList/utils";
+import AppChatProfile, { type ChatProfileAction, type ChatProfileField } from "@/components/shared/organisms/AppChatProfile";
 import AppChatRoom, { type ChatDraft } from "@/components/shared/organisms/AppChatRoom";
 
 import { RANI } from "../ChatBubble/demoData";
-import { createChats, createMoreChats, type DemoChat } from "./demoData";
+import { CONTACTS, createChats, createMoreChats, type DemoChat } from "./demoData";
 
 const PRESENCE = { online: "Online", away: "Tidak di tempat", offline: "Offline" };
+
+const getFields = (id: string): ChatProfileField[] => {
+  const { role, phone, email, location } = CONTACTS[id] ?? {};
+  return [
+    ...(role ? [{ label: "Pekerjaan", value: role, icon: Briefcase }] : []),
+    ...(phone ? [{ label: "Telepon", value: phone, icon: Phone, href: `tel:${phone.replace(/[^+\d]/g, "")}` }] : []),
+    ...(email ? [{ label: "Email", value: email, icon: Mail, href: `mailto:${email}` }] : []),
+    ...(location ? [{ label: "Lokasi", value: location, icon: MapPin }] : []),
+  ];
+};
+
+/** Telepon dan email juga tampil sebagai tombol di bawah nama. */
+const getContactActions = (fields: ChatProfileField[]): ChatProfileAction[] =>
+  fields.flatMap(({ label, icon, href }) => (icon && href ? [{ label, icon, href }] : []));
 
 const toConversation = ({ info, messages }: DemoChat, typingId: string | null): ChatConversation => {
   const last = messages[messages.length - 1];
@@ -47,6 +62,10 @@ export const ChatListDemo = () => {
   const [query, setQuery] = useState("");
   const [focusMessageId, setFocusMessageId] = useState<string>();
   const [isCompact, setIsCompact] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  // Anggota grup yang profilnya sedang dilihat
+  const [memberId, setMemberId] = useState<string | null>(null);
+  const [blockedIds, setBlockedIds] = useState<string[]>([]);
   const [moreState, setMoreState] = useState<"available" | "loading" | "done">("available");
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
@@ -86,6 +105,7 @@ export const ChatListDemo = () => {
   const handleSelect = (id: string, messageId?: string) => {
     setFocusMessageId(messageId);
     setActiveId(id);
+    setMemberId(null);
     setIsRoomOpen(true);
     updateInfo([id], { unreadCount: 0, isMarkedUnread: false, hasMention: false, draft: undefined });
   };
@@ -103,6 +123,75 @@ export const ChatListDemo = () => {
       setStatus("read");
       receive(id, "Oke, aku cek dulu ya.");
     }, 1200);
+  };
+
+  const removeChats = (ids: string[]) => {
+    setChats((current) => current.filter(({ info }) => !ids.includes(info.id)));
+    if (activeId && ids.includes(activeId)) {
+      setActiveId(null);
+      setIsProfileOpen(false);
+      setIsRoomOpen(false);
+    }
+  };
+
+  const getPresence = (id: string) => chats.find(({ info }) => info.id === id)?.info.presence;
+
+  const renderProfile = ({ info, members, messages }: DemoChat) => {
+    const close = () => setIsProfileOpen(false);
+    const member = members.find(({ id }) => id === memberId);
+
+    if (member) {
+      const fields = getFields(member.id);
+      const hasChat = chats.some((chat) => chat.info.id === member.id);
+      return (
+        <AppChatProfile
+          name={member.name}
+          avatar={member.avatar}
+          presence={getPresence(member.id)}
+          subtitle={member.badge}
+          about={CONTACTS[member.id]?.about}
+          fields={fields}
+          actions={[
+            ...(hasChat ? [{ label: "Pesan", icon: MessageCircle, onSelect: () => handleSelect(member.id) }] : []),
+            ...getContactActions(fields),
+          ]}
+          onBack={() => setMemberId(null)}
+          onClose={close}
+        />
+      );
+    }
+
+    const fields = getFields(info.id);
+    return (
+      <AppChatProfile
+        name={info.name}
+        avatar={info.avatar}
+        presence={info.presence}
+        subtitle={info.isGroup ? `${members.length + 1} anggota` : PRESENCE[info.presence ?? "offline"]}
+        isGroup={info.isGroup}
+        about={CONTACTS[info.id]?.about}
+        labels={info.labels}
+        fields={fields}
+        actions={getContactActions(fields)}
+        messages={messages}
+        members={[RANI, ...members].map((user) => ({ ...user, presence: getPresence(user.id) }))}
+        currentUserId={RANI.id}
+        onSelectMember={setMemberId}
+        isMuted={info.isMuted}
+        onMute={(isMuted) => updateInfo([info.id], { isMuted })}
+        isPinned={info.isPinned}
+        onPin={(isPinned) => updateInfo([info.id], { isPinned })}
+        isBlocked={blockedIds.includes(info.id)}
+        onBlock={
+          info.isGroup
+            ? undefined
+            : (isBlocked) =>
+                setBlockedIds((ids) => (isBlocked ? [...ids, info.id] : ids.filter((id) => id !== info.id)))
+        }
+        onDelete={() => removeChats([info.id])}
+        onClose={close}
+      />
+    );
   };
 
   const loadMore = () => {
@@ -128,6 +217,7 @@ export const ChatListDemo = () => {
         className="h-[42rem]"
         isRoomOpen={isRoomOpen && !!active}
         isListCompact={isCompact}
+        detail={isProfileOpen && active ? renderProfile(active) : undefined}
         list={
           <AppChatList
             conversations={conversations}
@@ -144,10 +234,7 @@ export const ChatListDemo = () => {
             onPin={(ids, isPinned) => updateInfo(ids, { isPinned })}
             onMute={(ids, isMuted) => updateInfo(ids, { isMuted })}
             onArchive={(ids, isArchived) => updateInfo(ids, { isArchived, ...(isArchived ? { isPinned: false } : {}) })}
-            onDelete={(ids) => {
-              setChats((current) => current.filter(({ info }) => !ids.includes(info.id)));
-              if (activeId && ids.includes(activeId)) setActiveId(null);
-            }}
+            onDelete={removeChats}
           />
         }
       >
@@ -156,14 +243,28 @@ export const ChatListDemo = () => {
             key={active.info.id}
             className="h-full"
             title={active.info.name}
-            subtitle={active.info.isGroup ? `${active.members.length + 1} anggota` : PRESENCE[active.info.presence ?? "offline"]}
+            subtitle={
+              blockedIds.includes(active.info.id)
+                ? "Diblokir"
+                : active.info.isGroup
+                  ? `${active.members.length + 1} anggota`
+                  : PRESENCE[active.info.presence ?? "offline"]
+            }
             messages={active.messages}
             currentUser={RANI}
             members={[RANI, ...active.members]}
             typingUsers={typingId === active.info.id ? active.members.slice(0, 1) : []}
             focusMessageId={focusMessageId}
-            onBack={() => setIsRoomOpen(false)}
-            onSend={(draft) => handleSend(active.info.id, draft)}
+            onBack={() => {
+              setIsRoomOpen(false);
+              setIsProfileOpen(false);
+            }}
+            isProfileOpen={isProfileOpen}
+            onProfileClick={() => {
+              setMemberId(null);
+              setIsProfileOpen(!isProfileOpen);
+            }}
+            onSend={blockedIds.includes(active.info.id) ? undefined : (draft) => handleSend(active.info.id, draft)}
           />
         ) : (
           <div className="flex h-full items-center justify-center rounded-xl border border-gray-200 dark:border-white/10">

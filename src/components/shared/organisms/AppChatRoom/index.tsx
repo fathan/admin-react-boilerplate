@@ -32,6 +32,9 @@ export interface AppChatRoomProps {
   avatar?: string;
   /** Tombol kembali ke daftar. Di dalam `UIChatLayout`, hanya tampil saat daftarnya tersembunyi. */
   onBack?: () => void;
+  /** Jika diisi, nama dan foto di atas bisa diklik, mis. untuk membuka `AppChatProfile`. */
+  onProfileClick?: () => void;
+  isProfileOpen?: boolean;
   /** Tombol tambahan di kanan atas. */
   headerActions?: ReactNode;
   /** Kosongkan untuk mode baca saja. */
@@ -87,6 +90,8 @@ const AppChatRoom = ({
   subtitle,
   avatar,
   onBack,
+  onProfileClick,
+  isProfileOpen = false,
   headerActions,
   onSend,
   onEdit,
@@ -280,10 +285,30 @@ const AppChatRoom = ({
             <BaseIconButton ariaLabel="Kembali ke daftar chat" size="sm" variant="ghost" icon={<ArrowLeft />} onClick={onBack} />
           </span>
         )}
-        <BaseAvatar name={title} src={avatar} />
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-semibold">{title}</h3>
-          {subtitle && <div className="truncate text-xs text-gray-600 dark:text-gray-400">{subtitle}</div>}
+        <div
+          className={`relative flex min-w-0 flex-1 items-center gap-3 rounded-lg ${
+            onProfileClick ? "transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-white/5" : ""
+          }`}
+        >
+          <BaseAvatar name={title} src={avatar} className="shrink-0" />
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate text-sm font-semibold">
+              {onProfileClick ? (
+                // `after` melebarkan area kliknya ke foto dan keterangan
+                <button
+                  type="button"
+                  onClick={onProfileClick}
+                  aria-expanded={isProfileOpen}
+                  className="cursor-pointer outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-digital-blue-500"
+                >
+                  {title}
+                </button>
+              ) : (
+                title
+              )}
+            </h3>
+            {subtitle && <div className="truncate text-xs text-gray-600 dark:text-gray-400">{subtitle}</div>}
+          </div>
         </div>
         <BaseIconButton
           ariaLabel="Cari pesan"

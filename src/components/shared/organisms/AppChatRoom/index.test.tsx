@@ -42,6 +42,17 @@ describe("AppChatRoom", () => {
     expect(bubble("Di ruang Merapi").queryByText("Tika")).not.toBeInTheDocument();
   });
 
+  it("opens the profile from the name", async () => {
+    const onProfileClick = vi.fn();
+    setup({ onProfileClick });
+
+    const name = screen.getByRole("button", { name: "Tim Produk" });
+    expect(name).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(name);
+
+    expect(onProfileClick).toHaveBeenCalledOnce();
+  });
+
   it("sends a reply and leaves reply mode", async () => {
     const { onSend } = setup();
 

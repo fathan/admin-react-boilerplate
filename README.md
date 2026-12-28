@@ -74,6 +74,11 @@ dari backend (user dikenali dari token):
 Data user memakai bentuk yang sama dengan respons login, ditambah `avatar_url` (boleh `null`). Password lama yang salah
 dijawab 422 dengan `errors.current_password`, bukan 401, karena 401 mengakhiri sesi.
 
+## Design system
+
+Warna, tipografi, dan design token yang diterapkan sekarang ada di aplikasi: menu Documentations > Design System. Nilainya
+dibaca langsung dari browser, dan daftarnya dicocokkan dengan konfigurasi oleh `designSystem.test.mjs`.
+
 ## Mode gelap
 
 Warna permukaannya diatur di satu tempat: variabel `--dark-*` di `src/styles/index.css`. Tailwind dan Chakra memakai

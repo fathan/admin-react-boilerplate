@@ -10,6 +10,7 @@ import {
   Mail,
   MessageSquare,
   MousePointerClick,
+  Palette,
   Plug,
   Shapes,
   ShieldCheck,
@@ -25,6 +26,15 @@ import type { NavChild } from '.';
  * Urutan: panduan dulu, lalu komponen. Daftar komponen yang panjang diurutkan menurut abjad.
  */
 export const documentationMenu: NavChild[] = [
+  {
+    label: 'Design System',
+    icon: Palette,
+    children: [
+      { label: 'Colors', path: '/documentations/design-system/colors' },
+      { label: 'Typography', path: '/documentations/design-system/typography' },
+      { label: 'Design Tokens', path: '/documentations/design-system/tokens' },
+    ],
+  },
   { label: 'Module Generator', path: '/documentations/module-generator', icon: Blocks },
   { label: 'Roles & Permissions', path: '/documentations/permissions', icon: ShieldCheck },
   { label: 'i18n', path: '/documentations/i18n', icon: Languages },

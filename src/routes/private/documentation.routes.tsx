@@ -10,6 +10,26 @@ export const documentationRoutes = {
       loader: () => redirect("button")
     },
     {
+      path: "design-system",
+      children: [
+        { index: true,
+          loader: () => redirect("colors")
+        },
+        {
+          path: "colors",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Colors"))
+        },
+        {
+          path: "typography",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Typography"))
+        },
+        {
+          path: "tokens",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/DesignTokens"))
+        },
+      ]
+    },
+    {
       path: "module-generator",
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/ModuleGenerator"))
     },
