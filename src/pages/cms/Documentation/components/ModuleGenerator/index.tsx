@@ -60,6 +60,10 @@ const PROBLEMS = [
     solution: "Modulnya pernah dibuat, dan tidak ada yang diubah. Untuk menggantinya, tambahkan -- --overwrite di akhir perintah.",
   },
   {
+    message: "Modul sudah ada di src/pages/cms/...",
+    solution: "Modulnya pernah dibuat di folder lain. Pakai --group yang sama, atau pindahkan dulu foldernya.",
+  },
+  {
     message: "File ini belum di-commit dan akan hilang jika ditimpa",
     solution: "Commit dulu file yang disebut, lalu jalankan lagi.",
   },
@@ -192,11 +196,26 @@ const ModuleGeneratorDocumentation = () => (
         tombol, mis. &quot;Add news item&quot;:
       </Text>
       <Command>{COMMANDS.news}</Command>
+      <Text>
+        Modulnya sudah banyak? Simpan halamannya di folder grup dengan <Code>--group</Code>, yang ditulis paling akhir
+        setelah <Code>--</Code>:
+      </Text>
+      <Command>{COMMANDS.group}</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>
+          Halamannya dibuat di <Code>src/pages/cms/Sales/Products</Code>. File lain tetap di tempat biasanya.
+        </li>
+        <li>
+          Alamatnya tetap <Code>/products</Code>, dan menunya tetap di kelompok Other. Pindahkan menunya sendiri di{" "}
+          <Code>components/layouts/Sidebar/menu.ts</Code>.
+        </li>
+        <li>Nama grup berawalan huruf besar dan hanya satu tingkat. Foldernya dibuat otomatis jika belum ada.</li>
+      </ul>
     </Section>
 
     <Section
       title="4. File yang dibuat"
-      description="Semua ada di folder src. Contohnya memakai modul products."
+      description="Semua ada di folder src. Contohnya memakai modul products tanpa grup."
     >
       <UITable
         caption="File modul products"

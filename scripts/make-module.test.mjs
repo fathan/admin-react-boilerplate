@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { COMMANDS } from "../src/pages/cms/Documentation/components/ModuleGenerator/examples";
-import { makeModule, parseFields, parseName, toSingular } from "./make-module.mjs";
+import { makeModule, parseArgs, parseFields, parseName, toSingular } from "./make-module.mjs";
 
 const REGISTRIES = [
   "src/routes/private/index.tsx",
@@ -68,6 +68,32 @@ describe("fields", () => {
   });
 });
 
+describe("options", () => {
+  it("separates the options from the fields", () => {
+    expect(parseArgs(["products", "title", "--group=Sales", "--overwrite"])).toEqual({
+      args: ["products", "title"],
+      group: "Sales",
+      isOverwrite: true,
+    });
+    expect(parseArgs(["products"])).toEqual({ args: ["products"], group: undefined, isOverwrite: false });
+  });
+
+  it("still works when npm takes the options because the -- is missing", () => {
+    expect(parseArgs(["products"], { npm_config_group: "Sales", npm_config_overwrite: "true" })).toMatchObject({
+      group: "Sales",
+      isOverwrite: true,
+    });
+  });
+
+  it.each([
+    [["products", "--group", "Sales"], /--group=Sales/],
+    [["products", "--group="], /--group=Sales/],
+    [["products", "--grup=Sales"], /tidak dikenal/],
+  ])("explains what is wrong with %j", (argv, message) => {
+    expect(() => parseArgs(argv)).toThrow(message);
+  });
+});
+
 describe("makeModule", () => {
   // Folder sementara berisi salinan file pendaftaran yang asli, supaya penandanya ikut diperiksa.
   // Batas waktunya longgar, karena disk bisa sibuk saat semua test berjalan bersamaan.
@@ -82,9 +108,10 @@ describe("makeModule", () => {
   afterEach(() => rmSync(root, { recursive: true, force: true }), 30_000);
 
   it.each(Object.values(COMMANDS))("can run the documented example: %s", (command) => {
-    const args = command.replace("npm run make:module ", "").split(" ");
+    const argv = command.replace("npm run make:module ", "").split(" ").filter((arg) => arg !== "--");
+    const { args, ...options } = parseArgs(argv);
 
-    expect(Object.keys(makeModule(root, args).files).length).toBeGreaterThan(12);
+    expect(Object.keys(makeModule(root, args, options).files).length).toBeGreaterThan(12);
   });
 
   it("creates the module and registers it once", () => {
@@ -100,6 +127,39 @@ describe("makeModule", () => {
     expect(count(permissions, 'key: "products"')).toBe(1);
     // Harus sebelum penampung terakhir, karena handler dicocokkan dari atas
     expect(handlers.indexOf("...productsMock.handlers")).toBeLessThan(handlers.indexOf("http.all("));
+  });
+
+  it("puts only the pages in the group folder", () => {
+    const { files } = makeModule(root, ["products", "title", "level:select:low/high"], { group: "Sales" });
+    const pages = Object.keys(files).filter((file) => file.startsWith("src/pages/"));
+
+    expect(pages.length).toBeGreaterThan(7);
+    expect(pages.every((file) => file.startsWith("src/pages/cms/Sales/Products/"))).toBe(true);
+    // Tidak ada yang masih menunjuk ke lokasi tanpa grup
+    expect(Object.values(files).join("\n")).not.toContain("pages/cms/Products");
+    expect(read("src/routes/private/products.routes.tsx")).toContain('import("@/pages/cms/Sales/Products/List")');
+    expect(read("src/routes/private/products.routes.tsx")).toContain('path: "products"');
+    expect(read(REGISTRIES[2])).toContain("path: '/products'");
+  });
+
+  it.each(["sales", "Sales/Retail", "../Sales", "Sales Team"])("refuses the group %j", (group) => {
+    expect(() => makeModule(root, ["products"], { group })).toThrow(/tidak valid/);
+  });
+
+  it("refuses a module as the group", () => {
+    makeModule(root, ["products"]);
+
+    expect(() => makeModule(root, ["brands"], { group: "Products" })).toThrow(/adalah modul/);
+  });
+
+  it.each([
+    [undefined, "Sales", "src/pages/cms/Products"],
+    ["Sales", undefined, "src/pages/cms/Sales/Products"],
+    ["Sales", "Content", "src/pages/cms/Sales/Products"],
+  ])("does not leave old pages behind when moving from %s to %s", (from, to, location) => {
+    makeModule(root, ["products"], { group: from });
+
+    expect(() => makeModule(root, ["products"], { group: to, isOverwrite: true })).toThrow(`sudah ada di ${location},`);
   });
 
   it("can add several modules, and keeps the line endings", () => {

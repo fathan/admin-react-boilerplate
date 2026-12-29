@@ -46,6 +46,9 @@ $ npm run make:module products name:text:unique price:number level:select:low/hi
 Tanpa daftar field, modulnya berisi `name`, `description`, dan `is_active`. Jalankan `npm run make:module` untuk
 melihat semua tipe field. Contoh hasilnya ada di `src/pages/cms/Tags`. File yang sudah ada tidak akan ditimpa.
 
+Untuk menyimpan halamannya di folder grup, mis. `src/pages/cms/Sales/Products`, tambahkan `-- --group=Sales` di akhir.
+Alamatnya tetap `/products`.
+
 Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator.
 
 Hasilnya kode biasa yang bebas diubah. Pola untuk modul berikutnya diatur di `scripts/make-module.templates.mjs`.

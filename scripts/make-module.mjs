@@ -28,7 +28,9 @@ Field:  nama_field:tipe:aturan
   Field pertama menjadi judul data, jadi harus text dan wajib diisi.
   Tanpa field: ${DEFAULT_FIELDS.join(" ")}
 
-Tambahkan "-- --overwrite" di akhir untuk mengganti modul yang sudah ada.
+Pilihan, ditulis di akhir setelah "--":
+  -- --group=Sales   simpan halamannya di src/pages/cms/Sales. Alamat dan menunya tidak berubah.
+  -- --overwrite     ganti modul yang sudah ada.
 `;
 
 /** Kesalahan pemakaian. Pesannya ditampilkan tanpa stack trace. */
@@ -110,6 +112,31 @@ export const parseFields = (inputs) => {
   return fields;
 };
 
+/** Folder grup di `src/pages/cms`, hanya satu tingkat. Kosong berarti tanpa grup. */
+export const parseGroup = (group = "") => {
+  if (group && !/^[A-Z][A-Za-z0-9]*$/.test(group)) {
+    throw new UsageError(`Nama grup "${group}" tidak valid. Pakai satu nama folder berawalan huruf besar, mis. --group=Sales.`);
+  }
+  return group;
+};
+
+/** Pisahkan nama modul dan field dari pilihannya. */
+export const parseArgs = (argv, env = {}) => {
+  const options = argv.filter((arg) => arg.startsWith("-"));
+  if (options.includes("--group") || options.includes("--group=")) {
+    throw new UsageError("Tulis nama grupnya setelah tanda sama dengan, mis. --group=Sales.");
+  }
+  const unknown = options.find((arg) => arg !== "--overwrite" && !arg.startsWith("--group="));
+  if (unknown) throw new UsageError(`Pilihan "${unknown}" tidak dikenal.`);
+
+  // Tanpa "--" di depannya, npm menyimpan pilihan ini sebagai konfigurasi
+  return {
+    args: argv.filter((arg) => !arg.startsWith("-")),
+    group: options.find((arg) => arg.startsWith("--group="))?.slice("--group=".length) ?? env.npm_config_group,
+    isOverwrite: options.includes("--overwrite") || env.npm_config_overwrite === "true",
+  };
+};
+
 /** Sisipkan `text` di atas penanda `// make:module ...` ke-`position`, dengan indentasi yang sama. */
 const insertAtMarker = (source, file, text, position = 0) => {
   const marker = [...source.matchAll(/^([ \t]*)\/\/ make:module .*$/gm)][position];
@@ -123,16 +150,33 @@ const insertAtMarker = (source, file, text, position = 0) => {
 };
 
 /** Hitung semua perubahan tanpa menulis apa pun. */
-export const planModule = (root, nameInput, fieldInputs = []) => {
+export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
   const names = parseName(nameInput);
   const fields = parseFields(fieldInputs);
+  const group = parseGroup(groupInput);
+  const pagesPath = ["pages/cms", group, names.Plural].filter(Boolean).join("/");
   const read = (file) => readFileSync(join(root, file), "utf8");
+
+  if (group && existsSync(join(root, `src/pages/cms/${group}/index.tsx`))) {
+    throw new UsageError(`src/pages/cms/${group} adalah modul, bukan grup. Pakai nama grup lain.`);
+  }
 
   const routeFile = `src/routes/private/${names.plural}.routes.tsx`;
   // Route lama bisa memakai nama lain, mis. `mediasRoutes`; pertahankan supaya pendaftarannya tetap cocok
   const routes =
     (existsSync(join(root, routeFile)) && read(routeFile).match(/export const (\w+)/)?.[1]) ||
     `${names.camelPlural}Routes`;
+
+  // Mengganti modul di lokasi lain akan meninggalkan halaman lamanya tanpa route
+  const currentPath =
+    existsSync(join(root, routeFile)) &&
+    read(routeFile).match(new RegExp(`@/(pages/cms/(?:\\w+/)?${names.Plural})["\']`))?.[1];
+  if (currentPath && currentPath !== pagesPath) {
+    throw new UsageError(
+      `Modul ${names.plural} sudah ada di src/${currentPath}, jadi tidak ada yang diubah.\n` +
+        "Pakai grup yang sama, atau pindahkan dulu foldernya dan ubah alamat impornya di route dan test."
+    );
+  }
 
   const edits = {};
   const edit = (file, isRegistered, change) => {
@@ -182,8 +226,8 @@ export const planModule = (root, nameInput, fieldInputs = []) => {
     (text) => insertAtMarker(text, permissions, `{ key: "${names.plural}", label: "${names.pluralLabel}", actions: CRUD },`)
   );
 
-  const files = getTemplates({ ...names, fields, routes, mock, routeFile });
-  return { names, files, edits, existing: Object.keys(files).filter((file) => existsSync(join(root, file))) };
+  const files = getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath });
+  return { names, pagesPath, files, edits, existing: Object.keys(files).filter((file) => existsSync(join(root, file))) };
 };
 
 /** File yang isinya belum tersimpan di git, jadi tidak bisa dikembalikan kalau tertimpa. */
@@ -198,9 +242,9 @@ const getUnsavedFiles = (root, files) => {
   }
 };
 
-export const makeModule = (root, args, { isOverwrite = false } = {}) => {
+export const makeModule = (root, args, { isOverwrite = false, group } = {}) => {
   const [name, ...fields] = args;
-  const plan = planModule(root, name, fields);
+  const plan = planModule(root, name, fields, group);
 
   if (plan.existing.length) {
     const list = (files) => files.map((file) => `  ${file}`).join("\n");
@@ -228,28 +272,22 @@ export const makeModule = (root, args, { isOverwrite = false } = {}) => {
 };
 
 const main = () => {
-  const args = process.argv.slice(2);
-  const names = args.filter((arg) => !arg.startsWith("-"));
-  if (!names.length || args.includes("--help")) {
+  const argv = process.argv.slice(2);
+  if (argv.includes("--help") || !argv.some((arg) => !arg.startsWith("-"))) {
     console.log(HELP);
     return;
   }
 
-  const unknown = args.find((arg) => arg.startsWith("-") && arg !== "--overwrite");
-  if (unknown) throw new UsageError(`Pilihan "${unknown}" tidak dikenal.`);
-
-  // Tanpa "--" di depannya, npm menyimpan --overwrite sebagai konfigurasi
-  const isOverwrite = args.includes("--overwrite") || process.env.npm_config_overwrite === "true";
-  const { names: result, files, edits, existing } = makeModule(join(dirname(fileURLToPath(import.meta.url)), ".."), names, {
-    isOverwrite,
-  });
+  const { args, ...options } = parseArgs(argv, process.env);
+  const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const { names: result, pagesPath, files, edits, existing } = makeModule(root, args, options);
 
   Object.keys(files).forEach((file) => console.log(`${existing.includes(file) ? "ganti " : "buat  "} ${file}`));
   Object.keys(edits).forEach((file) => console.log(`daftar ${file}`));
   console.log(`
 Modul ${result.pluralLabel} siap di http://localhost:5175/${result.plural}
 Endpoint: /cms/${result.plural} (ubah di src/services/${result.singular}.service.ts)
-Test:     npx vitest run src/pages/cms/${result.Plural}`);
+Test:     npx vitest run src/${pagesPath}`);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

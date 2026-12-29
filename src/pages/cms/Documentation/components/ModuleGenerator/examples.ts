@@ -10,4 +10,5 @@ export const COMMANDS = {
   coupons:
     "npm run make:module coupons code:text:unique discount:number quota:number:optional starts_at:date ends_at:date is_active:switch",
   news: "npm run make:module news/news-item title:text content:textarea",
+  group: "npm run make:module products name:text:unique price:number -- --group=Sales",
 };

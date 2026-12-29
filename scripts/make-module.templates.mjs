@@ -103,19 +103,19 @@ ${unique.length ? `  unique: [${quote(unique)}],\n` : ""}});
 `;
 };
 
-const routesFile = ({ plural, Plural, routes }) => `import { redirect } from "react-router-dom";
+const routesFile = ({ plural, pagesPath, routes }) => `import { redirect } from "react-router-dom";
 
 import { lazyPage } from "../lazyPage";
 
 export const ${routes} = {
   path: "${plural}",
-  lazy: lazyPage(() => import("@/pages/cms/${Plural}")),
+  lazy: lazyPage(() => import("@/${pagesPath}")),
   children: [
     { index: true, loader: () => redirect("list") },
-    { path: "list", lazy: lazyPage(() => import("@/pages/cms/${Plural}/List")) },
-    { path: "create", lazy: lazyPage(() => import("@/pages/cms/${Plural}/Create")) },
-    { path: "detail/:id", lazy: lazyPage(() => import("@/pages/cms/${Plural}/Detail")) },
-    { path: "update/:id", lazy: lazyPage(() => import("@/pages/cms/${Plural}/Update")) },
+    { path: "list", lazy: lazyPage(() => import("@/${pagesPath}/List")) },
+    { path: "create", lazy: lazyPage(() => import("@/${pagesPath}/Create")) },
+    { path: "detail/:id", lazy: lazyPage(() => import("@/${pagesPath}/Detail")) },
+    { path: "update/:id", lazy: lazyPage(() => import("@/${pagesPath}/Update")) },
   ],
 };
 `;
@@ -664,7 +664,7 @@ await userEvent.click(await screen.findByRole("option", { name: "${options[0].la
 };
 
 const testFile = (context) => {
-  const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields, routes, mock } = context;
+  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, routes, mock, pagesPath } = context;
   const [title, ...others] = fields;
   const required = fields.filter(({ type, isOptional }) => !isOptional && type !== "switch");
   const fill = (name) =>
@@ -690,7 +690,7 @@ const testFile = (context) => {
     'import { renderWithProviders, waitForRouter } from "@/test/test-utils";',
     "",
     "// Dimuat di awal, supaya waktu unduh modulnya tidak dihitung ke batas waktu tes.",
-    ...["Create", "Detail", "List", "Update"].map((page) => `import "@/pages/cms/${Plural}/${page}";`),
+    ...["Create", "Detail", "List", "Update"].map((page) => `import "@/${pagesPath}/${page}";`),
   ])}
 
 // Halaman, hook, service, dan interceptor yang asli; hanya servernya yang tiruan.
@@ -846,8 +846,8 @@ it("says so when the ${lower} does not exist", async () => {
 
 /** Semua file modul: `{ [path]: isi }`. */
 export const getTemplates = (context) => {
-  const { Plural, Singular, plural, singular, fields, routeFile } = context;
-  const pages = `src/pages/cms/${Plural}`;
+  const { Singular, plural, singular, fields, routeFile, pagesPath } = context;
+  const pages = `src/${pagesPath}`;
 
   return {
     [`src/types/${singular}.types.ts`]: typesFile(context),
