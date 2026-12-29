@@ -11,7 +11,7 @@ const authPages = [
   },
   {
     path: "login",
-    lazy: lazyPage(() => import("@/pages/auth/Login"))
+    lazy: lazyPage(() => import("@/pages/auth/LoginSplitMockup")) // "@/pages/auth/Login"
   },
   {
     path: "login-split-carousel",

@@ -79,6 +79,9 @@ dijawab 422 dengan `errors.current_password`, bukan 401, karena 401 mengakhiri s
 Warna, tipografi, dan design token yang diterapkan sekarang ada di aplikasi: menu Documentations > Design System. Nilainya
 dibaca langsung dari browser, dan daftarnya dicocokkan dengan konfigurasi oleh `designSystem.test.mjs`.
 
+Panduan pemakaiannya ada di menu yang sama: Accessibility, Component Guidelines, Patterns, Iconography, Theming,
+Content & Format, dan Data Visualization.
+
 ## Mode gelap
 
 Warna permukaannya diatur di satu tempat: variabel `--dark-*` di `src/styles/index.css`. Tailwind dan Chakra memakai

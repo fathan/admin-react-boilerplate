@@ -1,11 +1,5 @@
 import { Outlet } from "react-router-dom";
 
-const CmsPages = () => {
-  return (
-    <>
-      <Outlet />
-    </>
-  )
-};
+const CmsPages = () => <Outlet />;
 
 export default CmsPages;

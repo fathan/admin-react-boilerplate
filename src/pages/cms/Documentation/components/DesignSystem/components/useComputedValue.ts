@@ -12,14 +12,14 @@ const getAppearanceKey = () => {
 };
 
 /** Nilai yang benar-benar dipakai browser untuk elemen ini. Dibaca ulang saat tampilan aplikasi diganti. */
-export const useComputedValue = (ref: RefObject<HTMLElement>, read: (style: CSSStyleDeclaration) => string) => {
+export const useComputedValue = (ref: RefObject<HTMLElement>, read: (style: CSSStyleDeclaration, element: HTMLElement) => string) => {
   const appearance = useSyncExternalStore(subscribe, getAppearanceKey);
   const [value, setValue] = useState("");
   const readRef = useRef(read);
   readRef.current = read;
 
   useEffect(() => {
-    if (ref.current) setValue(readRef.current(getComputedStyle(ref.current)));
+    if (ref.current) setValue(readRef.current(getComputedStyle(ref.current), ref.current));
   }, [ref, appearance]);
 
   return value;

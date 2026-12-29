@@ -9,6 +9,9 @@ import { API_URL, failure, paginate, success, TOKEN_PREFIX, withSession } from "
 import { mockUsers, setMockUsers } from "./users";
 import { tagsMock } from "./tags";
 import { posHandlers } from "./pos";
+import { postsMock } from "./posts";
+import { pagesMock } from "./pages";
+import { categoriesMock } from "./categories";
 // make:module menambahkan import di atas baris ini
 
 /** Akun dari halaman register. Hilang saat halaman dimuat ulang. */
@@ -137,6 +140,9 @@ export const handlers = [
   ...profileHandlers,
   ...roleHandlers,
   ...posHandlers,
+  ...postsMock.handlers,
+  ...pagesMock.handlers,
+  ...categoriesMock.handlers,
   // make:module menambahkan API tiruan di atas baris ini
 
   // Jangan diteruskan ke backend asli: token tiruan akan dijawab 401 dan sesi berakhir.

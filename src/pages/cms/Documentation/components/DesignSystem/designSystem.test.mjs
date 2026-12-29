@@ -7,7 +7,11 @@ import { describe, expect, it } from "vitest";
 
 import { system } from "../../../../../components/ui/theme";
 import tailwindConfig from "../../../../../../tailwind.config.js";
-import { formatCssColor } from "./cssColor";
+import { CHART_PALETTE } from "../../../../../components/shared/organisms/AppChart/utils";
+import { documentationMenu } from "../../../../../components/layouts/Sidebar/documentation.menu";
+import { blend, getContrast } from "./contrast";
+import { formatCssColor, parseCssColor } from "./cssColor";
+import * as guide from "./guideData";
 import * as data from "./tokenData";
 
 /* Halaman Design System harus sama dengan yang diterapkan. Tes ini gagal saat konfigurasi berubah tanpa dokumentasinya. */
@@ -203,4 +207,83 @@ describe("formatCssColor", () => {
     ["color(srgb 1e-7 0 0)", "#000000"],
     ["transparent", "transparent"],
   ])("turns %s into %s", (value, expected) => expect(formatCssColor(value)).toBe(expected));
+});
+
+describe("guides", () => {
+  const directory = "src/pages/cms/Documentation/components/DesignSystem";
+  const pages = readdirSync(directory, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== "components")
+    .map(({ name }) => ({ name, code: read(`${directory}/${name}/index.tsx`) }));
+  const listPaths = (items) => items.flatMap(({ path, children }) => (children ? listPaths(children) : [path]));
+  const menuPaths = listPaths(documentationMenu);
+
+  it("adds every page to the menu and the routes", () => {
+    const routes = read("src/routes/private/documentation.routes.tsx");
+    pages.forEach(({ name }) => expect(routes).toContain(`components/DesignSystem/${name}"`));
+    menuPaths
+      .filter((path) => path.startsWith("/documentations/design-system/"))
+      .forEach((path) => expect(routes).toContain(`path: "${path.split("/").pop()}"`));
+    expect(menuPaths.filter((path) => path.startsWith("/documentations/design-system/"))).toHaveLength(pages.length);
+  });
+
+  it.each(pages)("links $name to existing pages, components, and files", ({ code }) => {
+    [...code.matchAll(/<DocLink to="([^"]+)"/g)].forEach(([, to]) => expect(menuPaths).toContain(`/documentations/${to}`));
+
+    const shared = ["atoms", "molecules", "organisms"].flatMap((group) => readdirSync(`src/components/shared/${group}`));
+    const names = [...code.matchAll(/\b(?:Base|UI|App)[A-Z]\w+/g)].map(([name]) => name);
+    expect(names.filter((name) => !shared.includes(name) && !filesUsing(new RegExp(`\\b${name}\\b`)).length)).toEqual([]);
+
+    [...code.matchAll(/\bsrc\/[\w/.-]+\.(?:tsx?|css)\b/g)].forEach(([path]) => expect(() => read(path)).not.toThrow());
+  });
+
+  it("matches the button sizes of Chakra", () => {
+    const { size: sizes } = defaultConfig.theme.recipes.button.variants;
+    guide.BUTTON_SIZES.forEach(({ size, height, icon }) => {
+      expect(toPx(system.token(`sizes.${sizes[size].h}`)), size).toBe(height);
+      expect(toPx(system.token(`sizes.${sizes[size]._icon.width}`)), size).toBe(icon);
+    });
+  });
+
+  it("matches the icon sizes of Tailwind", () => {
+    guide.ICON_SIZES.forEach(({ className, px }) => {
+      const [, height, width] = className.match(/^h-(\S+) w-(\S+)$/);
+      expect(width).toBe(height);
+      expect(toPx(theme.spacing[height])).toBe(px);
+    });
+  });
+
+  it("lists the icons that are mirrored in RTL", () => {
+    const [, selector] = indexCss.match(/\[dir="rtl"\] :is\((\.lucide-[^)]+)\)/);
+    expect(guide.MIRRORED_ICONS.map((name) => `.lucide-${name}`)).toEqual(selector.split(", "));
+  });
+
+  // Batas 7 seri dan catatan kontrasnya diukur untuk palet ini. Ukur ulang sebelum mengganti isinya.
+  it("describes the current chart palette", () => {
+    expect(CHART_PALETTE).toEqual([
+      "#3b82f6",
+      "#10b981",
+      "#f59e0b",
+      "#ef4444",
+      "#8b5cf6",
+      "#06b6d4",
+      "#ec4899",
+      "#64748b",
+    ]);
+  });
+});
+
+describe("contrast", () => {
+  const WHITE = [255, 255, 255, 1];
+
+  it("follows the WCAG formula", () => {
+    expect(getContrast([0, 0, 0, 1], WHITE)).toBeCloseTo(21);
+    expect(getContrast(WHITE, WHITE)).toBe(1);
+    // #767676 adalah abu-abu paling terang yang masih lolos 4,5:1 di atas putih
+    expect(getContrast(parseCssColor("rgb(118, 118, 118)"), WHITE)).toBeCloseTo(4.54, 2);
+  });
+
+  it("blends transparent colors with what is behind them", () => {
+    expect(blend([0, 0, 0, 0.5], WHITE)).toEqual([127.5, 127.5, 127.5, 1]);
+    expect(parseCssColor("oklch(0.5 0.1 200)")).toBeNull();
+  });
 });

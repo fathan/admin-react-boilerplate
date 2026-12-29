@@ -27,6 +27,34 @@ export const documentationRoutes = {
           path: "tokens",
           lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/DesignTokens"))
         },
+        {
+          path: "accessibility",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Accessibility"))
+        },
+        {
+          path: "component-guidelines",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/ComponentGuidelines"))
+        },
+        {
+          path: "patterns",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Patterns"))
+        },
+        {
+          path: "iconography",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Iconography"))
+        },
+        {
+          path: "theming",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Theming"))
+        },
+        {
+          path: "content",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/Content"))
+        },
+        {
+          path: "data-visualization",
+          lazy: lazyPage(() => import("@/pages/cms/Documentation/components/DesignSystem/DataVisualization"))
+        },
       ]
     },
     {

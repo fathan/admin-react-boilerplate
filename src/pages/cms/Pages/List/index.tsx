@@ -1,138 +1,136 @@
-import { useCallback, useState } from "react";
-import { Edit, Trash } from "lucide-react";
+import { useState } from "react";
+import { Edit, Plus, Trash } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { createColumns } from "@/types/createColumns";
-import { RowAction, ServerSideParams } from "@/types/datatable.types";
-import { User } from "@/types/user.types";
-
-import { useUsers } from "@/hooks/api/users";
-import { usePageTitle } from "@/hooks/shared/usePageTitle";
-
+import CrudDeleteDialog from "@/components/fragments/Crud/CrudDeleteDialog";
+import BaseBadge from "@/components/shared/atoms/BaseBadge";
+import BaseButton from "@/components/shared/atoms/BaseButton";
 import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import AppDataTable from "@/components/shared/organisms/AppDataTable";
+import { useDeletePages, usePages } from "@/hooks/api/pages";
+import { usePageTitle } from "@/hooks/shared/usePageTitle";
+import { usePermissions } from "@/hooks/shared/usePermissions";
+import { createColumns } from "@/types/createColumns";
+import type { BulkAction, RowAction, ServerSideParams, TableFilter } from "@/types/datatable.types";
+import type { Page } from "@/types/page.types";
+import { formatDate } from "@/utils/date.utils";
 
-
-// ─── Columns ──────────────────────────────────────────────────────────────────
-
-const columns = createColumns<User>({
-  id: { header: "ID", size: 60 },
+const columns = createColumns<Page>({
+  id: { header: "ID", size: 44 },
   name: {
     header: "Name",
-    cell: (info) => (
-      <div className="flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-          {info.row.original.name.charAt(0)}
-        </div>
-        <span className="font-medium">{info.getValue()}</span>
-      </div>
+    cell: ({ row: { original: page } }) => (
+      <Link to={`/pages/detail/${page.id}`} className="font-medium hover:text-digital-blue-500 hover:underline">
+        {page.name}
+      </Link>
     ),
   },
-  email: {
-    header: "Email",
-    cell: (info) => <span className="text-gray-500 dark:text-gray-400 text-sm">{info.getValue()}</span>,
+  is_active: {
+    header: "Active",
+    size: 100,
+    cell: ({ row: { original: page } }) => (
+      <BaseBadge colorPalette={page.is_active ? "green" : "gray"}>{page.is_active ? "Yes" : "No"}</BaseBadge>
+    ),
   },
-  // role: {
-  //   header: "Role",
-  //   cell: (info) => {
-  //     const role = info.getValue() as string;
-  //     const colors: Record<string, string> = {
-  //       admin: "bg-purple-100 text-purple-700",
-  //       editor: "bg-blue-100 text-blue-700",
-  //       viewer: "bg-gray-100 text-gray-600",
-  //     };
-  //     return (
-  //       <span className={`px-2 py-0.5 rounded-md text-xs font-medium capitalize ${colors[role]}`}>
-  //         {role}
-  //       </span>
-  //     );
-  //   },
-  // },
-  // status: {
-  //   header: "Status",
-  //   cell: (info) => {
-  //     const active = info.getValue() === "active";
-  //     return (
-  //       <div className="flex items-center gap-1.5">
-  //         <span className={`w-1.5 h-1.5 rounded-full ${active ? "bg-green-500" : "bg-gray-300"}`} />
-  //         <span className={`text-xs font-medium capitalize ${active ? "text-green-700" : "text-gray-400"}`}>
-  //           {info.getValue()}
-  //         </span>
-  //       </div>
-  //     );
-  //   },
-  // },
+  created_at: { header: "Created", size: 110, format: (value) => formatDate(value) },
 });
 
-// ─── Row Actions ──────────────────────────────────────────────────────────────
-
-const rowActions: RowAction<User>[] = [
+const filters: TableFilter[] = [
   {
-    label: "Edit",
-    icon: (
-      <Edit size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "yellow",
-    onClick: (row) => console.log("Edit:", row),
+    key: "is_active",
+    label: "Active",
+    type: "select",
+    options: [
+      { label: "Yes", value: "1" },
+      { label: "No", value: "0" },
+    ],
   },
-  {
-    label: "Delete",
-    icon: (
-      <Trash size={14} strokeWidth={2} className="w-3.5 h-3.5" />
-    ),
-    colorPalette: "red",
-    isDisabled: (row) => row.role === "admin",
-    onClick: (row) => console.log("Delete:", row),
-  },
+  { key: "created_at", label: "Created", type: "dateRange" },
 ];
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default function CmsPagesList() {
+const CmsPagesList = () => {
   usePageTitle("Pages");
 
-  const [params, setParams] = useState<ServerSideParams>({
-    page: 1,
-    pageSize: 10,
-    search: "",
-    sorting: [],
-  });
+  const navigate = useNavigate();
+  const { can } = usePermissions();
+  const [deletion, setDeletion] = useState<{ items: Page[]; onDeleted?: () => void }>({ items: [] });
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [params, setParams] = useState<ServerSideParams>({ page: 1, pageSize: 10, search: "", sorting: [] });
 
-  const { data, isLoading, isFetching } = useUsers(params);
+  const { data, error, isFetching, refetch } = usePages(params);
+  const deleteMutation = useDeletePages();
 
-  const handleParamsChange = useCallback((newParams: ServerSideParams) => {
-    setParams(newParams);
-  }, []);
+  const askToDelete = (items: Page[], onDeleted?: () => void) => {
+    setDeletion({ items, onDeleted });
+    setIsDeleteOpen(true);
+  };
+
+  const rowActions: RowAction<Page>[] = [
+    {
+      label: "Edit",
+      icon: <Edit className="h-3.5 w-3.5" />,
+      colorPalette: "yellow",
+      isHidden: () => !can("pages.update"),
+      onClick: ({ id }) => navigate(`/pages/update/${id}`),
+    },
+    {
+      label: "Delete",
+      icon: <Trash className="h-3.5 w-3.5" />,
+      colorPalette: "red",
+      isHidden: () => !can("pages.delete"),
+      onClick: (page) => askToDelete([page]),
+    },
+  ];
+
+  const bulkActions: BulkAction<Page>[] = can("pages.delete")
+    ? [{ label: "Delete", icon: <Trash />, colorPalette: "red", onClick: askToDelete }]
+    : [];
 
   return (
-    <>
-      <UIContentCard>
-        <AppDataTable<User>
-          title=""
-          data={data?.data.data ?? []}
-          totalRows={data?.data.meta.total ?? 0}
-          loading={isLoading || isFetching}
-          columns={columns}
-          rowKey="id"
-          serverSide
-          onParamsChange={handleParamsChange}
-          searchable
-          searchPlaceholder="Search name or email..."
-          sortable
-          pagination
-          defaultPageSize={10}
-          pageSizeOptions={[10, 25, 50]}
-          columnToggle
-          exportCsv
-          exportPdf
-          // exportFilename="users.csv"
-          columnPinning
-          multiSelect
-          rowActions={rowActions}
-          maxVisibleRowActions={2}
-          highlightOnHover
-          onRowSelect={(rows) => console.log("Selected:", rows)}
-        />
-      </UIContentCard>
-    </>
+    <UIContentCard>
+      <AppDataTable<Page>
+        data={data?.data.data ?? []}
+        totalRows={data?.data.meta.total ?? 0}
+        loading={isFetching}
+        error={error}
+        onRetry={() => void refetch()}
+        columns={columns}
+        rowKey="id"
+        serverSide
+        onParamsChange={setParams}
+        searchable
+        searchPlaceholder="Search name..."
+        filters={filters}
+        sortable
+        pagination
+        defaultPageSize={10}
+        pageSizeOptions={[10, 25, 50]}
+        columnToggle
+        exportCsv
+        exportPdf
+        rowActions={rowActions}
+        bulkActions={bulkActions}
+        highlightOnHover
+        rightToolbarContent={
+          can("pages.create") && (
+            <BaseButton colorPalette="primary" leftIcon={<Plus />} onClick={() => navigate("/pages/create")}>
+              Add page
+            </BaseButton>
+          )
+        }
+      />
+
+      <CrudDeleteDialog
+        items={deletion.items}
+        getName={(page) => page.name}
+        label={["page", "pages"]}
+        mutation={deleteMutation}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+        onDeleted={deletion.onDeleted}
+      />
+    </UIContentCard>
   );
-}
+};
+
+export default CmsPagesList;
