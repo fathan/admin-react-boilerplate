@@ -1,6 +1,6 @@
 // Isi file yang dibuat `npm run make:module`. Ubah di sini jika pola modulnya berubah.
 // Yang berbeda per tipe field ada di `make-module.fields.mjs`.
-import { FIELD_TYPES } from "./make-module.fields.mjs";
+import { FIELD_TYPES, sampleId, tsId, uuidImport } from "./make-module.fields.mjs";
 
 const join = (lines) => lines.filter((line) => line !== false && line !== undefined).join("\n");
 const indent = (text, size) =>
@@ -59,41 +59,63 @@ const renderImports = (entries) => {
     .join("\n");
 };
 
+// ─── Induk ────────────────────────────────────────────────────────────────────
+// Modul dengan `parent` tampil sebagai tab di halaman detail induknya. Navigasinya memakai alamat relatif, karena id
+// induknya ikut di alamat.
+
+/** Awalan alamat halaman modul ini, dari halaman daftar atau dari halaman lainnya. */
+const fromList = ({ parent, plural }) => (parent ? "" : `/${plural}/`);
+const fromPage = ({ parent, plural }) => (parent ? "../" : `/${plural}/`);
+const listPath = ({ parent, plural }) => (parent ? ".." : `/${plural}/list`);
+/** Nama id induk di kode dan di data, mis. `projectId` dan `project_id`. */
+const parentId = ({ parent }) => `${parent.camelSingular}Id`;
+const parentArg = (context) => (context.parent ? parentId(context) : "");
+const readParentId = (context) => (context.parent ? `  const { id: ${parentId(context)} = "" } = useParams();\n` : "");
+/** Id data nomor sekian, sebagai teks di alamat dan sebagai nilai di kode. */
+const idText = (idType, number) => (idType === "uuid" ? `00000000-0000-4000-8000-${String(number).padStart(12, "0")}` : String(number));
+const idValue = (idType, number) => (idType === "uuid" ? `"${idText(idType, number)}"` : String(number));
+
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
-const typesFile = ({ Singular, fields }) => `export interface ${Singular} {
-  id: number;
-${block(fields.map((field) => `${field.name}: ${getTsType(field)};`), 2)}
+const typesFile = ({ Singular, fields, idType, parent }) => `export interface ${Singular} {
+  id: ${tsId(idType)};
+${parent ? `  /** Induknya. Diisi server dari alamatnya, jadi tidak ikut dikirim. */\n  ${parent.key}: ${tsId(parent.idType)};\n` : ""}${block(fields.map((field) => `${field.name}: ${getTsType(field)};`), 2)}
 ${fields
   .filter((field) => typeOf(field).extraTs)
   .map((field) => `  /** Dikirim server bersama \`${field.name}\`, untuk ditampilkan. */\n  ${typeOf(field).extraTs(field)}\n`)
   .join("")}  created_at: string;
 }
 
-export type Create${Singular}Payload = Omit<${Singular}, ${["id", "created_at", ...fields.map((field) => typeOf(field).extraKey?.(field)).filter(Boolean)]
+export type Create${Singular}Payload = Omit<${Singular}, ${["id", "created_at", ...(parent ? [parent.key] : []), ...fields.map((field) => typeOf(field).extraKey?.(field)).filter(Boolean)]
   .map((name) => `"${name}"`)
   .join(" | ")}>;
 
 export type Update${Singular}Payload = Partial<Create${Singular}Payload>;
 `;
 
-const serviceFile = ({ Singular, camelSingular, singular, plural }) => `import type { Create${Singular}Payload, ${Singular}, Update${Singular}Payload } from "@/types/${singular}.types";
+const serviceFile = ({ Singular, camelSingular, singular, plural, parent }) => `import type { Create${Singular}Payload, ${Singular}, Update${Singular}Payload } from "@/types/${singular}.types";
 import { createCrudService } from "./crud.service";
 
-export const ${camelSingular}Service = createCrudService<${Singular}, Create${Singular}Payload, Update${Singular}Payload>("/cms/${plural}");
+${
+  parent
+    ? `/** Data milik satu ${parent.label.toLowerCase()}. */
+export const ${camelSingular}Service = (${parent.camelSingular}Id: string) =>
+  createCrudService<${Singular}, Create${Singular}Payload, Update${Singular}Payload>(\`/cms/${parent.plural}/\${${parent.camelSingular}Id}/${plural}\`);`
+    : `export const ${camelSingular}Service = createCrudService<${Singular}, Create${Singular}Payload, Update${Singular}Payload>("/cms/${plural}");`
+}
 `;
 
-const hooksFile = ({ Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel }) => `import { createCrudHooks } from "@/hooks/api/createCrudHooks";
+const hooksFile = ({ Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, parent, isClientTable }) => `import { ${parent ? "createNestedCrudHooks" : "createCrudHooks"} } from "@/hooks/api/${parent ? "createNestedCrudHooks" : "createCrudHooks"}";
 import { ${camelSingular}Service } from "@/services/${singular}.service";
 
-export const {
+${parent ? `/** Semua hook menerima id ${parent.label.toLowerCase()} lebih dulu, mis. \`use${Plural}(${parent.camelSingular}Id${isClientTable ? "" : ", params"})\`. */\n` : ""}export const {
   keys: ${camelSingular}Keys,
-  useList: use${Plural},
+  ${isClientTable ? "useAll" : "useList"}: use${Plural},
   useDetail: use${Singular}Detail,
   useCreate: useCreate${Singular},
   useUpdate: useUpdate${Singular},
   useRemove: useDelete${Plural},
-} = createCrudHooks({
+} = ${parent ? "createNestedCrudHooks" : "createCrudHooks"}({
   key: "${plural}",
   label: ["${singularLabel}", "${pluralLabel.toLowerCase()}"],
   service: ${camelSingular}Service,
@@ -104,7 +126,7 @@ const getSample = (field, index, context) =>
   index === 0 ? `\`${context.singularLabel} \${number}\`` : typeOf(field).sample(field, context);
 
 const mockFile = (context) => {
-  const { Singular, singular, plural, singularLabel, fields, mock } = context;
+  const { Singular, singular, plural, singularLabel, fields, mock, idType, parent } = context;
   const selects = withOptions(fields);
   const searchable = fields.filter((field) => typeOf(field).isSearchable);
   const relations = fields.filter((field) => typeOf(field).resolve);
@@ -115,6 +137,8 @@ const mockFile = (context) => {
     [Singular, `@/types/${singular}.types`, "type"],
     ["createMockCrud", "./createMockCrud", "named"],
     ...getFieldImports(fields, "mock"),
+    ...uuidImport(idType),
+    ...uuidImport(parent?.idType),
   ])}
 
 ${selects
@@ -124,19 +148,19 @@ ${selects
   )
   .join("")}${selects.length ? "\n" : ""}/** Data karangan untuk development. */
 const create${Singular}Samples = (): ${Singular}[] =>
-  Array.from({ length: 24 }, (_, index) => {
+  Array.from({ length: ${parent ? 30 : 24} }, (_, index) => {
     const number = index + 1;
 
     return {
-      id: number,
-${block(fields.map((field, index) => `${field.name}: ${getSample(field, index, context)},`), 6)}
+      ${idType === "uuid" ? `id: ${sampleId(idType, "number")}` : "id: number"},
+${parent ? `      // 24 data pertama milik ${parent.label.toLowerCase()} pertama, sisanya milik yang kedua\n      ${parent.key}: ${sampleId(parent.idType, "number <= 24 ? 1 : 2")},\n` : ""}${block(fields.map((field, index) => `${field.name}: ${getSample(field, index, context)},`), 6)}
       created_at: \`2026-\${String((index % 12) + 1).padStart(2, "0")}-10T03:00:00.000Z\`,
     };
   });
 
 export const ${mock} = createMockCrud<${Singular}>({
-  path: "/cms/${plural}",
-  label: "${singularLabel}",
+  path: "/cms/${parent ? `${parent.plural}/:parentId/` : ""}${plural}",
+${parent ? `  parentKey: "${parent.key}",\n` : ""}  label: "${singularLabel}",
   createItems: create${Singular}Samples,
   searchIn: [${quote(searchable)}],
 ${unique.length ? `  unique: [${quote(unique)}],\n` : ""}${
@@ -146,6 +170,26 @@ ${unique.length ? `  unique: [${quote(unique)}],\n` : ""}${
   }});
 `;
 };
+
+const nestedRoutesFile = ({ plural, camelSingular, pagesPath, routes, parent }) => `import { lazyPage } from "../lazyPage";
+
+/** Daftarnya, sebagai tab di halaman detail ${parent.label.toLowerCase()}. */
+export const ${routes.replace(/Routes$/, "TabRoute")} = {
+  path: "${plural}",
+  lazy: lazyPage(() => import("@/${pagesPath}/List")),
+};
+
+/** Halaman lainnya, di luar tab. */
+export const ${routes} = {
+  path: "detail/:id/${plural}",
+  lazy: lazyPage(() => import("@/${pagesPath}")),
+  children: [
+    { path: "create", lazy: lazyPage(() => import("@/${pagesPath}/Create")) },
+    { path: "detail/:${camelSingular}Id", lazy: lazyPage(() => import("@/${pagesPath}/Detail")) },
+    { path: "update/:${camelSingular}Id", lazy: lazyPage(() => import("@/${pagesPath}/Update")) },
+  ],
+};
+`;
 
 const routesFile = ({ plural, pagesPath, routes }) => `import { redirect } from "react-router-dom";
 
@@ -165,6 +209,68 @@ export const ${routes} = {
 `;
 
 // ─── Halaman ──────────────────────────────────────────────────────────────────
+
+/** Layout halaman detail induk, dengan satu tab pertama untuk halaman detailnya sendiri. */
+export const detailLayoutFile = ({ Singular, camelSingular, plural, label, titleKey }) => `import { Outlet, useParams } from "react-router-dom";
+
+import CrudDetailTabs, { type CrudDetailTab } from "@/components/fragments/Crud/CrudDetailTabs";
+import CrudLoader from "@/components/fragments/Crud/CrudLoader";
+import { use${Singular}Detail } from "@/hooks/api/${plural}";
+
+const TABS: CrudDetailTab[] = [
+  { label: "Overview", path: "" },
+  // make:module menambahkan tab di atas baris ini
+];
+
+/** Isi tab tidak dimuat jika datanya tidak ditemukan. */
+const Cms${Singular}DetailLayout = () => {
+  const { id = "" } = useParams();
+
+  return (
+    <CrudLoader query={use${Singular}Detail(id)} label="${label}">
+      {(${camelSingular}) => (
+        <>
+          <CrudDetailTabs title={${camelSingular}.${titleKey}} tabs={TABS} />
+          <Outlet />
+        </>
+      )}
+    </CrudLoader>
+  );
+};
+
+export default Cms${Singular}DetailLayout;
+`;
+
+const nestedLayoutPage = ({ Plural, pluralLabel, parent }) => `import { ArrowLeft } from "lucide-react";
+import { Link, Outlet, useParams } from "react-router-dom";
+
+import CrudLoader from "@/components/fragments/Crud/CrudLoader";
+import { use${parent.Singular}Detail } from "@/hooks/api/${parent.plural}";
+
+/** Halaman di luar tab, dengan tautan kembali ke daftarnya. */
+const Cms${parent.Singular}${Plural} = () => {
+  const { id = "" } = useParams();
+
+  return (
+    <CrudLoader query={use${parent.Singular}Detail(id)} label="${parent.label}">
+      {(${parent.camelSingular}) => (
+        <>
+          <Link
+            to="."
+            className="mb-4 inline-flex items-center gap-2 text-sm text-gray-600 hover:underline dark:text-gray-400"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {${parent.camelSingular}.${parent.titleKey}} / ${pluralLabel}
+          </Link>
+          <Outlet />
+        </>
+      )}
+    </CrudLoader>
+  );
+};
+
+export default Cms${parent.Singular}${Plural};
+`;
 
 const layoutPage = ({ Plural }) => `import { Outlet } from "react-router-dom";
 
@@ -194,26 +300,30 @@ export const getOptionLabel = (options: { label: string; value: string }[], valu
 `;
 };
 
-const getColumn = (field, { camelSingular, plural }, index) =>
-  index === 0
+const getColumn = (field, context, index) => {
+  const { camelSingular } = context;
+  const path = `${fromList(context)}detail/`;
+
+  return index === 0
     ? `${field.name}: {
   header: "${field.label}",
   cell: ({ row: { original: ${camelSingular} } }) => (
-    <Link to={\`/${plural}/detail/\${${camelSingular}.id}\`} className="font-medium hover:text-digital-blue-500 hover:underline">
+    <Link to={\`${path}\${${camelSingular}.id}\`} className="font-medium hover:text-digital-blue-500 hover:underline">
       {${camelSingular}.${field.name}}
     </Link>
   ),
 },`
     : typeOf(field).column(field, camelSingular);
+};
 
 const listPage = (context) => {
-  const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields } = context;
+  const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields, idType, parent, isClientTable } = context;
   const searchable = fields.filter((field) => typeOf(field).isSearchable).map(({ label }) => label.toLowerCase());
 
   return `${renderImports([
     ["useState", "react", "named"],
     ...["Edit", "Plus", "Trash"].map((name) => [name, "lucide-react", "named"]),
-    ...["Link", "useNavigate"].map((name) => [name, "react-router-dom", "named"]),
+    ...["Link", "useNavigate", ...(parent ? ["useParams"] : [])].map((name) => [name, "react-router-dom", "named"]),
     ["CrudDeleteDialog", "@/components/fragments/Crud/CrudDeleteDialog"],
     ["BaseButton", "@/components/shared/atoms/BaseButton"],
     ["UIContentCard", "@/components/shared/molecules/UIContentCard"],
@@ -222,15 +332,14 @@ const listPage = (context) => {
     ["usePageTitle", "@/hooks/shared/usePageTitle", "named"],
     ["usePermissions", "@/hooks/shared/usePermissions", "named"],
     ["createColumns", "@/types/createColumns", "named"],
-    ...["BulkAction", "RowAction", "ServerSideParams", "TableFilter"].map((name) => [name, "@/types/datatable.types", "type"]),
+    ...["BulkAction", "RowAction", !isClientTable && "ServerSideParams", "TableFilter"].filter(Boolean).map((name) => [name, "@/types/datatable.types", "type"]),
     [Singular, `@/types/${singular}.types`, "type"],
     ["formatDate", "@/utils/date.utils", "named"],
     ...getFieldImports(fields.slice(1), "list", "../options"),
   ])}
 
 const columns = createColumns<${Singular}>({
-  id: { header: "ID", size: 44 },
-${block(fields.map((field, index) => getColumn(field, context, index)), 2)}
+${idType === "uuid" ? "" : `  id: { header: "ID", size: 44 },\n`}${block(fields.map((field, index) => getColumn(field, context, index)), 2)}
   created_at: { header: "Created", size: 110, format: (value) => formatDate(value) },
 });
 
@@ -241,14 +350,19 @@ ${block([...fields.map((field) => typeOf(field).filter(field)), '{ key: "created
 const Cms${Plural}List = () => {
   usePageTitle("${pluralLabel}");
 
-  const navigate = useNavigate();
+${readParentId(context)}  const navigate = useNavigate();
   const { can } = usePermissions();
   const [deletion, setDeletion] = useState<{ items: ${Singular}[]; onDeleted?: () => void }>({ items: [] });
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-  const [params, setParams] = useState<ServerSideParams>({ page: 1, pageSize: 10, search: "", sorting: [] });
+${
+    isClientTable
+      ? `
+  const { data, error, isLoading, refetch } = use${Plural}(${parentArg(context)});`
+      : `  const [params, setParams] = useState<ServerSideParams>({ page: 1, pageSize: 10, search: "", sorting: [] });
 
-  const { data, error, isFetching, refetch } = use${Plural}(params);
-  const deleteMutation = useDelete${Plural}();
+  const { data, error, isFetching, refetch } = use${Plural}(${parent ? `${parentId(context)}, ` : ""}params);`
+  }
+  const deleteMutation = useDelete${Plural}(${parentArg(context)});
 
   const askToDelete = (items: ${Singular}[], onDeleted?: () => void) => {
     setDeletion({ items, onDeleted });
@@ -261,7 +375,7 @@ const Cms${Plural}List = () => {
       icon: <Edit className="h-3.5 w-3.5" />,
       colorPalette: "yellow",
       isHidden: () => !can("${plural}.update"),
-      onClick: ({ id }) => navigate(\`/${plural}/update/\${id}\`),
+      onClick: ({ id }) => navigate(\`${fromList(context)}update/\${id}\`),
     },
     {
       label: "Delete",
@@ -279,17 +393,20 @@ const Cms${Plural}List = () => {
   return (
     <UIContentCard>
       <AppDataTable<${Singular}>
-        data={data?.data.data ?? []}
+${
+    isClientTable
+      ? `        data={data}
+        loading={isLoading}`
+      : `        data={data?.data.data ?? []}
         totalRows={data?.data.meta.total ?? 0}
-        loading={isFetching}
+        loading={isFetching}`
+  }
         error={error}
         onRetry={() => void refetch()}
         columns={columns}
         rowKey="id"
-        serverSide
-        onParamsChange={setParams}
-        searchable
-        searchPlaceholder="Search ${searchable.join(" or ")}..."
+${isClientTable ? "" : "        serverSide\n        onParamsChange={setParams}\n"}        searchable
+        searchPlaceholder="Search${isClientTable ? "" : ` ${searchable.join(" or ")}`}..."
         filters={filters}
         sortable
         pagination
@@ -303,7 +420,7 @@ const Cms${Plural}List = () => {
         highlightOnHover
         rightToolbarContent={
           can("${plural}.create") && (
-            <BaseButton colorPalette="primary" leftIcon={<Plus />} onClick={() => navigate("/${plural}/create")}>
+            <BaseButton colorPalette="primary" leftIcon={<Plus />} onClick={() => navigate("${fromList(context)}create")}>
               Add ${singularLabel.toLowerCase()}
             </BaseButton>
           )
@@ -327,7 +444,10 @@ export default Cms${Plural}List;
 `;
 };
 
-const createPage = ({ Singular, Plural, plural, singularLabel }) => `import { useNavigate } from "react-router-dom";
+const createPage = (context) => {
+  const { Singular, Plural, plural, singularLabel, parent } = context;
+
+  return `import { useNavigate${parent ? ", useParams" : ""} } from "react-router-dom";
 
 import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import { useCreate${Singular} } from "@/hooks/api/${plural}";
@@ -337,9 +457,9 @@ import ${Singular}Form from "../components/${Singular}Form";
 const Cms${Plural}Create = () => {
   usePageTitle("Add ${singularLabel}");
 
-  const navigate = useNavigate();
-  const { mutate, isPending } = useCreate${Singular}();
-  const goToList = () => navigate("/${plural}/list");
+${readParentId(context)}  const navigate = useNavigate();
+  const { mutate, isPending } = useCreate${Singular}(${parentArg(context)});
+  const goToList = () => navigate("${listPath(context)}");
 
   return (
     <UIContentCard>
@@ -355,8 +475,12 @@ const Cms${Plural}Create = () => {
 
 export default Cms${Plural}Create;
 `;
+};
 
-const updatePage = ({ Singular, Plural, camelSingular, plural, singularLabel }) => `import { useNavigate, useParams } from "react-router-dom";
+const updatePage = (context) => {
+  const { Singular, Plural, camelSingular, plural, singularLabel, parent } = context;
+
+  return `import { useNavigate, useParams } from "react-router-dom";
 
 import CrudLoader from "@/components/fragments/Crud/CrudLoader";
 import UIContentCard from "@/components/shared/molecules/UIContentCard";
@@ -367,11 +491,11 @@ import ${Singular}Form from "../components/${Singular}Form";
 const Cms${Plural}Update = () => {
   usePageTitle("Edit ${singularLabel}");
 
-  const { id = "" } = useParams();
+  const { ${parent ? `id: ${parentId(context)} = "", ${camelSingular}Id: ` : ""}id = "" } = useParams();
   const navigate = useNavigate();
-  const query = use${Singular}Detail(id);
-  const { mutate, isPending } = useUpdate${Singular}();
-  const goToList = () => navigate("/${plural}/list");
+  const query = use${Singular}Detail(${parent ? `${parentId(context)}, ` : ""}id);
+  const { mutate, isPending } = useUpdate${Singular}(${parentArg(context)});
+  const goToList = () => navigate("${listPath(context)}");
 
   return (
     <CrudLoader query={query} label="${singularLabel}">
@@ -392,6 +516,7 @@ const Cms${Plural}Update = () => {
 
 export default Cms${Plural}Update;
 `;
+};
 
 const getDetail = (field, camelSingular) => {
   const { detail, isWide } = typeOf(field);
@@ -402,7 +527,10 @@ const getDetail = (field, camelSingular) => {
     : `${open}{${content}}</CrudDetailItem>`;
 };
 
-const detailPage = ({ Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields }) => `${renderImports([
+const detailPage = (context) => {
+  const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields, parent } = context;
+
+  return `${renderImports([
   ["useState", "react", "named"],
   ...["Edit", "Trash"].map((name) => [name, "lucide-react", "named"]),
   ...["useNavigate", "useParams"].map((name) => [name, "react-router-dom", "named"]),
@@ -418,9 +546,9 @@ const detailPage = ({ Singular, Plural, camelSingular, singular, plural, singula
 ])}
 
 const ${Singular}Detail = ({ ${camelSingular} }: { ${camelSingular}: ${Singular} }) => {
-  const navigate = useNavigate();
+${readParentId(context)}  const navigate = useNavigate();
   const { can } = usePermissions();
-  const deleteMutation = useDelete${Plural}();
+  const deleteMutation = useDelete${Plural}(${parentArg(context)});
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   return (
@@ -433,7 +561,7 @@ const ${Singular}Detail = ({ ${camelSingular} }: { ${camelSingular}: ${Singular}
             <BaseButton
               variant="outline"
               leftIcon={<Edit />}
-              onClick={() => navigate(\`/${plural}/update/\${${camelSingular}.id}\`)}
+              onClick={() => navigate(\`${fromPage(context)}update/\${${camelSingular}.id}\`)}
             >
               Edit
             </BaseButton>
@@ -457,7 +585,7 @@ ${block([...fields.slice(1).map((field) => getDetail(field, camelSingular)), `<C
         mutation={deleteMutation}
         open={isDeleteOpen}
         onOpenChange={setIsDeleteOpen}
-        onDeleted={() => navigate("/${plural}/list", { replace: true })}
+        onDeleted={() => navigate("${listPath(context)}", { replace: true })}
       />
     </UIContentCard>
   );
@@ -466,10 +594,10 @@ ${block([...fields.slice(1).map((field) => getDetail(field, camelSingular)), `<C
 const Cms${Plural}Detail = () => {
   usePageTitle("${singularLabel} Detail");
 
-  const { id = "" } = useParams();
+  const { ${parent ? `id: ${parentId(context)} = "", ${camelSingular}Id: ` : ""}id = "" } = useParams();
 
   return (
-    <CrudLoader query={use${Singular}Detail(id)} label="${singularLabel}">
+    <CrudLoader query={use${Singular}Detail(${parent ? `${parentId(context)}, ` : ""}id)} label="${singularLabel}">
       {(${camelSingular}) => <${Singular}Detail ${camelSingular}={${camelSingular}} />}
     </CrudLoader>
   );
@@ -477,6 +605,7 @@ const Cms${Plural}Detail = () => {
 
 export default Cms${Plural}Detail;
 `;
+};
 
 // ─── Form ─────────────────────────────────────────────────────────────────────
 
@@ -598,7 +727,13 @@ const getFill = (field, context, value) => {
 };
 
 const testFile = (context) => {
-  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, routes, mock, pagesPath } = context;
+  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, mock, pagesPath, idType, parent } = context;
+  const routes = parent ? parent.routes : context.routes;
+  // Data contoh nomor 1 sampai 24 milik induk pertama
+  const base = parent ? `/${parent.plural}/detail/${idText(parent.idType, 1)}/${plural}` : `/${plural}`;
+  const list = parent ? base : `${base}/list`;
+  const page = (name, number) => `${base}/${name}/${idText(idType, number)}`;
+  const isSecond = `id === ${idValue(idType, 2)}`;
   const [title] = fields;
   const required = fields.filter((field) => !field.isOptional && !typeOf(field).isPrefilled);
   const fill = (name) =>
@@ -610,6 +745,8 @@ const testFile = (context) => {
   );
   const sample = (number) => `${singularLabel} ${number}`;
   const lower = singularLabel.toLowerCase();
+  // Form modul anak baru muncul setelah induknya dimuat
+  const waitForForm = parent ? `  await screen.findByRole("button", { name: "Create ${lower}" });\n` : "";
 
   return `${renderImports([
     ["QueryClientProvider", "@tanstack/react-query", "named"],
@@ -624,8 +761,8 @@ const testFile = (context) => {
     ["startMockApi", "@/mocks", "named"],
     ["MOCK_ACCOUNTS", "@/mocks/accounts", "named"],
     [mock, `@/mocks/${plural}`, "named"],
-    [routes, `@/routes/private/${plural}.routes`, "named"],
-    [`${camelSingular}Service`, `@/services/${singular}.service`, "named"],
+    [routes, `@/routes/private/${parent ? parent.plural : plural}.routes`, "named"],
+    parent ? ["api", "@/services/api", "named"] : [`${camelSingular}Service`, `@/services/${singular}.service`, "named"],
     ["useAuthStore", "@/stores/authStore", "named"],
     ...["renderWithProviders", "waitForRouter"].map((name) => [name, "@/test/test-utils", "named"]),
     ...testImports,
@@ -668,7 +805,7 @@ beforeEach(() => {
 });
 
 it("lists and searches ${pluralLabel.toLowerCase()}", async () => {
-  await open("/${plural}/list");
+  await open("${list}");
   await findRow("${sample(1)}");
 
   await userEvent.type(screen.getByPlaceholderText(/^Search/), "${sample(24)}");
@@ -678,20 +815,20 @@ it("lists and searches ${pluralLabel.toLowerCase()}", async () => {
 });
 
 it("creates a ${lower} and returns to the list", async () => {
-  const router = await open("/${plural}/create");
-
+  const router = await open("${base}/create");
+${waitForForm}
 ${fill(`New ${lower}`)}
   await userEvent.click(screen.getByRole("button", { name: "Create ${lower}" }));
 
   expect(await screen.findByText("${singularLabel} created")).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe("/${plural}/list");
+  expect(router.state.location.pathname).toBe("${list}");
   expect(await findRow("New ${lower}")).toBeInTheDocument();
 });
 
 it("explains what is missing before sending anything", async () => {
-  const create = vi.spyOn(${camelSingular}Service, "create");
-  await open("/${plural}/create");
-
+  const create = vi.spyOn(${parent ? "api" : `${camelSingular}Service`}, "${parent ? "post" : "create"}");
+  await open("${base}/create");
+${waitForForm}
   await userEvent.click(screen.getByRole("button", { name: "Create ${lower}" }));
 
   expect(await screen.findByText("${title.label} is required")).toBeInTheDocument();
@@ -705,7 +842,7 @@ ${
   title.isUnique
     ? `
 it("shows a server validation message on its field", async () => {
-  await open("/${plural}/update/2");
+  await open("${page("update", 2)}");
   const field = await screen.findByLabelText("${title.label}*");
 
   await userEvent.clear(field);
@@ -719,20 +856,20 @@ it("shows a server validation message on its field", async () => {
     : ""
 }
 it("fills in the current data and keeps what was not changed", async () => {
-  const before = ${mock}.getItems().find(({ id }) => id === 2)!;
-  const router = await open("/${plural}/update/2");
+  const before = ${mock}.getItems().find(({ id }) => ${isSecond})!;
+  const router = await open("${page("update", 2)}");
   const field = await screen.findByLabelText("${title.label}*");
   expect(field).toHaveValue("${sample(2)}");
 
   await userEvent.type(field, " edited");
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/${plural}/list"));
-  expect(${mock}.getItems().find(({ id }) => id === 2)).toEqual({ ...before, ${title.name}: "${sample(2)} edited" });
+  await waitFor(() => expect(router.state.location.pathname).toBe("${list}"));
+  expect(${mock}.getItems().find(({ id }) => ${isSecond})).toEqual({ ...before, ${title.name}: "${sample(2)} edited" });
 });
 
 it("asks first before deleting, and keeps the ${lower} when cancelled", async () => {
-  await open("/${plural}/list");
+  await open("${list}");
 
   await userEvent.click(within(await findRow("${sample(1)}")).getByRole("button", { name: "Delete" }));
   await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
@@ -745,7 +882,7 @@ it("asks first before deleting, and keeps the ${lower} when cancelled", async ()
 });
 
 it("deletes several ${pluralLabel.toLowerCase()} at once", async () => {
-  await open("/${plural}/list");
+  await open("${list}");
   await userEvent.click(within(await findRow("${sample(1)}")).getByRole("checkbox"));
   await userEvent.click(within(await findRow("${sample(2)}")).getByRole("checkbox"));
   await userEvent.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
@@ -754,23 +891,23 @@ it("deletes several ${pluralLabel.toLowerCase()} at once", async () => {
   await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 
   expect(await screen.findByText("2 ${pluralLabel.toLowerCase()} deleted")).toBeInTheDocument();
-  expect(getNames()).toHaveLength(22);
+  expect(getNames()).toHaveLength(${parent ? 28 : 22});
 });
 
 it("shows the detail, and returns to the list after deleting it", async () => {
-  const router = await open("/${plural}/detail/3");
+  const router = await open("${page("detail", 3)}");
   expect(await screen.findByRole("heading", { name: "${sample(3)}" })).toBeInTheDocument();
 
   await userEvent.click(screen.getByRole("button", { name: "Delete" }));
   await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }));
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/${plural}/list"));
+  await waitFor(() => expect(router.state.location.pathname).toBe("${list}"));
   expect(getNames()).not.toContain("${sample(3)}");
 });
 
 it("only shows the buttons the user may use", async () => {
-  useAuthStore.getState().setUser({ ...MOCK_ACCOUNTS[0]!, role: "viewer", permissions: ["${plural}.view"] });
-  await open("/${plural}/list");
+  useAuthStore.getState().setUser({ ...MOCK_ACCOUNTS[0]!, role: "viewer", permissions: [${parent ? `"${parent.plural}.view", ` : ""}"${plural}.view"] });
+  await open("${list}");
 
   await findRow("${sample(1)}");
   expect(screen.queryByRole("button", { name: "Add ${lower}" })).not.toBeInTheDocument();
@@ -780,16 +917,36 @@ it("only shows the buttons the user may use", async () => {
 });
 
 it("says so when the ${lower} does not exist", async () => {
-  await open("/${plural}/detail/9999");
+  await open("${page("detail", 9999)}");
 
   expect(await screen.findByText("${singularLabel} not found")).toBeInTheDocument();
 });
-`;
+${
+  parent
+    ? `
+it("only shows the ${pluralLabel.toLowerCase()} of the open ${parent.label.toLowerCase()}, next to its other tabs", async () => {
+  await open("/${parent.plural}/detail/${idText(parent.idType, 2)}/${plural}");
+  await findRow("${sample(25)}");
+
+  expect(screen.queryByRole("link", { name: "${sample(1)}" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "${pluralLabel}" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/${parent.plural}/detail/${idText(parent.idType, 2)}");
+});
+
+it("does not load anything when the ${parent.label.toLowerCase()} does not exist", async () => {
+  await open("/${parent.plural}/detail/${idText(parent.idType, 9999)}/${plural}");
+
+  expect(await screen.findByText("${parent.label} not found")).toBeInTheDocument();
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
+});
+`
+    : ""
+}`;
 };
 
 /** Semua file modul: `{ [path]: isi }`. */
 export const getTemplates = (context) => {
-  const { Singular, plural, singular, fields, routeFile, pagesPath } = context;
+  const { Singular, plural, singular, fields, routeFile, pagesPath, parent } = context;
   const pages = `src/${pagesPath}`;
 
   return {
@@ -797,8 +954,8 @@ export const getTemplates = (context) => {
     [`src/services/${singular}.service.ts`]: serviceFile(context),
     [`src/hooks/api/${plural}/index.ts`]: hooksFile(context),
     [`src/mocks/${plural}.ts`]: mockFile(context),
-    [routeFile]: routesFile(context),
-    [`${pages}/index.tsx`]: layoutPage(context),
+    [routeFile]: parent ? nestedRoutesFile(context) : routesFile(context),
+    [`${pages}/index.tsx`]: parent ? nestedLayoutPage(context) : layoutPage(context),
     ...(withOptions(fields).length > 0 && { [`${pages}/options.ts`]: valuesFile(context) }),
     [`${pages}/List/index.tsx`]: listPage(context),
     [`${pages}/Create/index.tsx`]: createPage(context),

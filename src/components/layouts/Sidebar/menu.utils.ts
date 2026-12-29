@@ -16,7 +16,7 @@ export interface MenuPage {
 /** Menu yang boleh dilihat user ini di semua tingkat. Induk tanpa isi ikut dibuang. */
 export const getVisibleItems = <T extends NavChild>(items: T[], access: Access): T[] =>
   items
-    .filter((item) => canSeeMenu(item, access))
+    .filter((item) => !item.isHidden && canSeeMenu(item, access))
     .map((item) =>
       item.children ? { ...item, children: getVisibleItems(item.children, access) } : item
     )

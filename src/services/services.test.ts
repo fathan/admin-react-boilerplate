@@ -1,5 +1,5 @@
 import type { InternalAxiosRequestConfig } from "axios";
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api } from "./api";
 import { createCrudService } from "./crud.service";
@@ -30,6 +30,17 @@ afterAll(() => {
 
 describe("createCrudService", () => {
   const posts = createCrudService<{ id: number }, { title: string }>("/cms/posts");
+
+  it("collects every page when all rows are needed", async () => {
+    const get = vi.spyOn(api, "get").mockImplementation((_, config) => {
+      const { page } = config?.params as { page: number };
+      return Promise.resolve({ data: { data: { data: [{ id: page }], meta: { last_page: 3 } } } });
+    });
+
+    expect(await posts.all()).toEqual([{ id: 1 }, { id: 2 }, { id: 3 }]);
+    expect(get).toHaveBeenCalledTimes(3);
+    get.mockRestore();
+  });
 
   it("calls the matching endpoint and returns the response body", async () => {
     expect(await posts.list({ page: 2, per_page: 10 })).toEqual(reply);

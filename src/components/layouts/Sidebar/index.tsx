@@ -22,6 +22,11 @@ export interface NavChild {
   /** Batasi menurut role. Untuk halaman yang tidak punya izin sendiri. */
   roles?: Role[];
   children?: NavChild[];
+  /**
+   * Tidak tampil di sidebar dan pencarian, tetapi izinnya tetap berlaku untuk halamannya. Untuk halaman yang dibuka
+   * dari tempat lain, mis. dari tab. `path`-nya boleh berisi parameter: `/projects/detail/:id/tasks`.
+   */
+  isHidden?: boolean;
 }
 
 /** Menu utama, selalu punya ikon. */

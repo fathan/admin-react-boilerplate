@@ -4,7 +4,7 @@ import AppSelect2, { type Select2Fetcher, type Select2Option } from "@/component
 import { api } from "@/services/api";
 import type { ApiResponse, PaginatedData } from "@/types/api.types";
 
-interface CrudRelationSelectProps {
+interface CrudRelationSelectProps<Id extends number | string> {
   name: string;
   label: string;
   /** Endpoint daftar modul lain, mis. `"/cms/categories"`. */
@@ -12,8 +12,8 @@ interface CrudRelationSelectProps {
   /** Field yang ditampilkan sebagai nama. Default: `"name"`. */
   labelKey?: string;
   /** Id data yang dipilih. */
-  value: number | null;
-  onChange: (id: number | null) => void;
+  value: Id | null;
+  onChange: (id: Id | null) => void;
   /** Nama data yang sudah tersimpan, supaya tidak perlu diambil lagi. */
   selectedLabel?: string;
   error?: string;
@@ -21,7 +21,7 @@ interface CrudRelationSelectProps {
 }
 
 /** Pilih satu data dari modul lain, dengan pencarian ke server dan dimuat per halaman. */
-const CrudRelationSelect = ({
+const CrudRelationSelect = <Id extends number | string>({
   name,
   label,
   endpoint,
@@ -31,12 +31,12 @@ const CrudRelationSelect = ({
   selectedLabel,
   error,
   isRequired,
-}: CrudRelationSelectProps) => {
+}: CrudRelationSelectProps<Id>) => {
   // Disimpan sendiri, karena daftar pilihannya berganti saat pengguna mencari
   const [chosen, setChosen] = useState<Select2Option | null>(null);
 
   const fetcher: Select2Fetcher = async ({ search, page, pageSize }) => {
-    const { data } = await api.get<ApiResponse<PaginatedData<{ id: number } & Record<string, unknown>>>>(endpoint, {
+    const { data } = await api.get<ApiResponse<PaginatedData<{ id: Id } & Record<string, unknown>>>>(endpoint, {
       params: { search: search.trim() || undefined, page, per_page: pageSize },
     });
     const { data: items, meta } = data.data;
@@ -64,7 +64,7 @@ const CrudRelationSelect = ({
       onChange={(option) => {
         const next = Array.isArray(option) ? null : option;
         setChosen(next);
-        onChange(next ? Number(next.value) : null);
+        onChange(next ? (next.value as Id) : null);
       }}
     />
   );

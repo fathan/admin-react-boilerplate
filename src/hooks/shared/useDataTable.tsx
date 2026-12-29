@@ -19,8 +19,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppDataTableProps, DataTableColumnDef, TableFilterValues } from "@/types/datatable.types";
 import { getFilterFields, matchesFilters } from "@/utils/table-filter.utils";
 
+/** Satu array yang tetap: array baru di setiap render membuat tabel client-side terus kembali ke halaman pertama. */
+const NO_DATA: never[] = [];
+
 export function useDataTable<TData extends object>({
-  data: allData = [],
+  data: allData = NO_DATA,
   columns,
   rowKey,
   searchable,

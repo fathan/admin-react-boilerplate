@@ -1,6 +1,9 @@
 import type { ApiResponse, ListParams, PaginatedData } from "@/types/api.types";
 import { api } from "./api";
 
+/** Jumlah data per permintaan untuk `all`. */
+const ALL_PAGE_SIZE = 100;
+
 /**
  * Buat service CRUD standar untuk satu resource:
  *
@@ -14,6 +17,17 @@ export const createCrudService = <T, Create, Update = Partial<Create>>(path: str
   list: async (params: ListParams) => {
     const { data } = await api.get<ApiResponse<PaginatedData<T>>>(path, { params });
     return data;
+  },
+
+  /** Semua data, untuk tabel yang mencari dan mengurutkan di browser. Diambil halaman demi halaman sampai habis. */
+  all: async () => {
+    const items: T[] = [];
+    for (let page = 1, lastPage = 1; page <= lastPage; page += 1) {
+      const { data } = await api.get<ApiResponse<PaginatedData<T>>>(path, { params: { page, per_page: ALL_PAGE_SIZE } });
+      items.push(...data.data.data);
+      lastPage = data.data.meta.last_page;
+    }
+    return items;
   },
 
   detail: async (id: string) => {

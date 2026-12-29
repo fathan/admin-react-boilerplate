@@ -1,9 +1,10 @@
 import { http } from "msw";
+import { v4 as uuid } from "uuid";
 
 import { API_URL, failure, paginate, success, withSession } from "./helpers";
 
 interface MockCrudOptions<T> {
-  /** Sama dengan path di service, mis. `"/cms/tags"`. */
+  /** Sama dengan path di service, mis. `"/cms/tags"`, atau `"/cms/projects/:parentId/tasks"` jika punya induk. */
   path: string;
   /** Nama data di pesan dari server, mis. `"Tag"`. */
   label: string;
@@ -14,29 +15,37 @@ interface MockCrudOptions<T> {
   unique?: (keyof T & string)[];
   /** Lengkapi data sebelum dikirim, mis. dengan data dari modul lain. */
   resolve?: (item: T) => T;
+  /** Field berisi id induknya, mis. `"project_id"`. Yang dilayani hanya data milik `:parentId` di alamatnya. */
+  parentKey?: keyof T & string;
 }
 
 /**
  * API tiruan untuk satu resource, pasangan dari `createCrudService`. Perubahannya hanya bertahan
  * sampai halaman di-refresh.
  */
-export const createMockCrud = <T extends { id: number; created_at: string }>({
+export const createMockCrud = <T extends { id: number | string; created_at: string }>({
   path,
   label,
   createItems,
   searchIn,
   unique = [],
   resolve = (item) => item,
+  parentKey,
 }: MockCrudOptions<T>) => {
   let items = createItems();
+  const usesUuid = typeof items[0]?.id === "string";
+  const usesParentUuid = !!parentKey && typeof items[0]?.[parentKey] === "string";
   const url = `${API_URL}${path}`;
   /** Modul di `config/permissions.ts` bernama sama dengan bagian akhir path-nya. */
   const module = path.split("/").pop();
 
-  const find = (id: unknown) => items.find((item) => item.id === Number(id));
+  type Params = Record<string, unknown>;
+  const ofParent = ({ parentId }: Params) =>
+    parentKey ? items.filter((item) => String(item[parentKey]) === parentId) : items;
+  const find = (params: Params) => ofParent(params).find((item) => String(item.id) === params["id"]);
   const notFound = () => failure(404, `${label} not found.`);
 
-  const refuseDuplicate = (body: Partial<T>, exceptId?: number) => {
+  const refuseDuplicate = (body: Partial<T>, exceptId?: T["id"]) => {
     const normalize = (value: unknown) => String(value).trim().toLowerCase();
     const field = unique.find(
       (name) =>
@@ -52,8 +61,8 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
   const handlers = [
     http.get(
       url,
-      withSession(({ request }) => {
-        const page = paginate(request, items, searchIn);
+      withSession(({ request, params }) => {
+        const page = paginate(request, ofParent(params), searchIn);
         return success({ ...page, data: page.data.map(resolve) });
       }, [`${module}.view`])
     ),
@@ -61,21 +70,23 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
     http.get(
       `${url}/:id`,
       withSession(({ params }) => {
-        const item = find(params["id"]);
+        const item = find(params);
         return item ? success(resolve(item)) : notFound();
       }, [`${module}.view`])
     ),
 
     http.post(
       url,
-      withSession(async ({ request }) => {
+      withSession(async ({ request, params }) => {
         const body = (await request.json()) as Partial<T>;
         const refusal = refuseDuplicate(body);
         if (refusal) return refusal;
 
         const item = {
           ...body,
-          id: Math.max(0, ...items.map(({ id }) => id)) + 1,
+          ...(parentKey && { [parentKey]: usesParentUuid ? params["parentId"] : Number(params["parentId"]) }),
+          // Bukan crypto.randomUUID, karena itu hanya ada di HTTPS dan localhost
+          id: usesUuid ? uuid() : Math.max(0, ...items.map(({ id }) => Number(id))) + 1,
           created_at: new Date().toISOString(),
         } as T;
         items = [item, ...items];
@@ -86,7 +97,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
     http.put(
       `${url}/:id`,
       withSession(async ({ params, request }) => {
-        const item = find(params["id"]);
+        const item = find(params);
         if (!item) return notFound();
 
         const body = (await request.json()) as Partial<T>;
@@ -102,7 +113,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
     http.delete(
       `${url}/:id`,
       withSession(({ params }) => {
-        const item = find(params["id"]);
+        const item = find(params);
         if (!item) return notFound();
 
         items = items.filter(({ id }) => id !== item.id);

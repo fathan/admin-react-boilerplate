@@ -30,6 +30,11 @@ describe("getActiveMenuPath", () => {
 });
 
 describe("getMenuPages", () => {
+  it("leaves out hidden pages, even for a superadmin", () => {
+    const groups = [{ items: [{ icon: () => null, label: "Tasks", path: "/projects/detail/:id/tasks", isHidden: true }] }];
+    expect(getMenuPages(groups, as("superadmin"))).toEqual([]);
+  });
+
   it("lists only the pages the role may open", () => {
     const viewerPaths = getMenuPages(navGroups, as("viewer")).map((page) => page.path);
 

@@ -72,19 +72,42 @@ const getPagePermission = (menuPermission: Permission | undefined, subPath: stri
 };
 
 /**
+ * Bagian `pathname` yang cocok dengan path menu, atau `undefined`. `:id` cocok dengan isi apa pun. Huruf besar kecil
+ * diabaikan, sama seperti React Router.
+ */
+const matchMenuPath = (path: string, pathname: string): string | undefined => {
+  const expected = path.split("/");
+  const actual = pathname.split("/").slice(0, expected.length);
+  const isMatch =
+    actual.length === expected.length &&
+    expected.every((part, index) =>
+      part.startsWith(":") ? actual[index] !== "" : part.toLowerCase() === actual[index]!.toLowerCase()
+    );
+  return isMatch ? actual.join("/") : undefined;
+};
+
+/**
  * Hak akses halaman mengikuti `permission` dan `roles` pada menu sidebar, termasuk halaman turunannya:
  * `/tags/list` mengikuti menu `/tags`, `/tags/create` juga butuh `tags.create`, dan `/tags/update/7` juga
- * butuh `tags.update`. Halaman yang tidak ada di menu terbuka untuk semua user yang login.
+ * butuh `tags.update`. Halaman yang tidak ada di menu terbuka untuk semua user yang login, jadi halaman tanpa menu
+ * tetap didaftarkan dengan `isHidden`.
+ *
+ * Halaman di dalam data lain, mis. `/projects/detail/:id/tasks`, juga butuh akses ke halaman induknya.
  */
 export const canAccessPath = (navGroups: NavGroup[], pathname: string, access: Access): boolean => {
-  const entries = getPathRules(navGroups.flatMap((group) => group.items));
-
-  const [match] = entries
-    .filter(({ path }) => path && (pathname === path || pathname.startsWith(`${path}/`)))
-    .sort((a, b) => b.path!.length - a.path!.length);
+  const [match] = getPathRules(navGroups.flatMap((group) => group.items))
+    .flatMap((entry) => {
+      const matched = entry.path && matchMenuPath(entry.path, pathname);
+      return entry.path && matched ? [{ ...entry, path: entry.path, matched }] : [];
+    })
+    .sort((a, b) => b.matched.length - a.matched.length);
 
   if (!match) return true;
 
-  const pagePermission = getPagePermission(match.permission, pathname.slice(match.path!.length));
+  const parameterIndex = match.path.split("/").findIndex((part) => part.startsWith(":"));
+  const parentPath = match.matched.split("/").slice(0, parameterIndex + 1).join("/");
+  if (parameterIndex > 0 && parentPath !== match.matched && !canAccessPath(navGroups, parentPath, access)) return false;
+
+  const pagePermission = getPagePermission(match.permission, pathname.slice(match.matched.length).toLowerCase());
   return match.rules.every((rule) => canSeeMenu(rule, access)) && (!pagePermission || access.can(pagePermission));
 };

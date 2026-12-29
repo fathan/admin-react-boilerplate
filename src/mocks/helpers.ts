@@ -88,3 +88,6 @@ export const SAMPLE_IMAGE =
 
 /** Isi contoh untuk `AppEditor`. */
 export const toSampleRichText = (text: string) => JSON.stringify([{ type: "paragraph", children: [{ text }] }]);
+
+/** UUID yang tetap untuk data tiruan nomor sekian, mis. `"00000000-0000-4000-8000-000000000007"`. */
+export const toSampleUuid = (number: number) => `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;

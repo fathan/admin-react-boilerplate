@@ -22,11 +22,13 @@ export const getFilterFields = (filters: TableFilter[]): FilterField[] =>
 /** Filter di browser, untuk tabel yang datanya dimuat sekaligus. */
 export const matchesFilters = (row: object, filters: TableFilter[], values: TableFilterValues) =>
   filters.every((filter) => {
-    const value = String((row as Record<string, unknown>)[filter.key] ?? "");
+    const raw = (row as Record<string, unknown>)[filter.key];
+    const value = String(raw ?? "");
 
     if (filter.type === "select") {
       const selected = values[filter.key];
-      return !selected || value === selected;
+      // Filter Yes/No memakai "1" dan "0", sama seperti yang dikirim ke server
+      return !selected || value === selected || (typeof raw === "boolean" && String(Number(raw)) === selected);
     }
 
     const date = value.slice(0, 10);

@@ -11,7 +11,10 @@ const BREADCRUMB_LABELS: Record<string, string> = {
 // Bagian dari route `detail/:id` dan `update/:id`, tidak punya halaman sendiri.
 const SEGMENTS_WITHOUT_PAGE = ["detail", "update"];
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 const formatSegment = (segment: string) => {
+  if (UUID.test(segment)) return `${segment.slice(0, 8)}...`;
   return (
     BREADCRUMB_LABELS[segment] ||
     segment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())

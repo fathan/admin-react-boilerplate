@@ -14,6 +14,14 @@ const camelOf = (text) => text.replace(/-(\w)/g, (_, letter) => letter.toUpperCa
 /** `category_id` menjadi `category`. */
 export const getRelationName = ({ name }) => name.replace(/_id$/, "");
 
+// ─── Id ───────────────────────────────────────────────────────────────────────
+
+export const tsId = (idType) => (idType === "uuid" ? "string" : "number");
+/** Id data tiruan nomor sekian, sebagai kode. */
+export const sampleId = (idType, number) =>
+  idType === "uuid" ? `toSampleUuid(${number})` : number;
+export const uuidImport = (idType) => (idType === "uuid" ? [["toSampleUuid", "./helpers", "named"]] : []);
+
 // ─── Potongan yang dipakai beberapa tipe ──────────────────────────────────────
 
 const formatted = (format) => (field) => `${field.name}: { header: "${field.label}", format: (value) => ${format(field)} },`;
@@ -655,18 +663,21 @@ vi.mock("@/components/shared/organisms/AppEditor", () => ({
     group: "Pilihan",
     about: "satu data dari modul lain",
     takes: "relation",
-    ts: () => "number",
+    ts: ({ relation }) => tsId(relation.idType),
     /** Data terkait ikut dikirim server, supaya namanya bisa ditampilkan. */
-    extraTs: (field) => `${getRelationName(field)}?: { id: number; ${field.relation.labelKey}: string } | null;`,
+    extraTs: (field) => `${getRelationName(field)}?: { id: ${tsId(field.relation.idType)}; ${field.relation.labelKey}: string } | null;`,
     extraKey: getRelationName,
-    sample: () => "(number % 3) + 1",
+    sample: ({ relation }) => sampleId(relation.idType, "(number % 3) + 1"),
     resolve: (field) =>
       `${getRelationName(field)}: ${camelOf(field.relation.module)}Mock.getItems().find(({ id }) => id === item.${field.name}) ?? null`,
     column: (field, item) =>
       `${field.name}: { header: "${field.label}", format: (_, ${item}) => ${item}.${getRelationName(field)}?.${field.relation.labelKey} ?? "-" },`,
     detail: (value, field, item) => `${item}.${getRelationName(field)}?.${field.relation.labelKey}`,
     empty: "null",
-    rule: numberRule,
+    rule: (field) =>
+      field.relation.idType === "uuid"
+        ? `z.string().nullable()${field.isOptional ? "" : `.refine((value): boolean => value !== null, ${required(field)})`}`
+        : numberRule(field),
     toForm: keep,
     toPayload: notNull,
     hasOwnLabel: true,
@@ -680,7 +691,7 @@ vi.mock("@/components/shared/organisms/AppEditor", () => ({
       )(field),
     imports: {
       form: [CONTROLLER, crud("CrudRelationSelect")],
-      mock: (field) => [[`${camelOf(field.relation.module)}Mock`, `./${field.relation.module}`, "named"]],
+      mock: (field) => [[`${camelOf(field.relation.module)}Mock`, `./${field.relation.module}`, "named"], ...uuidImport(field.relation.idType)],
       test: (field) => [[`${camelOf(field.relation.module)}Mock`, `@/mocks/${field.relation.module}`, "named"]],
     },
     fill: ({ label, relation }) => `await userEvent.click(screen.getByRole("combobox", { name: "${label}" }));

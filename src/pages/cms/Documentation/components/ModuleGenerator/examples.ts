@@ -9,6 +9,9 @@ export const COMMANDS = {
     "npm run make:module galleries title:text:unique body:richtext tag_id:relation:tags photo:image attachment:file:optional channels:multiselect:web/store/partner keywords:tags:optional score:rating approval:signature",
   pickers:
     "npm run make:module trips title:text:unique city:select2:bandung/jakarta/medan/surabaya branches:multiselect2:bandung/medan:optional due_on:datepicker leave_dates:daterange holidays:dates:optional",
+  clientTable: "npm run make:module branches name:text:unique city:text is_active:switch -- --table=client",
+  hidden: "npm run make:module audit-logs title:text -- --no-menu",
+  uuid: "npm run make:module clients name:text:unique -- --id=uuid",
   articles:
     "npm run make:module articles title:text:unique summary:textarea content:textarea status:select:draft/published published_at:date:optional",
   employees:

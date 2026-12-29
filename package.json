@@ -26,6 +26,7 @@
     "build:staging": "npm run typecheck && vite build --mode staging",
     "build:prod": "npm run typecheck && vite build --mode production",
     "make:module": "node scripts/make-module.mjs",
+    "remove:module": "node scripts/remove-module.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "commitlint": "commitlint --edit",

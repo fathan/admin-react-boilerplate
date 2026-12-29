@@ -4,8 +4,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { DEFAULT_ID_TYPE } from "./make-module.config.mjs";
 import { describeTypes, FIELD_TYPES, getRelationName, OPTION_TYPES, UNIQUE_TYPES } from "./make-module.fields.mjs";
-import { getTemplates } from "./make-module.templates.mjs";
+import { detailLayoutFile, getTemplates } from "./make-module.templates.mjs";
 
 const RESERVED_FIELDS = ["id", "created_at"];
 const DEFAULT_FIELDS = ["name:text:unique", "description:textarea:optional", "is_active:switch"];
@@ -37,6 +38,10 @@ ${describeTypes()}
 Pilihan, ditulis di akhir setelah "--":
   -- --group=Sales          simpan halamannya di src/pages/cms/Sales. Alamat dan menunya tidak berubah.
   -- --group=Sales/Retail   kedalamannya bebas.
+  -- --no-menu              tidak tampil di sidebar dan pencarian. Izinnya tetap berlaku.
+  -- --parent=projects      jadikan tab di halaman detail projects. Otomatis tanpa menu.
+  -- --id=uuid              id berupa UUID. Bawaannya ${DEFAULT_ID_TYPE}, diatur di scripts/make-module.config.mjs.
+  -- --table=client         ambil semua data sekaligus, lalu cari, saring, dan urutkan di browser. Bawaannya server.
   -- --overwrite            ganti modul yang sudah ada.
 `;
 
@@ -163,19 +168,31 @@ const checkFolderCase = (root, pagesPath) => {
   }
 };
 
+const ID_TYPES = ["number", "uuid"];
+const TABLE_TYPES = ["server", "client"];
+/** Pilihan yang butuh isi, beserta contohnya. */
+const VALUE_OPTIONS = { group: "Sales", parent: "projects", id: "uuid", table: "client" };
+
 /** Pisahkan nama modul dan field dari pilihannya. */
 export const parseArgs = (argv, env = {}) => {
   const options = argv.filter((arg) => arg.startsWith("-"));
-  if (options.includes("--group") || options.includes("--group=")) {
-    throw new UsageError("Tulis nama grupnya setelah tanda sama dengan, mis. --group=Sales.");
-  }
-  const unknown = options.find((arg) => arg !== "--overwrite" && !arg.startsWith("--group="));
-  if (unknown) throw new UsageError(`Pilihan "${unknown}" tidak dikenal.`);
+  const values = {};
+  options.forEach((option) => {
+    if (["--overwrite", "--no-menu"].includes(option)) return;
+    const [, name, value] = option.match(/^--([a-z]+)(?:=(.*))?$/) ?? [];
+    if (!Object.hasOwn(VALUE_OPTIONS, name ?? "")) throw new UsageError(`Pilihan "${option}" tidak dikenal.`);
+    if (!value) throw new UsageError(`Tulis isinya setelah tanda sama dengan, mis. --${name}=${VALUE_OPTIONS[name]}.`);
+    values[name] = value;
+  });
 
-  // Tanpa "--" di depannya, npm menyimpan pilihan ini sebagai konfigurasi
+  // Tanpa "--" di depannya, npm menyimpan pilihan ini sebagai konfigurasi. `--no-menu` menjadi `menu` yang kosong.
   return {
     args: argv.filter((arg) => !arg.startsWith("-")),
-    group: options.find((arg) => arg.startsWith("--group="))?.slice("--group=".length) ?? env.npm_config_group,
+    group: values.group ?? env.npm_config_group,
+    parent: values.parent ?? env.npm_config_parent,
+    idType: values.id ?? env.npm_config_id,
+    table: values.table ?? env.npm_config_table,
+    isHidden: options.includes("--no-menu") || env.npm_config_menu === "" || env.npm_config_menu === "false",
     isOverwrite: options.includes("--overwrite") || env.npm_config_overwrite === "true",
   };
 };
@@ -209,21 +226,82 @@ const checkRelations = (root, plural, fields) => {
       fail(`modul ${module} belum ada. Buat dulu dengan make:module.`);
     }
 
+    if (/^\s*parentKey: /m.test(mock)) {
+      fail(`modul ${module} berada di dalam modul lain, jadi pilihannya tidak bisa diambil tanpa induknya.`);
+    }
+
     const types = readFileSync(join(root, `src/${typeFile[2]}.ts`), "utf8");
     const itemType = types.match(new RegExp(`interface ${typeFile[1]} \\{([^}]*)`))?.[1] ?? "";
+    relation.idType = /^\s*id: string;/m.test(itemType) ? "uuid" : "number";
     if (!new RegExp(`^\\s*${labelKey}: string;`, "m").test(itemType)) {
       fail(`modul ${module} tidak punya field teks "${labelKey}". Tulis field yang ditampilkan, mis. ${name}:relation:${module}/title.`);
     }
   });
 };
 
+const DETAIL_ROUTE = /^([ \t]*)\{ path: "detail\/:id", lazy: lazyPage\(\(\) => import\("(@\/[\w/-]+)\/Detail"\)\) \},$/m;
+
+/** Kumpulkan yang dibutuhkan dari modul induk, dan pastikan bentuknya masih dikenali. */
+export const readParent = (root, plural) => {
+  const fail = (reason) => {
+    throw new UsageError(`Induk "${plural}": ${reason}`);
+  };
+  const read = (file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8").replace(/\r\n/g, "\n") : "");
+
+  const { camelPlural } = parseName(plural);
+  const routeFile = `src/routes/private/${plural}.routes.tsx`;
+  const route = read(routeFile);
+  const hooks = read(`src/hooks/api/${plural}/index.ts`);
+  const Singular = hooks.match(/useDetail: use(\w+)Detail,/)?.[1];
+  const singular = hooks.match(/@\/services\/([\w-]+)\.service"/)?.[1];
+  const label = hooks.match(/label: \["([^"]+)"/)?.[1];
+  if (/path: "detail\/:id\//.test(route) && /TabRoute = \{/.test(route)) {
+    fail("sudah berada di dalam modul lain. Modul bertingkat hanya satu tingkat; hubungkan dengan field relation.");
+  }
+  if (!route || !Singular || !singular || !label) fail("modulnya belum ada. Buat dulu dengan make:module.");
+
+  const itemType = read(`src/types/${singular}.types.ts`).match(new RegExp(`interface ${Singular} \\{([^}]*)`))?.[1] ?? "";
+  const idType = itemType.match(/^\s*id: (number|string);/m)?.[1];
+  const titleKey = [...itemType.matchAll(/^\s*(\w+): string;/gm)].map(([, name]) => name).find((name) => name !== "id");
+  if (!idType || !titleKey) fail(`isi src/types/${singular}.types.ts tidak dikenali.`);
+
+  const pagesPath = route.match(DETAIL_ROUTE)?.[2] ?? route.match(/import\("(@\/[\w/-]+)\/Detail\/Layout"\)/)?.[1];
+  if (!pagesPath) {
+    fail(`baris route "detail/:id" di ${routeFile} sudah diubah, jadi tab tidak bisa dipasang. Kembalikan ke bentuk aslinya.`);
+  }
+
+  return {
+    plural,
+    Singular,
+    camelSingular: Singular.charAt(0).toLowerCase() + Singular.slice(1),
+    label,
+    titleKey,
+    idType: idType === "string" ? "uuid" : "number",
+    key: `${singular.replace(/-/g, "_")}_id`,
+    pagesPath: pagesPath.slice(2),
+    routeFile,
+    routes: route.match(/export const (\w+)/)?.[1] ?? `${camelPlural}Routes`,
+  };
+};
+
 /** Hitung semua perubahan tanpa menulis apa pun. */
-export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
+export const planModule = (root, nameInput, fieldInputs = [], options = {}) => {
+  const { idType = DEFAULT_ID_TYPE, isHidden = false, table = "server" } = options;
+  if (!ID_TYPES.includes(idType)) throw new UsageError(`Jenis id "${idType}" tidak dikenal. Pakai ${ID_TYPES.join(" atau ")}.`);
+  if (!TABLE_TYPES.includes(table)) throw new UsageError(`Jenis tabel "${table}" tidak dikenal. Pakai ${TABLE_TYPES.join(" atau ")}.`);
+  if (options.parent && options.group) {
+    throw new UsageError("Pilih salah satu: modul dengan --parent selalu disimpan di folder induknya, jadi --group tidak dipakai.");
+  }
   const names = parseName(nameInput);
   const fields = parseFields(fieldInputs);
   checkRelations(root, names.plural, fields);
-  const group = parseGroup(groupInput);
-  const pagesPath = ["pages/cms", group, names.Plural].filter(Boolean).join("/");
+  const parent = options.parent ? readParent(root, options.parent) : undefined;
+  if (parent?.plural === names.plural) throw new UsageError("Modul tidak bisa menjadi induk dirinya sendiri.");
+  const parentClash = parent && fields.find((field) => [field.name, field.relation && getRelationName(field)].includes(parent.key));
+  if (parentClash) throw new UsageError(`Field "${parentClash.name}" tidak perlu ditulis, karena induknya sudah diketahui dari alamatnya.`);
+  const pagesPath = parent
+    ? `${parent.pagesPath}/Detail/tabs/${names.Plural}`
+    : ["pages/cms", parseGroup(options.group), names.Plural].filter(Boolean).join("/");
   const read = (file) => readFileSync(join(root, file), "utf8");
 
   checkFolderCase(root, pagesPath);
@@ -245,6 +323,13 @@ export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
     );
   }
 
+  if (existsSync(join(root, routeFile)) && read(routeFile).includes('/Detail/Layout"')) {
+    throw new UsageError(
+      `Modul ${names.plural} punya modul lain sebagai tab, jadi tidak bisa dibuat ulang: tab-nya akan terlepas dari route.\n` +
+        "Ubah filenya langsung."
+    );
+  }
+
   const edits = {};
   const edit = (file, isRegistered, change) => {
     const source = read(file);
@@ -253,15 +338,50 @@ export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
     if (!isRegistered(text)) edits[file] = change(text).replace(/\n/g, lineBreak);
   };
 
-  const routesIndex = "src/routes/private/index.tsx";
-  edit(
-    routesIndex,
-    (text) => new RegExp(`\\b${routes}\\b`).test(text),
-    (text) => {
-      const imported = insertAtMarker(text, routesIndex, `import { ${routes} } from "./${names.plural}.routes";`);
-      return insertAtMarker(imported, routesIndex, `${routes},`, 1);
+  if (parent) {
+    const tabRoute = routes.replace(/Routes$/, "TabRoute");
+    edit(
+      parent.routeFile,
+      (text) => new RegExp(`\\b${routes}\\b`).test(text),
+      (text) => {
+        // Tab pertama: halaman detail dipindah ke dalam layout, tanpa mengubah halamannya
+        const withLayout = text.replace(
+          DETAIL_ROUTE,
+          (_, space, path) =>
+            `${space}{
+${space}  path: "detail/:id",
+${space}  lazy: lazyPage(() => import("${path}/Detail/Layout")),
+${space}  children: [
+${space}    { index: true, lazy: lazyPage(() => import("${path}/Detail")) },
+${space}    // make:module menambahkan tab di atas baris ini
+${space}  ],
+${space}},
+${space}// make:module menambahkan halaman dari tab di atas baris ini`
+        );
+        const withTab = insertAtMarker(withLayout, parent.routeFile, `${tabRoute},`);
+        const withPages = insertAtMarker(withTab, parent.routeFile, `${routes},`, 1);
+        return withPages.replace(/^import .* from "\.\.\/lazyPage";\n(?:import .* from "\.\/.*\n)*/m, (imports) => `${imports}import { ${routes}, ${tabRoute} } from "./${names.plural}.routes";\n`);
+      }
+    );
+
+    const layout = `src/${parent.pagesPath}/Detail/Layout.tsx`;
+    const tab = `{ label: "${names.pluralLabel}", path: "${names.plural}", permission: "${names.plural}.view" },`;
+    if (existsSync(join(root, layout))) {
+      edit(layout, (text) => text.includes(`path: "${names.plural}"`), (text) => insertAtMarker(text, layout, tab));
+    } else {
+      edits[layout] = insertAtMarker(detailLayoutFile(parent), layout, tab);
     }
-  );
+  } else {
+    const routesIndex = "src/routes/private/index.tsx";
+    edit(
+      routesIndex,
+      (text) => new RegExp(`\\b${routes}\\b`).test(text),
+      (text) => {
+        const imported = insertAtMarker(text, routesIndex, `import { ${routes} } from "./${names.plural}.routes";`);
+        return insertAtMarker(imported, routesIndex, `${routes},`, 1);
+      }
+    );
+  }
 
   const mock = `${names.camelPlural}Mock`;
   const mockHandlers = "src/mocks/handlers.ts";
@@ -275,14 +395,15 @@ export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
   );
 
   const menu = "src/components/layouts/Sidebar/menu.ts";
+  const menuPath = parent ? `/${parent.plural}/detail/:id/${names.plural}` : `/${names.plural}`;
   edit(
     menu,
-    (text) => text.includes(`path: '/${names.plural}'`),
+    (text) => text.includes(`path: '${menuPath}'`),
     (text) =>
       insertAtMarker(
         text,
         menu,
-        `{\n  icon: Folder,\n  label: '${names.pluralLabel}',\n  path: '/${names.plural}',\n  permission: '${names.plural}.view',\n},`
+        `{\n  icon: Folder,\n  label: '${names.pluralLabel}',\n  path: '${menuPath}',\n  permission: '${names.plural}.view',\n${isHidden || parent ? "  isHidden: true,\n" : ""}},`
       )
   );
 
@@ -293,12 +414,12 @@ export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
     (text) => insertAtMarker(text, permissions, `{ key: "${names.plural}", label: "${names.pluralLabel}", actions: CRUD },`)
   );
 
-  const files = getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath });
-  return { names, pagesPath, files, edits, existing: Object.keys(files).filter((file) => existsSync(join(root, file))) };
+  const files = getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client" });
+  return { names, pagesPath, parent, files, edits, existing: Object.keys(files).filter((file) => existsSync(join(root, file))) };
 };
 
 /** File yang isinya belum tersimpan di git, jadi tidak bisa dikembalikan kalau tertimpa. */
-const getUnsavedFiles = (root, files) => {
+export const getUnsavedFiles = (root, files) => {
   try {
     const run = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
     const tracked = run("ls-files", "--", ...files).split("\n");
@@ -309,9 +430,9 @@ const getUnsavedFiles = (root, files) => {
   }
 };
 
-export const makeModule = (root, args, { isOverwrite = false, group } = {}) => {
+export const makeModule = (root, args, { isOverwrite = false, ...options } = {}) => {
   const [name, ...fields] = args;
-  const plan = planModule(root, name, fields, group);
+  const plan = planModule(root, name, fields, options);
 
   if (plan.existing.length) {
     const list = (files) => files.map((file) => `  ${file}`).join("\n");
@@ -347,13 +468,15 @@ const main = () => {
 
   const { args, ...options } = parseArgs(argv, process.env);
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const { names: result, pagesPath, files, edits, existing } = makeModule(root, args, options);
+  const { names: result, pagesPath, parent, files, edits, existing } = makeModule(root, args, options);
 
   Object.keys(files).forEach((file) => console.log(`${existing.includes(file) ? "ganti " : "buat  "} ${file}`));
   Object.keys(edits).forEach((file) => console.log(`daftar ${file}`));
+  const address = parent ? `${parent.plural}/detail/1/${result.plural}` : result.plural;
+  const endpoint = parent ? `/cms/${parent.plural}/:id/${result.plural}` : `/cms/${result.plural}`;
   console.log(`
-Modul ${result.pluralLabel} siap di http://localhost:5175/${result.plural}
-Endpoint: /cms/${result.plural} (ubah di src/services/${result.singular}.service.ts)
+Modul ${result.pluralLabel} siap di http://localhost:5175/${parent?.idType === "uuid" ? address.replace("/1/", "/:id/") : address}
+Endpoint: ${endpoint} (ubah di src/services/${result.singular}.service.ts)
 Test:     npx vitest run src/${pagesPath}`);
 };
 

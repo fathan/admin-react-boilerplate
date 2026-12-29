@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { NavGroup } from "@/components/layouts/Sidebar";
 import { navGroups } from "@/components/layouts/Sidebar/menu";
 import {
   canAccessPath,
@@ -152,4 +153,38 @@ describe("page permissions", () => {
 it("writes role names for people", () => {
   expect(getRoleLabel("superadmin")).toBe("Superadmin");
   expect(getRoleLabel("content-writer")).toBe("Content Writer");
+});
+
+describe("canAccessPath for pages outside the menu", () => {
+  const groups: NavGroup[] = [
+    {
+      items: [
+        { icon: () => null, label: "Projects", path: "/projects", permission: "posts.view" },
+        { icon: () => null, label: "Tasks", path: "/projects/detail/:id/tasks", permission: "tags.view", isHidden: true },
+      ],
+    },
+  ];
+  const can = (...permissions: string[]) => getAccess({ role: "kasir", permissions });
+
+  it("protects hidden pages with their own permission, for every parent", () => {
+    expect(canAccessPath(groups, "/projects/detail/7/tasks", can("posts.view"))).toBe(false);
+    expect(canAccessPath(groups, "/projects/detail/ab-12/tasks", can("posts.view", "tags.view"))).toBe(true);
+    expect(canAccessPath(groups, "/projects/detail/7", can("posts.view"))).toBe(true);
+  });
+
+  it("also needs access to the parent", () => {
+    expect(canAccessPath(groups, "/projects/detail/7/tasks", can("tags.view"))).toBe(false);
+  });
+
+  it("asks for the permission of the nested module on its create and update pages", () => {
+    const viewer = can("posts.view", "posts.create", "posts.update", "tags.view");
+    expect(canAccessPath(groups, "/projects/detail/7/tasks/create", viewer)).toBe(false);
+    expect(canAccessPath(groups, "/projects/detail/7/tasks/update/3", viewer)).toBe(false);
+    expect(canAccessPath(groups, "/projects/detail/7/tasks/create", can("posts.view", "tags.view", "tags.create"))).toBe(true);
+  });
+
+  it("ignores letter case, like the router does", () => {
+    expect(canAccessPath(groups, "/PROJECTS/detail/7/Tasks", can("posts.view"))).toBe(false);
+    expect(canAccessPath(groups, "/Projects/Create", can("posts.view"))).toBe(false);
+  });
 });

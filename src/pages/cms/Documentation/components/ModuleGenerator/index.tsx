@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Card, Stack } from "@chakra-ui/react";
+import { Card } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 
 import UICodeSnippet from "@/components/shared/molecules/UICodeSnippet";
 import UITable from "@/components/shared/molecules/UITable";
+import { DOC_SECTION_CLASS, DocTocLayout } from "@/pages/cms/Documentation/components/Shared/DocToc";
 
 import { COMMANDS } from "./examples";
 import { InputTypeExamples } from "./InputTypeExamples";
@@ -56,6 +57,10 @@ const PROBLEMS = [
     solution: "Modulnya pernah dibuat di folder lain. Pakai --group yang sama, atau pindahkan dulu foldernya.",
   },
   {
+    message: "Baris route detail/:id sudah diubah",
+    solution: "Tab tidak bisa dipasang otomatis. Kembalikan baris itu di file route induknya, jalankan lagi, lalu ubah kembali.",
+  },
+  {
     message: "File ini belum di-commit dan akan hilang jika ditimpa",
     solution: "Commit dulu file yang disebut, lalu jalankan lagi.",
   },
@@ -81,12 +86,30 @@ const PROBLEMS = [
   },
 ];
 
+/** Urutannya sama dengan susunan di halaman. Nomornya dibuat otomatis. */
+const SECTIONS = [
+  { id: "mulai", name: "Buat modul pertama" },
+  { id: "field", name: "Tentukan field sendiri" },
+  { id: "tipe-input", name: "Semua tipe input" },
+  { id: "contoh", name: "Contoh siap salin" },
+  { id: "tabel", name: "Tabel server side atau client side" },
+  { id: "menu-induk-uuid", name: "Tanpa menu, di dalam modul lain, dan UUID" },
+  { id: "file", name: "File yang dibuat" },
+  { id: "backend", name: "Sambungkan ke backend" },
+  { id: "backend-lanjutan", name: "Backend untuk tipe lanjutan" },
+  { id: "menambah-field", name: "Menambah field belakangan" },
+  { id: "menghapus", name: "Menghapus modul" },
+  { id: "masalah", name: "Jika ada masalah" },
+].map(({ id, name }, index) => ({ id, title: `${index + 1}. ${name}` }));
+
+const getTitle = (id: string) => SECTIONS.find((section) => section.id === id)?.title;
+
 /* ================= BAGIAN HALAMAN ================= */
 
-const Section = ({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) => (
-  <Card.Root>
+const Section = ({ id, description, children }: { id: string; description: ReactNode; children: ReactNode }) => (
+  <Card.Root id={id} className={DOC_SECTION_CLASS}>
     <Card.Header>
-      <Card.Title>{title}</Card.Title>
+      <Card.Title>{getTitle(id)}</Card.Title>
       <Card.Description>{description}</Card.Description>
     </Card.Header>
     <Card.Body>
@@ -109,14 +132,20 @@ const PageLink = ({ to, children }: { to: string; children: ReactNode }) => (
   </Link>
 );
 
+const SectionLink = ({ id }: { id: string }) => (
+  <Link to={{ hash: id }} className="font-medium text-digital-blue-600 underline dark:text-digital-blue-300">
+    {getTitle(id)}
+  </Link>
+);
+
 const Code = ({ children }: { children: ReactNode }) => <code className="break-words text-xs">{children}</code>;
 
 /* ================= HALAMAN ================= */
 
 const ModuleGeneratorDocumentation = () => (
-  <Stack gap={6}>
+  <DocTocLayout items={SECTIONS}>
     <Section
-      title="1. Buat modul pertama"
+      id="mulai"
       description="Satu perintah menghasilkan halaman yang langsung bisa menampilkan, menambah, mengubah, dan menghapus data."
     >
       <Text>
@@ -138,7 +167,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="2. Tentukan field sendiri"
+      id="field"
       description="Tulis field setelah nama modul, dipisah spasi. Urutannya sama dengan urutan di form."
     >
       <Command>{COMMANDS.custom}</Command>
@@ -146,7 +175,7 @@ const ModuleGeneratorDocumentation = () => (
         Satu field ditulis <Code>nama:tipe:aturan</Code>. Namanya huruf kecil dengan garis bawah, sama seperti nama kolom
         di backend. Jika tipenya tidak ditulis, dianggap <Code>text</Code>.
       </Text>
-      <Text>Ada 35 tipe, dari teks biasa sampai unggah gambar. Semuanya ada di bagian 3.</Text>
+      <Text>Ada 35 tipe, dari teks biasa sampai unggah gambar. Semuanya ada di <SectionLink id="tipe-input" />.</Text>
       <UITable
         caption="Aturan field"
         size="sm"
@@ -174,7 +203,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="3. Semua tipe input"
+      id="tipe-input"
       description="Semua input ini bisa dicoba langsung, dan sama persis dengan yang dibuat generator."
     >
       <Text>Contoh dengan tipe dasar, lalu dengan tipe lanjutan:</Text>
@@ -204,7 +233,7 @@ const ModuleGeneratorDocumentation = () => (
       </Text>
     </Section>
 
-    <Section title="4. Contoh siap salin" description="Ganti nama dan field-nya sesuai kebutuhan.">
+    <Section id="contoh" description="Ganti nama dan field-nya sesuai kebutuhan.">
       <Text>Artikel, dengan status dan tanggal terbit yang boleh kosong:</Text>
       <Command>{COMMANDS.articles}</Command>
       <Text>Karyawan, dengan nomor induk yang tidak boleh kembar:</Text>
@@ -239,7 +268,105 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="5. File yang dibuat"
+      id="tabel"
+      description="Tentukan apakah pencarian, filter, dan urutan dikerjakan server atau browser."
+    >
+      <Text>Server side adalah bawaannya, jadi tidak perlu ditulis. Untuk client side:</Text>
+      <Command>{COMMANDS.clientTable}</Command>
+      <UITable
+        caption="Perbedaannya"
+        size="sm"
+        rowKey="part"
+        data={[
+          { part: "Pengambilan data", server: "Satu halaman setiap kali", client: "Semua data di awal" },
+          { part: "Cari, saring, urutkan", server: "Oleh server, setiap kali diubah", client: "Di browser, langsung tampil" },
+          { part: "Pencarian", server: "Kolom yang ditentukan server", client: "Semua kolom teks dan angka di tabel" },
+          { part: "Export CSV dan PDF", server: "Hanya halaman yang tampil", client: "Semua hasil pencarian" },
+          { part: "Cocok untuk", server: "Data yang terus bertambah, mis. transaksi", client: "Data yang sedikit, mis. kategori dan cabang" },
+        ]}
+        columns={[
+          { key: "part", header: "Bagian", isWrapped: true },
+          { key: "server", header: "server", isWrapped: true },
+          { key: "client", header: "client", isWrapped: true },
+        ]}
+      />
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>
+          Jika jumlah datanya bisa lebih dari sekitar 1.000, pakai server side. Client side mengambil 100 data per permintaan
+          sampai habis, jadi makin banyak datanya makin lama dibuka.
+        </li>
+        <li>Backend tidak perlu diubah. Keduanya memakai endpoint daftar yang sama.</li>
+        <li>
+          Di client side, kolom <Code>relation</Code> dicari dan diurutkan menurut id-nya, bukan namanya.
+        </li>
+        <li>
+          Ingin menggantinya nanti? Di <Code>hooks/api/products/index.ts</Code>, ganti <Code>useList</Code> dengan{" "}
+          <Code>useAll</Code> atau sebaliknya, lalu sesuaikan halaman List. Bandingkan dengan{" "}
+          <PageLink to="/documentations/table/datatable/client-side">Client Side</PageLink> dan{" "}
+          <PageLink to="/documentations/table/datatable/server-side">Server Side</PageLink>.
+        </li>
+      </ul>
+    </Section>
+
+    <Section
+      id="menu-induk-uuid"
+      description="Tiga pilihan ini ditulis paling akhir, setelah --."
+    >
+      <h3 className="font-semibold">Tanpa menu sidebar</h3>
+      <Command>{COMMANDS.hidden}</Command>
+      <Text>
+        Halamannya tidak tampil di sidebar maupun pencarian, tetapi tetap bisa dibuka lewat alamatnya. Di{" "}
+        <Code>menu.ts</Code> modulnya tetap terdaftar dengan <Code>isHidden: true</Code>. Jangan dihapus: dari situ izinnya
+        dibaca, dan halaman yang tidak terdaftar terbuka untuk semua pengguna yang login.
+      </Text>
+
+      <h3 className="font-semibold">Sebagai tab di detail modul lain</h3>
+      <Text>Buat dulu induknya, lalu sebutkan namanya di modul anak:</Text>
+      <Command>npm run make:module projects name:text:unique</Command>
+      <Command>npm run make:module tasks title:text status:select:todo/done -- --parent=projects</Command>
+      <UITable
+        caption="Hasilnya"
+        size="sm"
+        rowKey="part"
+        data={[
+          { part: "Daftar, sebagai tab", result: "/projects/detail/:id/tasks" },
+          { part: "Tambah, detail, edit", result: "/projects/detail/:id/tasks/create, /detail/:taskId, /update/:taskId" },
+          { part: "Endpoint", result: "/cms/projects/:id/tasks" },
+          { part: "Folder", result: "pages/cms/Projects/Detail/tabs/Tasks" },
+          { part: "Urutan dan nama tab", result: "pages/cms/Projects/Detail/Layout.tsx" },
+        ]}
+        columns={[
+          { key: "part", header: "Bagian", isWrapped: true },
+          { key: "result", header: "Lokasi", isWrapped: true, cell: ({ result }) => <Code>{result}</Code> },
+        ]}
+      />
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>Halaman detail induk yang sudah Anda ubah tidak disentuh. Tab dipasang lewat file route-nya.</li>
+        <li>
+          Id induk diambil dari alamat, jadi tidak ditulis sebagai field dan tidak ikut dikirim. Server mengisi{" "}
+          <Code>project_id</Code> sendiri, dan wajib memeriksa bahwa datanya memang milik induk itu.
+        </li>
+        <li>
+          Izinnya terpisah, mis. <Code>tasks.create</Code>. Pengguna juga butuh izin melihat induknya.
+        </li>
+        <li>
+          Hanya satu tingkat, dan modul anak tidak bisa menjadi tujuan <Code>relation</Code>. Untuk tingkat berikutnya, buat
+          modul biasa lalu hubungkan dengan <Code>relation</Code>.
+        </li>
+        <li>Nama modul anak harus unik di seluruh aplikasi. Untuk nama yang umum, pakai mis. <Code>project-notes</Code>.</li>
+      </ul>
+
+      <h3 className="font-semibold">Id berupa UUID</h3>
+      <Command>{COMMANDS.uuid}</Command>
+      <Text>
+        Jika semua id di backend berupa UUID, ubah <Code>DEFAULT_ID_TYPE</Code> di{" "}
+        <Code>scripts/make-module.config.mjs</Code> menjadi <Code>&quot;uuid&quot;</Code>, jadi tidak perlu ditulis setiap
+        kali. Modul yang sudah dibuat tidak ikut berubah, dan boleh saling terhubung walaupun jenis id-nya berbeda.
+      </Text>
+    </Section>
+
+    <Section
+      id="file"
       description="Semua ada di folder src. Contohnya memakai modul products tanpa grup."
     >
       <UITable
@@ -264,7 +391,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="6. Sambungkan ke backend"
+      id="backend"
       description={
         <>
           Matikan API tiruan dengan <Code>VITE_API_MOCK=false</Code> di <Code>.env.development</Code>, lalu jalankan ulang{" "}
@@ -326,7 +453,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="7. Backend untuk tipe lanjutan"
+      id="backend-lanjutan"
       description="Kebanyakan tipe hanya mengirim teks atau angka. Tiga ini butuh penyesuaian di backend."
     >
       <h3 className="font-semibold">image dan file</h3>
@@ -379,7 +506,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="8. Menambah field belakangan"
+      id="menambah-field"
       description="Perintahnya hanya untuk membuat modul baru. Field tambahan ditulis manual. Contoh ini menambahkan color yang boleh kosong ke modul Tags."
     >
       <UICodeSnippet
@@ -433,27 +560,31 @@ color: { header: "Color", format: (value) => value ?? "-" },
     </Section>
 
     <Section
-      title="9. Menghapus modul"
-      description="Tidak ada perintah khusus. Hapus file dan pendaftarannya."
+      id="menghapus"
+      description="Satu perintah menghapus semua file modulnya, dan melepasnya dari route, menu, izin, dan API tiruan."
     >
-      <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
-        <li>Hapus semua file di tabel bagian 5.</li>
+      <Text>Tanpa pilihan tambahan, perintah ini hanya menampilkan yang akan dihapus:</Text>
+      <Command>npm run remove:module products</Command>
+      <Text>Jika sudah sesuai, hapus:</Text>
+      <Command>npm run remove:module products -- --yes</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
         <li>
-          Hapus dua baris <Code>productsRoutes</Code> di <Code>routes/private/index.tsx</Code>.
+          File yang belum tersimpan di git tidak dihapus, karena tidak bisa dikembalikan. Tambahkan <Code>--force</Code> jika
+          memang tidak dibutuhkan.
         </li>
         <li>
-          Hapus dua baris <Code>productsMock</Code> di <Code>mocks/handlers.ts</Code>.
+          Ditolak jika modulnya masih dipakai, mis. sebagai tujuan <Code>relation</Code>, atau masih punya tab. File yang
+          memakainya disebutkan.
         </li>
+        <li>Untuk modul anak, tab-nya ikut dilepas dari halaman detail induknya.</li>
         <li>
-          Hapus menunya di <Code>components/layouts/Sidebar/menu.ts</Code>.
+          Semua isi folder modulnya ikut terhapus, termasuk file yang Anda tambahkan sendiri. Periksa daftarnya dulu.
         </li>
-        <li>
-          Jalankan <Code>npm run typecheck</Code> untuk memastikan tidak ada yang tertinggal.
-        </li>
-      </ol>
+        <li>Hanya kode di aplikasi ini. Tabel dan endpoint di backend tidak tersentuh.</li>
+      </ul>
     </Section>
 
-    <Section title="10. Jika ada masalah" description="Pesan yang mungkin muncul dan cara mengatasinya.">
+    <Section id="masalah" description="Pesan yang mungkin muncul dan cara mengatasinya.">
       <UITable
         caption="Masalah dan solusinya"
         isCaptionHidden
@@ -475,7 +606,7 @@ color: { header: "Color", format: (value) => value ?? "-" },
         sudah dibuat tidak ikut berubah.
       </Text>
     </Section>
-  </Stack>
+  </DocTocLayout>
 );
 
 export default ModuleGeneratorDocumentation;

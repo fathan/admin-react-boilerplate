@@ -35,4 +35,13 @@ describe("matchesFilters", () => {
   it("matches everything without active filters", () => {
     expect(matchesFilters(row, filters, {})).toBe(true);
   });
+
+  it("compares booleans with the 1 and 0 of a Yes/No filter", () => {
+    const options = [{ label: "Yes", value: "1" }, { label: "No", value: "0" }];
+    const yesNo = [{ key: "is_active", label: "Active", type: "select" as const, options }];
+
+    expect(matchesFilters({ is_active: true }, yesNo, { is_active: "1" })).toBe(true);
+    expect(matchesFilters({ is_active: false }, yesNo, { is_active: "1" })).toBe(false);
+    expect(matchesFilters({ is_active: false }, yesNo, { is_active: "0" })).toBe(true);
+  });
 });

@@ -23,7 +23,7 @@ interface CrudHooksOptions<T, Create, Update> {
  * Semua mutation memberi toast dan memperbarui data. Halaman cukup mengurus langkah berikutnya,
  * misalnya pindah halaman. Hook tambahan ditulis biasa di samping hasilnya.
  */
-export const createCrudHooks = <T extends { id: number }, Create, Update = Partial<Create>>({
+export const createCrudHooks = <T extends { id: number | string }, Create, Update = Partial<Create>>({
   key,
   label: [singular, plural],
   service,
@@ -59,6 +59,15 @@ export const createCrudHooks = <T extends { id: number }, Create, Update = Parti
         queryKey: keys.list(params),
         queryFn: () => service.list(toListParams(params)),
         placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
+        staleTime: 30_000,
+      }),
+
+    /** Semua data sekaligus, untuk tabel client-side. Pakai hanya untuk data yang jumlahnya terbatas. */
+    useAll: () =>
+      useQuery({
+        queryKey: [...keys.lists(), "all"],
+        queryFn: service.all,
         refetchOnWindowFocus: false,
         staleTime: 30_000,
       }),

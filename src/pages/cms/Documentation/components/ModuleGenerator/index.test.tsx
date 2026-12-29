@@ -29,3 +29,19 @@ it("shows every input type, with links to pages that exist", () => {
   expect(logError).not.toHaveBeenCalled();
   logError.mockRestore();
 });
+
+it("links the table of contents to every section, in the same order", () => {
+  renderWithProviders(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <ModuleGeneratorDocumentation />
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+
+  const links = [...screen.getByRole("navigation", { name: "Daftar isi" }).querySelectorAll("a")];
+  const targets = links.map((link) => document.getElementById(link.hash.slice(1)));
+  expect(links.length).toBeGreaterThan(10);
+  targets.forEach((target, index) => expect(target).toHaveTextContent(links[index]!.textContent!));
+  expect([...document.querySelectorAll(".chakra-card__root[id]")]).toEqual(targets);
+});

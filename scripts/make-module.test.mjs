@@ -82,14 +82,20 @@ describe("options", () => {
     expect(parseArgs(["products", "title", "--group=Sales", "--overwrite"])).toEqual({
       args: ["products", "title"],
       group: "Sales",
+      isHidden: false,
       isOverwrite: true,
     });
-    expect(parseArgs(["products"])).toEqual({ args: ["products"], group: undefined, isOverwrite: false });
+    expect(parseArgs(["products", "--no-menu", "--parent=projects", "--id=uuid"])).toMatchObject({
+      parent: "projects",
+      idType: "uuid",
+      isHidden: true,
+    });
   });
 
   it("still works when npm takes the options because the -- is missing", () => {
-    expect(parseArgs(["products"], { npm_config_group: "Sales", npm_config_overwrite: "true" })).toMatchObject({
+    expect(parseArgs(["products"], { npm_config_group: "Sales", npm_config_overwrite: "true", npm_config_menu: "" })).toMatchObject({
       group: "Sales",
+      isHidden: true,
       isOverwrite: true,
     });
   });
@@ -98,6 +104,9 @@ describe("options", () => {
     [["products", "--group", "Sales"], /--group=Sales/],
     [["products", "--group="], /--group=Sales/],
     [["products", "--grup=Sales"], /tidak dikenal/],
+    [["products", "--parent"], /--parent=projects/],
+    [["products", "--menu"], /tidak dikenal/],
+    [["products", "--table"], /--table=client/],
   ])("explains what is wrong with %j", (argv, message) => {
     expect(() => parseArgs(argv)).toThrow(message);
   });
@@ -242,6 +251,100 @@ describe("makeModule", () => {
     makeModule(root, ["galleries", "title", "photo:image"]);
 
     expect(read("src/pages/cms/Galleries/components/GalleryForm/index.tsx")).toContain("isDisabled: isUploading");
+  });
+
+  it("keeps a module without a menu protected by its permission", () => {
+    makeModule(root, ["audit-logs", "title"], { isHidden: true });
+
+    expect(read(REGISTRIES[2]).replace(/\r\n/g, "\n")).toMatch(/path: '\/audit-logs',\n\s+permission: 'audit-logs.view',\n\s+isHidden: true,/);
+    expect(read(REGISTRIES[3])).toContain('key: "audit-logs"');
+  });
+
+  it("uses text ids everywhere when they are UUIDs, also towards the related module", () => {
+    makeModule(root, ["clients", "name"], { idType: "uuid" });
+    makeModule(root, ["invoices", "title", "client_id:relation:clients", "tag_id:relation:tags"], { idType: "uuid" });
+    const types = read("src/types/invoice.types.ts");
+
+    expect(types).toContain("  id: string;");
+    expect(types).toContain("client_id: string;");
+    expect(types).toContain("tag_id: number;");
+    expect(read("src/mocks/invoices.ts")).toContain("client_id: toSampleUuid((number % 3) + 1),");
+    expect(read("src/pages/cms/Invoices/components/InvoiceForm/formSchema.ts")).toContain("client_id: z.string().nullable()");
+  });
+
+  it("loads everything at once for a client-side table, also inside another module", () => {
+    makeModule(root, ["projects", "name"]);
+    makeModule(root, ["branches", "name"], { table: "client" });
+    makeModule(root, ["tasks", "title"], { table: "client", parent: "projects" });
+    const page = read("src/pages/cms/Branches/List/index.tsx");
+
+    expect(read("src/hooks/api/projects/index.ts")).toContain("useList: useProjects,");
+    expect(read("src/hooks/api/branches/index.ts")).toContain("useAll: useBranches,");
+    expect(page).toContain("= useBranches();");
+    expect(page).not.toMatch(/serverSide|totalRows|ServerSideParams/);
+    expect(read("src/pages/cms/Projects/Detail/tabs/Tasks/List/index.tsx")).toContain("= useTasks(projectId);");
+  });
+
+  it("refuses an unknown kind of table", () => {
+    expect(() => makeModule(root, ["branches"], { table: "static" })).toThrow(/server atau client/);
+  });
+
+  it("refuses an unknown kind of id", () => {
+    expect(() => makeModule(root, ["clients"], { idType: "ulid" })).toThrow(/tidak dikenal/);
+  });
+
+  describe("inside another module", () => {
+    const layout = "src/pages/cms/Sales/Projects/Detail/Layout.tsx";
+    const route = "src/routes/private/projects.routes.tsx";
+    beforeEach(() => {
+      makeModule(root, ["projects", "name"], { group: "Sales" });
+    });
+
+    it("adds tabs to the detail page of the parent without changing that page", () => {
+      const detail = "src/pages/cms/Sales/Projects/Detail/index.tsx";
+      writeFileSync(join(root, detail), "// diubah sendiri");
+      const { files } = makeModule(root, ["tasks", "title"], { parent: "projects" });
+      makeModule(root, ["project-notes", "title"], { parent: "projects" });
+
+      expect(read(detail)).toBe("// diubah sendiri");
+      expect(files).toHaveProperty(["src/pages/cms/Sales/Projects/Detail/tabs/Tasks/List/index.tsx"]);
+      expect(count(read(route), "/Projects/Detail/Layout")).toBe(1);
+      expect(read(route)).toMatch(/tasksTabRoute,\n\s+projectNotesTabRoute,/);
+      expect(read(route)).toMatch(/tasksRoutes,\n\s+projectNotesRoutes,/);
+      expect(read(layout)).toContain('{ label: "Tasks", path: "tasks", permission: "tasks.view" }');
+      expect(read(layout)).toContain('{ label: "Project notes", path: "project-notes", permission: "project-notes.view" }');
+      expect(read(REGISTRIES[0])).not.toContain("tasksRoutes");
+    });
+
+    it("sends the parent through the address, and never in the payload", () => {
+      makeModule(root, ["tasks", "title"], { parent: "projects" });
+
+      expect(read("src/types/task.types.ts")).toContain('Omit<Task, "id" | "created_at" | "project_id">');
+      expect(read("src/services/task.service.ts")).toContain("`/cms/projects/${projectId}/tasks`");
+      expect(read("src/mocks/tasks.ts")).toContain('path: "/cms/projects/:parentId/tasks"');
+      expect(read(REGISTRIES[2]).replace(/\r\n/g, "\n")).toMatch(/path: '\/projects\/detail\/:id\/tasks',\n.*\n\s+isHidden: true,/);
+    });
+
+    it.each([
+      [["x", "title"], { parent: "nothing" }, /belum ada/],
+      [["x", "title"], { parent: "tasks" }, /hanya satu tingkat/],
+      [["x", "title"], { parent: "projects", group: "Sales" }, /Pilih salah satu/],
+      [["x", "title", "project_id:relation:projects"], { parent: "projects" }, /tidak perlu ditulis/],
+      [["x", "title", "task_id:relation:tasks/title"], {}, /di dalam modul lain/],
+      [["projects", "name"], { group: "Sales", isOverwrite: true }, /sebagai tab/],
+    ])("refuses %j with %j and writes nothing", (args, options, message) => {
+      makeModule(root, ["tasks", "title"], { parent: "projects" });
+      const before = [...REGISTRIES, route, layout].map(read);
+
+      expect(() => makeModule(root, args, options)).toThrow(message);
+      expect([...REGISTRIES, route, layout].map(read)).toEqual(before);
+    });
+
+    it("explains when the route of the parent was rewritten", () => {
+      writeFileSync(join(root, route), read(route).replace('path: "detail/:id"', 'path: "detail/:projectId"'));
+
+      expect(() => makeModule(root, ["tasks"], { parent: "projects" })).toThrow(/sudah diubah/);
+    });
   });
 
   it("can add several modules, and keeps the line endings", () => {
