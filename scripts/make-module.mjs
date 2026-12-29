@@ -4,10 +4,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { describeTypes, FIELD_TYPES, getRelationName, OPTION_TYPES, UNIQUE_TYPES } from "./make-module.fields.mjs";
 import { getTemplates } from "./make-module.templates.mjs";
 
-const TYPES = ["text", "textarea", "email", "phone", "number", "rupiah", "switch", "date", "datetime", "select"];
-const UNIQUE_TYPES = ["text", "email", "phone"];
 const RESERVED_FIELDS = ["id", "created_at"];
 const DEFAULT_FIELDS = ["name:text:unique", "description:textarea:optional", "is_active:switch"];
 
@@ -22,10 +21,15 @@ Contoh:
   npm run make:module news/news-item          (nama jamak/tunggal, jika bentuk tunggalnya tidak lazim)
 
 Field:  nama_field:tipe:aturan
-  tipe    ${TYPES.join(", ")}. Default: text
-  select  pilihannya wajib diisi, dipisah garis miring: level:select:low/high
   aturan  optional = boleh kosong
           unique   = tidak boleh kembar, untuk ${UNIQUE_TYPES.join(", ")}
+
+Tipe. Tanpa tipe berarti text.
+${describeTypes()}
+
+  ${OPTION_TYPES.join(", ")} butuh daftar pilihan: level:select:low/high
+  relation butuh nama modulnya: category_id:relation:categories
+  Jika yang ditampilkan bukan field name: post_id:relation:posts/title
 
   Field pertama menjadi judul data, jadi harus text dan wajib diisi.
   Tanpa field: ${DEFAULT_FIELDS.join(" ")}
@@ -74,6 +78,16 @@ export const parseName = (input = "") => {
   };
 };
 
+/** `categories` atau `posts/title` menjadi modul dan field yang ditampilkan. */
+const parseRelation = (name, text = "", fail) => {
+  const [module, labelKey = "name", ...rest] = text.split("/");
+  if (!/^[a-z][a-z0-9_]*_id$/.test(name)) fail("nama field relation harus berakhiran _id, mis. category_id.");
+  if (rest.length || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(module) || !/^[a-z][a-z0-9_]*$/.test(labelKey)) {
+    fail(`tulis nama modulnya, mis. ${name}:relation:categories.`);
+  }
+  return { module, labelKey };
+};
+
 export const parseFields = (inputs) => {
   const fields = (inputs.length ? inputs : DEFAULT_FIELDS).map((input) => {
     const [name, type = "text", ...rules] = input.split(":");
@@ -83,26 +97,30 @@ export const parseFields = (inputs) => {
 
     if (!/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(name)) fail("nama harus snake_case, mis. published_at.");
     if (RESERVED_FIELDS.includes(name)) fail("nama ini sudah dibuat otomatis.");
-    if (!TYPES.includes(type)) fail(`tipe harus salah satu dari ${TYPES.join(", ")}.`);
+    if (!Object.hasOwn(FIELD_TYPES, type)) fail(`tipe harus salah satu dari ${Object.keys(FIELD_TYPES).join(", ")}.`);
+    const { takes, hasNoRules } = FIELD_TYPES[type];
 
-    const options = type === "select" ? (rules.shift() ?? "").split("/") : [];
-    if (type === "select" && !options.every((option) => /^[a-z0-9]+([-_][a-z0-9]+)*$/.test(option))) {
-      fail("isi pilihannya dengan huruf kecil, mis. level:select:low/high.");
+    const options = takes === "options" ? (rules.shift() ?? "").split("/") : [];
+    if (takes === "options" && !options.every((option) => /^[a-z0-9]+([-_][a-z0-9]+)*$/.test(option))) {
+      fail(`isi pilihannya dengan huruf kecil, mis. ${name}:${type}:low/high.`);
     }
     if (new Set(options).size !== options.length) fail("ada pilihan yang kembar.");
 
+    const relation = takes === "relation" ? parseRelation(name, rules.shift(), fail) : undefined;
+
     const unknown = rules.find((rule) => !["optional", "unique"].includes(rule));
     if (unknown !== undefined) fail(`aturan "${unknown}" tidak dikenal.`);
-    if (type === "switch" && rules.length) fail("switch tidak memakai aturan.");
+    if (hasNoRules && rules.length) fail(`${type} tidak memakai aturan.`);
     if (rules.includes("unique") && !UNIQUE_TYPES.includes(type)) fail(`unique hanya untuk ${UNIQUE_TYPES.join(", ")}.`);
 
     return {
       name,
       type,
-      label: toLabel(name.replace(/^is_/, "")),
+      label: toLabel(relation ? getRelationName({ name }) : name.replace(/^is_/, "")),
       isOptional: rules.includes("optional"),
       isUnique: rules.includes("unique"),
       options: options.map((value) => ({ value, label: toLabel(value) })),
+      ...(relation && { relation }),
     };
   });
 
@@ -111,6 +129,8 @@ export const parseFields = (inputs) => {
   }
   const duplicate = fields.find(({ label }, index) => fields.findIndex((field) => field.label === label) !== index);
   if (duplicate) throw new UsageError(`Field "${duplicate.name}" kembar dengan field lain.`);
+  const clash = fields.find((field) => field.relation && fields.some(({ name }) => name === getRelationName(field)));
+  if (clash) throw new UsageError(`Field "${getRelationName(clash)}" bertabrakan dengan data yang dibawa "${clash.name}".`);
 
   return fields;
 };
@@ -172,10 +192,36 @@ const insertAtMarker = (source, file, text, position = 0) => {
   return `${source.slice(0, marker.index)}${block}\n${source.slice(marker.index)}`;
 };
 
+/** Modul yang dituju field `relation` harus sudah ada, karena namanya diambil dari sana. */
+const checkRelations = (root, plural, fields) => {
+  fields.forEach(({ name, relation }) => {
+    if (!relation) return;
+    const { module, labelKey } = relation;
+    const fail = (reason) => {
+      throw new UsageError(`Field "${name}": ${reason}`);
+    };
+
+    if (module === plural) fail("relasi ke modulnya sendiri belum didukung.");
+    const mockFile = join(root, `src/mocks/${module}.ts`);
+    const mock = existsSync(mockFile) ? readFileSync(mockFile, "utf8") : "";
+    const typeFile = mock.match(/import type \{ (\w+) \} from "@\/(types\/[\w.-]+)"/);
+    if (!typeFile || !mock.includes(`export const ${toCamel(module)}Mock = createMockCrud`)) {
+      fail(`modul ${module} belum ada. Buat dulu dengan make:module.`);
+    }
+
+    const types = readFileSync(join(root, `src/${typeFile[2]}.ts`), "utf8");
+    const itemType = types.match(new RegExp(`interface ${typeFile[1]} \\{([^}]*)`))?.[1] ?? "";
+    if (!new RegExp(`^\\s*${labelKey}: string;`, "m").test(itemType)) {
+      fail(`modul ${module} tidak punya field teks "${labelKey}". Tulis field yang ditampilkan, mis. ${name}:relation:${module}/title.`);
+    }
+  });
+};
+
 /** Hitung semua perubahan tanpa menulis apa pun. */
 export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
   const names = parseName(nameInput);
   const fields = parseFields(fieldInputs);
+  checkRelations(root, names.plural, fields);
   const group = parseGroup(groupInput);
   const pagesPath = ["pages/cms", group, names.Plural].filter(Boolean).join("/");
   const read = (file) => readFileSync(join(root, file), "utf8");

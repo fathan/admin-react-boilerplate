@@ -2,17 +2,23 @@ import type { ReactElement, ReactNode } from "react";
 import { Controller, useForm, type UseFormReturn } from "react-hook-form";
 import { Link } from "react-router-dom";
 
+import CrudDatePicker from "@/components/fragments/Crud/CrudDatePicker";
+import CrudDatesPicker from "@/components/fragments/Crud/CrudDatesPicker";
+import CrudRelationSelect from "@/components/fragments/Crud/CrudRelationSelect";
+import CrudSignatureInput from "@/components/fragments/Crud/CrudSignatureInput";
+import CrudTagsInput from "@/components/fragments/Crud/CrudTagsInput";
+import CrudUploadInput from "@/components/fragments/Crud/CrudUploadInput";
 import { BaseCheckbox } from "@/components/shared/atoms/BaseCheckbox";
 import BaseColorPicker from "@/components/shared/atoms/BaseColorPicker";
 import { BaseDateInput } from "@/components/shared/atoms/BaseDateInput";
 import BaseNikInput from "@/components/shared/atoms/BaseNikInput";
 import BaseNpwpInput from "@/components/shared/atoms/BaseNpwpInput";
 import { BaseNumberInput } from "@/components/shared/atoms/BaseNumberInput";
-import { BasePasswordInput } from "@/components/shared/atoms/BasePasswordInput";
 import BasePhoneInput from "@/components/shared/atoms/BasePhoneInput";
 import { BaseRadioGroup } from "@/components/shared/atoms/BaseRadioGroup";
 import BaseRating from "@/components/shared/atoms/BaseRating";
 import BaseRupiahInput from "@/components/shared/atoms/BaseRupiahInput";
+import BaseSegmentedControl from "@/components/shared/atoms/BaseSegmentedControl";
 import { BaseSelectInput } from "@/components/shared/atoms/BaseSelectInput";
 import BaseSlider from "@/components/shared/atoms/BaseSlider";
 import { BaseSwitchInput } from "@/components/shared/atoms/BaseSwitchInput";
@@ -20,343 +26,621 @@ import { BaseTextArea } from "@/components/shared/atoms/BaseTextarea";
 import { BaseTextInput } from "@/components/shared/atoms/BaseTextInput";
 import BaseTimePicker from "@/components/shared/atoms/BaseTimePicker";
 import UIFormField from "@/components/shared/molecules/UIFormField";
+import AppEditor from "@/components/shared/organisms/AppEditor";
+import AppSelect2 from "@/components/shared/organisms/AppSelect2";
 import { toNumber } from "@/utils/form.utils";
 
-const LEVELS = [
+type Option = { label: string; value: string };
+
+const LEVELS: Option[] = [
   { label: "Basic", value: "basic" },
   { label: "Pro", value: "pro" },
-  { label: "Vip", value: "vip" },
+];
+const SIZES: Option[] = [
+  { label: "Small", value: "small" },
+  { label: "Large", value: "large" },
 ];
 
-const EMPTY_GENERATED = {
-  title: "",
-  description: "",
-  quota: null as number | null,
-  level: null as { label: string; value: string } | null,
-  email: "",
-  phone: "",
-  price: null as number | null,
-  starts_at: "",
-  publish_at: "",
-  is_active: true,
-};
+const CITIES: Option[] = ["Bandung", "Jakarta", "Medan", "Surabaya"].map((city) => ({
+  label: city,
+  value: city.toLowerCase(),
+}));
 
-const EMPTY_SWAPPED = {
+const EMPTY_VALUES = {
+  title: "",
+  notes: "",
+  body: "",
+  email: "",
   website: "",
+  phone: "",
   office_phone: "",
-  secret: "",
+  nik: "",
+  npwp: "",
+  color: "#3b82f6",
+  keywords: [] as string[],
+  quota: null as number | null,
+  price: null as number | null,
+  volume: 0,
+  score: null as number | null,
+  starts_at: "",
+  due_on: "",
+  leave_dates: [] as string[],
+  holidays: [] as string[],
+  publish_at: "",
   opens_at: "",
   period: "",
   work_week: "",
-  volume: null as number | null,
-  score: null as number | null,
-  nik: "",
-  npwp: "",
-  color: "#2563eb",
-  size: "",
+  is_active: true,
   is_featured: false,
+  level: null as Option | null,
+  city: null as Option | null,
+  branches: [] as Option[],
+  size: "",
+  mode: "",
+  channels: [] as Option[],
+  tag_id: null as number | null,
+  photo: "",
+  attachment: "",
+  approval: "",
 };
 
-interface Example<Values extends object> {
+interface Example {
   title: string;
-  /** Field di perintah `make:module`. */
+  /** Field di perintah `make:module`. Tipenya dicocokkan dengan generator oleh `scripts/make-module.test.mjs`. */
   field: string;
-  /** Halaman dokumentasinya, di bawah `/documentations/form/input-types`. */
+  /** Yang dikirim ke dan diterima dari backend. */
+  stored: string;
+  /** Yang tampil di tabel. */
+  list: string;
+  /** Halaman dokumentasi inputnya, di bawah `/documentations`. */
   page: string;
+  /** Kosong jika inputnya sudah punya label. */
   label?: string;
-  render: (form: UseFormReturn<Values>) => ReactElement;
+  render: (form: UseFormReturn<typeof EMPTY_VALUES>) => ReactElement;
 }
 
-const GENERATED: Example<typeof EMPTY_GENERATED>[] = [
+const GROUPS: { name: string; examples: Example[] }[] = [
   {
-    title: "Teks satu baris",
-    field: "title:text:unique",
-    page: "text",
-    label: "Title",
-    render: ({ register }) => <BaseTextInput name="title" autoComplete="off" registration={register("title")} />,
+    name: "Teks",
+    examples: [
+      {
+        title: "Teks satu baris",
+        field: "title:text:unique",
+        stored: '"Kopi Gayo"',
+        list: "Teks, ikut dicari",
+        page: "form/input-types/text",
+        label: "Title",
+        render: ({ register }) => <BaseTextInput name="title" autoComplete="off" registration={register("title")} />,
+      },
+      {
+        title: "Teks beberapa baris",
+        field: "notes:textarea:optional",
+        stored: '"Baris satu\\nBaris dua"',
+        list: "Tidak tampil, hanya di detail",
+        page: "form/input-types/textarea",
+        label: "Notes",
+        render: ({ register }) => <BaseTextArea name="notes" rows={3} registration={register("notes")} />,
+      },
+      {
+        title: "Editor",
+        field: "body:richtext",
+        stored: '"[{\\"type\\":\\"paragraph\\",...}]" (JSON)',
+        list: "Tidak tampil, hanya di detail",
+        page: "form/editor",
+        label: "Body",
+        render: ({ control }) => (
+          <Controller
+            name="body"
+            control={control}
+            render={({ field }) => <AppEditor ariaLabel="Body" value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Email",
+        field: "email:email:unique",
+        stored: '"budi@example.com"',
+        list: "Teks, ikut dicari",
+        page: "form/input-types/email",
+        label: "Email",
+        render: ({ register }) => (
+          <BaseTextInput name="email" type="email" autoComplete="off" registration={register("email")} />
+        ),
+      },
+      {
+        title: "URL",
+        field: "website:url:optional",
+        stored: '"https://example.com"',
+        list: "Tautan",
+        page: "form/input-types/url",
+        label: "Website",
+        render: ({ register }) => (
+          <BaseTextInput name="website" type="url" autoComplete="off" registration={register("website")} />
+        ),
+      },
+      {
+        title: "Nomor HP Indonesia",
+        field: "phone:phone",
+        stored: '"+6281234567890"',
+        list: "Teks, ikut dicari",
+        page: "form/input-types/phone-input",
+        label: "Phone",
+        render: ({ control }) => (
+          <Controller
+            name="phone"
+            control={control}
+            render={({ field }) => <BasePhoneInput inputRef={field.ref} value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Telepon lain",
+        field: "office_phone:tel",
+        stored: '"021-5550123"',
+        list: "Teks, ikut dicari",
+        page: "form/input-types/tel",
+        label: "Office phone",
+        render: ({ register }) => (
+          <BaseTextInput name="office_phone" type="tel" autoComplete="off" registration={register("office_phone")} />
+        ),
+      },
+      {
+        title: "NIK",
+        field: "nik:nik:unique",
+        stored: '"3201123456780001"',
+        list: "Teks, ikut dicari",
+        page: "form/input-types/nik-input",
+        label: "Nik",
+        render: ({ control }) => (
+          <Controller
+            name="nik"
+            control={control}
+            render={({ field }) => <BaseNikInput inputRef={field.ref} value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "NPWP",
+        field: "npwp:npwp:optional",
+        stored: '"0123456789010001"',
+        list: "Teks, ikut dicari",
+        page: "form/input-types/npwp-input",
+        label: "Npwp",
+        render: ({ control }) => (
+          <Controller
+            name="npwp"
+            control={control}
+            render={({ field }) => <BaseNpwpInput ref={field.ref} value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Warna",
+        field: "color:color",
+        stored: '"#3b82f6"',
+        list: "Kotak warna dan kodenya",
+        page: "form/input-types/color-picker",
+        label: "Color",
+        render: ({ control }) => (
+          <Controller
+            name="color"
+            control={control}
+            render={({ field }) => <BaseColorPicker value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Beberapa kata",
+        field: "keywords:tags:optional",
+        stored: '["promo", "baru"]',
+        list: "promo, baru",
+        page: "form/select2",
+        render: ({ control }) => (
+          <Controller
+            name="keywords"
+            control={control}
+            render={({ field }) => (
+              <CrudTagsInput name="keywords" label="Keywords" value={field.value} onChange={field.onChange} />
+            )}
+          />
+        ),
+      },
+    ],
   },
   {
-    title: "Teks beberapa baris",
-    field: "description:textarea:optional",
-    page: "textarea",
-    label: "Description",
-    render: ({ register }) => <BaseTextArea name="description" rows={3} registration={register("description")} />,
+    name: "Angka",
+    examples: [
+      {
+        title: "Angka",
+        field: "quota:number",
+        stored: "1500",
+        list: "1.500",
+        page: "form/input-types/number",
+        label: "Quota",
+        render: ({ register }) => (
+          <BaseNumberInput name="quota" step="any" registration={register("quota", { setValueAs: toNumber })} />
+        ),
+      },
+      {
+        title: "Rupiah",
+        field: "price:rupiah",
+        stored: "1500000",
+        list: "Rp 1.500.000",
+        page: "form/input-types/rupiah-input",
+        label: "Price",
+        render: ({ control }) => (
+          <Controller
+            name="price"
+            control={control}
+            render={({ field }) => <BaseRupiahInput inputRef={field.ref} value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Slider",
+        field: "volume:slider",
+        stored: "40",
+        list: "40",
+        page: "form/input-types/slider",
+        label: "Volume",
+        render: ({ control }) => (
+          <Controller
+            name="volume"
+            control={control}
+            render={({ field }) => <BaseSlider showValue value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Rating",
+        field: "score:rating",
+        stored: "4",
+        list: "4 / 5",
+        page: "form/input-types/rating",
+        label: "Score",
+        render: ({ control }) => <BaseRating name="score" control={control} />,
+      },
+    ],
   },
   {
-    title: "Email",
-    field: "email:email:unique",
-    page: "email",
-    label: "Email",
-    render: ({ register }) => <BaseTextInput name="email" type="email" autoComplete="off" registration={register("email")} />,
+    name: "Waktu",
+    examples: [
+      {
+        title: "Tanggal",
+        field: "starts_at:date",
+        stored: '"2026-01-15"',
+        list: "15 Jan 2026, ada filter",
+        page: "form/input-types/date",
+        label: "Starts at",
+        render: ({ register }) => <BaseDateInput name="starts_at" registration={register("starts_at")} />,
+      },
+      {
+        title: "Tanggal dengan AppDatePicker",
+        field: "due_on:datepicker",
+        stored: '"2026-01-15"',
+        list: "15 Jan 2026, ada filter",
+        page: "form/datepicker",
+        render: ({ control }) => (
+          <Controller
+            name="due_on"
+            control={control}
+            render={({ field }) => (
+              <CrudDatePicker name="due_on" label="Due on" value={field.value} onChange={field.onChange} />
+            )}
+          />
+        ),
+      },
+      {
+        title: "Rentang tanggal",
+        field: "leave_dates:daterange",
+        stored: '["2026-01-10", "2026-01-15"]',
+        list: "10 Jan 2026 – 15 Jan 2026",
+        page: "form/datepicker",
+        render: ({ control }) => (
+          <Controller
+            name="leave_dates"
+            control={control}
+            render={({ field }) => (
+              <CrudDatesPicker
+                name="leave_dates"
+                label="Leave dates"
+                mode="range"
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        ),
+      },
+      {
+        title: "Beberapa tanggal",
+        field: "holidays:dates:optional",
+        stored: '["2026-01-01", "2026-03-20"]',
+        list: "1 Jan 2026, 20 Mar 2026",
+        page: "form/datepicker",
+        render: ({ control }) => (
+          <Controller
+            name="holidays"
+            control={control}
+            render={({ field }) => (
+              <CrudDatesPicker
+                name="holidays"
+                label="Holidays"
+                mode="multiple"
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        ),
+      },
+      {
+        title: "Tanggal dan jam",
+        field: "publish_at:datetime",
+        stored: '"2026-01-15T03:00:00.000Z" (UTC)',
+        list: "15 Jan 2026, 10:00, ada filter",
+        page: "form/input-types/datetime",
+        label: "Publish at",
+        render: ({ register }) => (
+          <BaseDateInput name="publish_at" type="datetime-local" registration={register("publish_at")} />
+        ),
+      },
+      {
+        title: "Jam",
+        field: "opens_at:time",
+        stored: '"09:30"',
+        list: "09:30",
+        page: "form/input-types/time-picker",
+        label: "Opens at",
+        render: ({ control }) => (
+          <Controller
+            name="opens_at"
+            control={control}
+            render={({ field }) => <BaseTimePicker value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+      {
+        title: "Bulan",
+        field: "period:month",
+        stored: '"2026-01"',
+        list: "2026-01",
+        page: "form/input-types/month",
+        label: "Period",
+        render: ({ register }) => <BaseDateInput name="period" type="month" registration={register("period")} />,
+      },
+      {
+        title: "Minggu",
+        field: "work_week:week",
+        stored: '"2026-W03"',
+        list: "2026-W03",
+        page: "form/input-types/week",
+        label: "Work week",
+        render: ({ register }) => <BaseDateInput name="work_week" type="week" registration={register("work_week")} />,
+      },
+    ],
   },
   {
-    title: "Nomor HP Indonesia",
-    field: "phone:phone:optional",
-    page: "phone-input",
-    label: "Phone",
-    render: ({ control }) => (
-      <Controller
-        name="phone"
-        control={control}
-        render={({ field }) => <BasePhoneInput inputRef={field.ref} value={field.value} onChange={field.onChange} />}
-      />
-    ),
+    name: "Pilihan",
+    examples: [
+      {
+        title: "Tombol geser",
+        field: "is_active:switch",
+        stored: "true",
+        list: "Badge Yes/No, ada filter",
+        page: "form/input-types/switch",
+        label: "Active",
+        render: ({ control }) => <BaseSwitchInput name="is_active" control={control} label="Yes" />,
+      },
+      {
+        title: "Checkbox",
+        field: "is_featured:checkbox",
+        stored: "false",
+        list: "Badge Yes/No, ada filter",
+        page: "form/input-types/checkbox",
+        label: "Featured",
+        render: ({ control }) => <BaseCheckbox name="is_featured" control={control} labelSecondary="Yes" />,
+      },
+      {
+        title: "Select",
+        field: "level:select:basic/pro",
+        stored: '"basic"',
+        list: "Basic, ada filter",
+        page: "form/input-types/select",
+        label: "Level",
+        render: ({ control }) => (
+          <BaseSelectInput name="level" control={control} options={LEVELS} placeholder="Select level" />
+        ),
+      },
+      {
+        title: "Select2",
+        field: "city:select2:bandung/jakarta/medan/surabaya",
+        stored: '"bandung"',
+        list: "Bandung, ada filter",
+        page: "form/select2",
+        render: ({ control }) => (
+          <AppSelect2 name="city" label="City" control={control} options={CITIES} placeholder="Select city" />
+        ),
+      },
+      {
+        title: "Select2, beberapa pilihan",
+        field: "branches:multiselect2:bandung/jakarta/medan/surabaya",
+        stored: '["bandung", "medan"]',
+        list: "Bandung, Medan",
+        page: "form/select2",
+        render: ({ control }) => (
+          <AppSelect2
+            name="branches"
+            label="Branches"
+            control={control}
+            options={CITIES}
+            multiple
+            placeholder="Select branches"
+          />
+        ),
+      },
+      {
+        title: "Radio",
+        field: "size:radio:small/large",
+        stored: '"small"',
+        list: "Small, ada filter",
+        page: "form/input-types/radio",
+        label: "Size",
+        render: ({ control }) => <BaseRadioGroup name="size" control={control} options={SIZES} />,
+      },
+      {
+        title: "Tombol berjajar",
+        field: "mode:segmented:small/large",
+        stored: '"small"',
+        list: "Small, ada filter",
+        page: "form/input-types/segmented-control",
+        label: "Mode",
+        render: ({ control }) => (
+          <Controller
+            name="mode"
+            control={control}
+            render={({ field }) => (
+              <BaseSegmentedControl ariaLabel="Mode" options={SIZES} value={field.value} onChange={field.onChange} />
+            )}
+          />
+        ),
+      },
+      {
+        title: "Beberapa pilihan",
+        field: "channels:multiselect:basic/pro",
+        stored: '["basic", "pro"]',
+        list: "Basic, Pro",
+        page: "form/input-types/select",
+        label: "Channels",
+        render: ({ control }) => (
+          <BaseSelectInput name="channels" control={control} options={LEVELS} multiple placeholder="Select channels" />
+        ),
+      },
+      {
+        title: "Data dari modul lain",
+        field: "tag_id:relation:tags",
+        stored: "7",
+        list: "Nama datanya",
+        page: "form/select2",
+        render: ({ control }) => (
+          <Controller
+            name="tag_id"
+            control={control}
+            render={({ field }) => (
+              <CrudRelationSelect
+                name="tag_id"
+                label="Tag"
+                endpoint="/cms/tags"
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+        ),
+      },
+    ],
   },
   {
-    title: "Angka",
-    field: "quota:number",
-    page: "number",
-    label: "Quota",
-    render: ({ register }) => (
-      <BaseNumberInput name="quota" step="any" registration={register("quota", { setValueAs: toNumber })} />
-    ),
-  },
-  {
-    title: "Rupiah",
-    field: "price:rupiah",
-    page: "rupiah-input",
-    label: "Price",
-    render: ({ control }) => (
-      <Controller
-        name="price"
-        control={control}
-        render={({ field }) => <BaseRupiahInput inputRef={field.ref} value={field.value} onChange={field.onChange} />}
-      />
-    ),
-  },
-  {
-    title: "Pilihan",
-    field: "level:select:basic/pro/vip",
-    page: "select",
-    label: "Level",
-    render: ({ control }) => (
-      <BaseSelectInput name="level" control={control} options={LEVELS} placeholder="Select level" />
-    ),
-  },
-  {
-    title: "Tanggal",
-    field: "starts_at:date",
-    page: "date",
-    label: "Starts at",
-    render: ({ register }) => <BaseDateInput name="starts_at" registration={register("starts_at")} />,
-  },
-  {
-    title: "Tanggal dan jam",
-    field: "publish_at:datetime",
-    page: "datetime",
-    label: "Publish at",
-    render: ({ register }) => <BaseDateInput name="publish_at" type="datetime-local" registration={register("publish_at")} />,
-  },
-  {
-    title: "Ya atau tidak",
-    field: "is_active:switch",
-    page: "switch",
-    label: "Active",
-    render: ({ control }) => <BaseSwitchInput name="is_active" control={control} label="Yes" />,
-  },
-];
-
-const SWAPPED: (Example<typeof EMPTY_SWAPPED> & { code: string; note?: string })[] = [
-  {
-    title: "URL",
-    field: "website:text",
-    page: "url",
-    label: "Website",
-    render: ({ register }) => <BaseTextInput name="website" type="url" autoComplete="off" registration={register("website")} />,
-    code: '<BaseTextInput name="website" type="url" registration={register("website")} />',
-  },
-  {
-    title: "Telepon",
-    field: "office_phone:text",
-    page: "tel",
-    label: "Office phone",
-    render: ({ register }) => (
-      <BaseTextInput name="office_phone" type="tel" autoComplete="off" registration={register("office_phone")} />
-    ),
-    code: '<BaseTextInput name="office_phone" type="tel" registration={register("office_phone")} />',
-  },
-  {
-    title: "Password",
-    field: "secret:text",
-    page: "password",
-    label: "Secret",
-    render: ({ register }) => (
-      <BasePasswordInput name="secret" autoComplete="new-password" registration={register("secret")} />
-    ),
-    code: '<BasePasswordInput name="secret" autoComplete="new-password" registration={register("secret")} />',
-    note: "Hapus juga kolomnya dari List dan Detail, supaya tidak ikut tampil.",
-  },
-  {
-    title: "Bulan",
-    field: "period:text",
-    page: "month",
-    label: "Period",
-    render: ({ register }) => <BaseDateInput name="period" type="month" registration={register("period")} />,
-    code: '<BaseDateInput name="period" type="month" registration={register("period")} />',
-  },
-  {
-    title: "Minggu",
-    field: "work_week:text",
-    page: "week",
-    label: "Work week",
-    render: ({ register }) => <BaseDateInput name="work_week" type="week" registration={register("work_week")} />,
-    code: '<BaseDateInput name="work_week" type="week" registration={register("work_week")} />',
-  },
-  {
-    title: "Jam",
-    field: "opens_at:text",
-    page: "time-picker",
-    label: "Opens at",
-    render: ({ control }) => (
-      <Controller
-        name="opens_at"
-        control={control}
-        render={({ field }) => <BaseTimePicker value={field.value} onChange={field.onChange} />}
-      />
-    ),
-    code: "<BaseTimePicker value={field.value} onChange={field.onChange} />",
-  },
-  {
-    title: "Warna",
-    field: "color:text",
-    page: "color-picker",
-    label: "Color",
-    render: ({ control }) => (
-      <Controller
-        name="color"
-        control={control}
-        render={({ field }) => <BaseColorPicker value={field.value} onChange={field.onChange} />}
-      />
-    ),
-    code: "<BaseColorPicker value={field.value} onChange={field.onChange} />",
-    note: 'Isi warna awalnya di EMPTY_VALUES, mis. color: "#2563eb".',
-  },
-  {
-    title: "NIK",
-    field: "nik:text:unique",
-    page: "nik-input",
-    render: ({ control }) => (
-      <Controller
-        name="nik"
-        control={control}
-        render={({ field }) => <BaseNikInput label="NIK" value={field.value} onChange={field.onChange} />}
-      />
-    ),
-    code: '<BaseNikInput label="NIK" value={field.value} onChange={field.onChange} />',
-  },
-  {
-    title: "NPWP",
-    field: "npwp:text:unique",
-    page: "npwp-input",
-    render: ({ control }) => (
-      <Controller
-        name="npwp"
-        control={control}
-        render={({ field }) => <BaseNpwpInput label="NPWP" value={field.value} onChange={field.onChange} />}
-      />
-    ),
-    code: '<BaseNpwpInput label="NPWP" value={field.value} onChange={field.onChange} />',
-  },
-  {
-    title: "Slider",
-    field: "volume:number",
-    page: "slider",
-    render: ({ control }) => (
-      <Controller
-        name="volume"
-        control={control}
-        render={({ field }) => <BaseSlider label="Volume" showValue value={field.value ?? 0} onChange={field.onChange} />}
-      />
-    ),
-    code: '<BaseSlider label="Volume" showValue value={field.value ?? 0} onChange={field.onChange} />',
-    note: "Isi volume: 0 di EMPTY_VALUES. Tanpa itu slider menunjukkan 0, tetapi nilainya masih kosong.",
-  },
-  {
-    title: "Rating",
-    field: "score:number",
-    page: "rating",
-    label: "Score",
-    render: ({ control }) => <BaseRating name="score" control={control} />,
-    code: '<BaseRating name="score" control={control} />',
-  },
-  {
-    title: "Checkbox",
-    field: "is_featured:switch",
-    page: "checkbox",
-    label: "Featured",
-    render: ({ control }) => <BaseCheckbox name="is_featured" control={control} labelSecondary="Yes" />,
-    code: '<BaseCheckbox name="is_featured" control={control} labelSecondary="Yes" />',
-  },
-  {
-    title: "Radio",
-    field: "size:text",
-    page: "radio",
-    label: "Size",
-    render: ({ control }) => <BaseRadioGroup name="size" control={control} options={LEVELS} />,
-    code: '<BaseRadioGroup name="size" control={control} options={SIZE_OPTIONS} />',
-    note: "Mulai dari text, bukan select, karena nilai radio berupa teks biasa. Tulis sendiri SIZE_OPTIONS-nya.",
+    name: "File",
+    examples: [
+      {
+        title: "Gambar",
+        field: "photo:image",
+        stored: '"https://.../foto.png"',
+        list: "Gambar kecil",
+        page: "form/input-types/file",
+        label: "Photo",
+        render: ({ control }) => (
+          <Controller
+            name="photo"
+            control={control}
+            render={({ field }) => (
+              <CrudUploadInput name="photo" label="Photo" isImage value={field.value} onChange={field.onChange} />
+            )}
+          />
+        ),
+      },
+      {
+        title: "File",
+        field: "attachment:file:optional",
+        stored: '"https://.../kontrak.pdf"',
+        list: "Tautan Open",
+        page: "form/input-types/file",
+        label: "Attachment",
+        render: ({ control }) => (
+          <Controller
+            name="attachment"
+            control={control}
+            render={({ field }) => (
+              <CrudUploadInput name="attachment" label="Attachment" value={field.value} onChange={field.onChange} />
+            )}
+          />
+        ),
+      },
+      {
+        title: "Tanda tangan",
+        field: "approval:signature",
+        stored: '"data:image/png;base64,..."',
+        list: "Tidak tampil, hanya di detail",
+        page: "form/input-types/signature-pad",
+        render: ({ control }) => (
+          <Controller
+            name="approval"
+            control={control}
+            render={({ field }) => <CrudSignatureInput label="Approval" value={field.value} onChange={field.onChange} />}
+          />
+        ),
+      },
+    ],
   },
 ];
 
 const Code = ({ children }: { children: ReactNode }) => <code className="break-words text-xs">{children}</code>;
 
-const ExampleCard = <Values extends object>({
-  example: { title, field, page, label, render },
-  form,
-  children,
-}: {
-  example: Example<Values>;
-  form: UseFormReturn<Values>;
-  children?: ReactNode;
-}) => (
-  <li className="min-w-0 rounded-lg border border-gray-200 p-4 text-sm dark:border-white/10">
-    <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h4 className="font-semibold">{title}</h4>
-      <Link
-        to={`/documentations/form/input-types/${page}`}
-        aria-label={`Dokumentasi ${title}`}
-        className="shrink-0 text-digital-blue-600 underline dark:text-digital-blue-300"
-      >
-        Dokumentasi
-      </Link>
-    </div>
-    <UIFormField label={label}>{render(form)}</UIFormField>
-    <p>
-      Field: <Code>{field}</Code>
-    </p>
-    {children}
-  </li>
+const Row = ({ label, children }: { label: string; children: ReactNode }) => (
+  <div className="flex gap-2">
+    <dt className="w-20 shrink-0 text-gray-600 dark:text-gray-400">{label}</dt>
+    <dd className="min-w-0 break-words">{children}</dd>
+  </div>
 );
 
-const LIST_CLASS = "grid grid-cols-1 gap-4 xl:grid-cols-2";
-
-/** Sepuluh tipe yang dikenal `make:module`, dengan input yang sama seperti hasilnya. */
-export const GeneratedInputs = () => {
-  const form = useForm({ defaultValues: EMPTY_GENERATED });
+/** Semua tipe yang dikenal `make:module`, dengan input yang sama seperti hasilnya. */
+export const InputTypeExamples = () => {
+  const form = useForm({ defaultValues: EMPTY_VALUES });
 
   return (
-    <ul className={LIST_CLASS}>
-      {GENERATED.map((example) => (
-        <ExampleCard key={example.field} example={example} form={form} />
+    <>
+      {GROUPS.map(({ name, examples }) => (
+        <section key={name} aria-label={`Tipe ${name}`}>
+          <h3 className="mb-3 font-semibold">{name}</h3>
+          <ul className="grid grid-cols-1 gap-4 xl:grid-cols-1">
+            {examples.map(({ title, field, stored, list, page, label, render }) => (
+              <li key={field} className="min-w-0 rounded-lg border border-gray-200 p-4 text-sm dark:border-white/10">
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <h4 className="font-semibold">{title}</h4>
+                  <Link
+                    to={`/documentations/${page}`}
+                    aria-label={`Dokumentasi ${title}`}
+                    className="shrink-0 text-digital-blue-600 underline dark:text-digital-blue-300"
+                  >
+                    Dokumentasi
+                  </Link>
+                </div>
+                {label ? <UIFormField label={label}>{render(form)}</UIFormField> : render(form)}
+                <dl className="space-y-1">
+                  <Row label="Field">
+                    <Code>{field}</Code>
+                  </Row>
+                  <Row label="Disimpan">
+                    <Code>{stored}</Code>
+                  </Row>
+                  <Row label="Di tabel">{list}</Row>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
       ))}
-    </ul>
-  );
-};
-
-/** Input lain: dibuat dengan tipe terdekat, lalu diganti di form. */
-export const SwappedInputs = () => {
-  const form = useForm({ defaultValues: EMPTY_SWAPPED });
-
-  return (
-    <ul className={LIST_CLASS}>
-      {SWAPPED.map((example) => (
-        <ExampleCard key={example.field} example={example} form={form}>
-          <p className="mt-2">
-            Ganti dengan: <Code>{example.code}</Code>
-          </p>
-          {example.note && <p className="mt-2 text-gray-700 dark:text-gray-300">{example.note}</p>}
-        </ExampleCard>
-      ))}
-    </ul>
+    </>
   );
 };

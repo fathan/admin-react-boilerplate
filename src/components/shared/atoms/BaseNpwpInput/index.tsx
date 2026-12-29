@@ -7,7 +7,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
-import { Button, Field, Input } from "@chakra-ui/react";
+import { Button, Field, Input, useFieldContext } from "@chakra-ui/react";
 
 import {
   NPWP_KIND_LABELS,
@@ -47,7 +47,7 @@ export interface BaseNpwpInputProps {
   showKind?: boolean;
   /** Pesan error dari luar, mis. validasi server atau React Hook Form. Selalu tampil jika diisi. */
   errorText?: string;
-  /** Default: "NPWP", atau "NITKU" untuk format nitku. */
+  /** Default: "NPWP", atau "NITKU" untuk format nitku. Kosongkan di dalam `UIFormField`. */
   label?: string;
   helperText?: string;
   required?: boolean;
@@ -115,6 +115,7 @@ const BaseNpwpInput = forwardRef<HTMLInputElement, BaseNpwpInputProps>(function 
   const maxLength = getNpwpMaxLength(format);
   const current = normalizeNpwp(value ?? internal).slice(0, maxLength);
   const display = mask ? formatNpwp(current, format) : current;
+  const isInFormField = !!useFieldContext() && label === undefined;
   const fieldLabel = label ?? (format === "nitku" ? "NITKU" : "NPWP");
 
   const update = (digits: string, caretDigits: number | null) => {
@@ -166,6 +167,33 @@ const BaseNpwpInput = forwardRef<HTMLInputElement, BaseNpwpInputProps>(function 
     showKind && kind && isValidNpwp(current, { format, checksum: validateChecksum }) ? NPWP_KIND_LABELS[kind] : undefined;
   const hint = helperText ?? kindHint;
 
+  const input = (
+    <Input
+      ref={inputRef}
+      id={id}
+      name={name}
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder={placeholder ?? PLACEHOLDERS[format]}
+      value={display}
+      onChange={(event) => {
+        const raw = event.target.value;
+        const caret = event.target.selectionStart ?? raw.length;
+        const digits = normalizeNpwp(raw).slice(0, maxLength);
+        update(digits, Math.min(normalizeNpwp(raw.slice(0, caret)).length, digits.length));
+      }}
+      onKeyDown={handleKeyDown}
+      onBlur={(event) => {
+        setTouched(true);
+        onBlur?.(event);
+      }}
+      className="tabular-nums tracking-wide"
+    />
+  );
+
+  // Label dan pesan galatnya dari UIFormField
+  if (isInFormField) return input;
+
   return (
     <Field.Root invalid={!!errorText} required={required} disabled={disabled} readOnly={readOnly} width="full">
       {fieldLabel && (
@@ -174,27 +202,7 @@ const BaseNpwpInput = forwardRef<HTMLInputElement, BaseNpwpInputProps>(function 
           <Field.RequiredIndicator />
         </Field.Label>
       )}
-      <Input
-        ref={inputRef}
-        id={id}
-        name={name}
-        inputMode="numeric"
-        autoComplete="off"
-        placeholder={placeholder ?? PLACEHOLDERS[format]}
-        value={display}
-        onChange={(event) => {
-          const raw = event.target.value;
-          const caret = event.target.selectionStart ?? raw.length;
-          const digits = normalizeNpwp(raw).slice(0, maxLength);
-          update(digits, Math.min(normalizeNpwp(raw.slice(0, caret)).length, digits.length));
-        }}
-        onKeyDown={handleKeyDown}
-        onBlur={(event) => {
-          setTouched(true);
-          onBlur?.(event);
-        }}
-        className="tabular-nums tracking-wide"
-      />
+      {input}
       {errorText ? (
         <Field.ErrorText>
           <span>

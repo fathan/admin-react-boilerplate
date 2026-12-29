@@ -12,6 +12,8 @@ interface MockCrudOptions<T> {
   searchIn: (keyof T)[];
   /** Field yang tidak boleh kembar. Pelanggarannya dijawab 422. */
   unique?: (keyof T & string)[];
+  /** Lengkapi data sebelum dikirim, mis. dengan data dari modul lain. */
+  resolve?: (item: T) => T;
 }
 
 /**
@@ -24,6 +26,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
   createItems,
   searchIn,
   unique = [],
+  resolve = (item) => item,
 }: MockCrudOptions<T>) => {
   let items = createItems();
   const url = `${API_URL}${path}`;
@@ -47,13 +50,19 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
   };
 
   const handlers = [
-    http.get(url, withSession(({ request }) => success(paginate(request, items, searchIn)), [`${module}.view`])),
+    http.get(
+      url,
+      withSession(({ request }) => {
+        const page = paginate(request, items, searchIn);
+        return success({ ...page, data: page.data.map(resolve) });
+      }, [`${module}.view`])
+    ),
 
     http.get(
       `${url}/:id`,
       withSession(({ params }) => {
         const item = find(params["id"]);
-        return item ? success(item) : notFound();
+        return item ? success(resolve(item)) : notFound();
       }, [`${module}.view`])
     ),
 
@@ -70,7 +79,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
           created_at: new Date().toISOString(),
         } as T;
         items = [item, ...items];
-        return success(item, `${label} created`, 201);
+        return success(resolve(item), `${label} created`, 201);
       }, [`${module}.create`])
     ),
 
@@ -86,7 +95,7 @@ export const createMockCrud = <T extends { id: number; created_at: string }>({
 
         const updated = { ...item, ...body, id: item.id };
         items = items.map((current) => (current.id === item.id ? updated : current));
-        return success(updated, `${label} updated`);
+        return success(resolve(updated), `${label} updated`);
       }, [`${module}.update`])
     ),
 

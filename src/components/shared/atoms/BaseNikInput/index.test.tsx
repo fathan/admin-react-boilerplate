@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, vi } from "vitest"
 import BaseNikInput, { isValidNik } from "."
+import UIFormField from "@/components/shared/molecules/UIFormField"
 import { renderWithProviders } from "@/test/test-utils"
 
 describe("isValidNik", () => {
@@ -48,5 +49,18 @@ describe("BaseNikInput", () => {
     renderWithProviders(<BaseNikInput label="NIK" helperText="Sesuai KTP" />)
 
     expect(screen.getByText("Sesuai KTP")).toBeInTheDocument()
+  })
+})
+
+describe("BaseNikInput inside UIFormField", () => {
+  it("takes its label and error from the field", () => {
+    renderWithProviders(
+      <UIFormField label="Nomor" error="Tidak valid">
+        <BaseNikInput />
+      </UIFormField>
+    )
+
+    expect(screen.getByLabelText("Nomor")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryByText("NIK")).not.toBeInTheDocument()
   })
 })

@@ -81,3 +81,10 @@ export const paginate = <T extends object>(request: Request, items: T[], searchI
     links: { first: "", last: "", prev: null, next: null },
   };
 };
+
+/** Gambar contoh untuk data tiruan. */
+export const SAMPLE_IMAGE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%2394a3b8'/%3E%3Cpath d='M8 64l20-26 14 16 10-12 20 22z' fill='%23fff'/%3E%3Ccircle cx='56' cy='24' r='8' fill='%23fff'/%3E%3C/svg%3E";
+
+/** Isi contoh untuk `AppEditor`. */
+export const toSampleRichText = (text: string) => JSON.stringify([{ type: "paragraph", children: [{ text }] }]);

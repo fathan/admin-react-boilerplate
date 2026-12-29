@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Field, Input } from "@chakra-ui/react";
+import { useState, type Ref } from "react";
+import { Field, Input, useFieldContext } from "@chakra-ui/react";
 
 export const NIK_LENGTH = 16;
 
@@ -12,12 +12,15 @@ export interface BaseNikInputProps {
   /** Nilai awal untuk mode tidak terkontrol. */
   defaultValue?: string;
   onChange?: (value: string) => void;
+  /** Default: `"NIK"`. Kosongkan di dalam `UIFormField`, supaya label dan pesan galatnya dari sana. */
   label?: string;
   helperText?: string;
   required?: boolean;
   disabled?: boolean;
   name?: string;
   id?: string;
+  /** Isi dengan `field.ref` dari `Controller`, supaya fokus pindah ke sini saat isinya salah. */
+  inputRef?: Ref<HTMLInputElement>;
   placeholder?: string;
 }
 
@@ -29,16 +32,18 @@ const BaseNikInput = ({
   value,
   defaultValue = "",
   onChange,
-  label = "NIK",
+  label,
   helperText,
   required = false,
   disabled = false,
   name,
   id,
+  inputRef,
   placeholder = "16 digit NIK",
 }: BaseNikInputProps) => {
   const [internal, setInternal] = useState(defaultValue);
   const [touched, setTouched] = useState(false);
+  const isInFormField = !!useFieldContext() && label === undefined;
   const current = value ?? internal;
 
   let errorText: string | undefined;
@@ -48,25 +53,32 @@ const BaseNikInput = ({
     errorText = `NIK harus ${NIK_LENGTH} digit (saat ini ${current.length} digit)`;
   }
 
+  const input = (
+    <Input
+      ref={inputRef}
+      id={id}
+      name={name}
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={NIK_LENGTH}
+      placeholder={placeholder}
+      value={current}
+      onChange={(event) => {
+        const digits = event.target.value.replace(/\D/g, "").slice(0, NIK_LENGTH);
+        if (value === undefined) setInternal(digits);
+        onChange?.(digits);
+      }}
+      onBlur={() => setTouched(true)}
+      className="tabular-nums tracking-wider"
+    />
+  );
+
+  if (isInFormField) return input;
+
   return (
     <Field.Root invalid={!!errorText} required={required} disabled={disabled} width="full">
-      {label && <Field.Label>{label}</Field.Label>}
-      <Input
-        id={id}
-        name={name}
-        inputMode="numeric"
-        autoComplete="off"
-        maxLength={NIK_LENGTH}
-        placeholder={placeholder}
-        value={current}
-        onChange={(event) => {
-          const digits = event.target.value.replace(/\D/g, "").slice(0, NIK_LENGTH);
-          if (value === undefined) setInternal(digits);
-          onChange?.(digits);
-        }}
-        onBlur={() => setTouched(true)}
-        className="tabular-nums tracking-wider"
-      />
+      {label !== "" && <Field.Label>{label ?? "NIK"}</Field.Label>}
+      {input}
       {errorText ? (
         <Field.ErrorText>{errorText}</Field.ErrorText>
       ) : (

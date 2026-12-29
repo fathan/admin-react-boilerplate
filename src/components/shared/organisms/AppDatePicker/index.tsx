@@ -123,6 +123,9 @@ const DatePickerCore = ({
     positioning: { placement: "bottom-start", gutter: 4 },
   });
 
+  // Tombol hapus hanya muncul ketika ada tanggal yang terisi
+  const hasValue = dateValues.length > 0;
+
   /**
    * Bagian tampilan nilai, berbeda per mode:
    * - single: satu input yang bisa diketik
@@ -133,9 +136,10 @@ const DatePickerCore = ({
     if (selectionMode === "range") {
       return (
         <>
-          <DatePicker.Input index={0} aria-label="Tanggal mulai" placeholder={placeholder} />
+          <DatePicker.Input index={0} flex="1 1 0" aria-label="Tanggal mulai" placeholder={placeholder} />
           <span aria-hidden="true">–</span>
-          <DatePicker.Input index={1} aria-label="Tanggal selesai" placeholder={placeholder} />
+          {/* Lebih lebar, karena tombolnya ada di atas input ini */}
+          <DatePicker.Input index={1} flex="1.5 1 0" aria-label="Tanggal selesai" placeholder={placeholder} />
         </>
       );
     }
@@ -144,14 +148,19 @@ const DatePickerCore = ({
         <DatePicker.Trigger
           aria-label="Buka kalender"
           w="full"
-          h="full"
+          minH="10"
+          borderWidth="1px"
+          borderColor={error ? "border.error" : "border"}
+          borderRadius="l2"
+          textStyle="sm"
           px={3}
           justifyContent="space-between"
           fontWeight="normal"
           textAlign="start"
         >
-          <DatePicker.ValueText placeholder={placeholder} />
-          <CalendarDays size={16} />
+          <DatePicker.ValueText placeholder={placeholder} color={hasValue ? "fg" : undefined} truncate />
+          {/* Tempatnya dipakai tombol hapus saat ada tanggal yang terisi */}
+          {!(isClearable && hasValue) && <CalendarDays size={16} />}
         </DatePicker.Trigger>
       );
     }
@@ -171,8 +180,6 @@ const DatePickerCore = ({
   };
 
   const clearValue = () => api.clearValue();
-  // Tombol hapus hanya muncul ketika ada tanggal yang terisi
-  const hasValue = dateValues.length > 0;
 
   return (
     <UIFormField label={label} error={error} helperText={helperText} isRequired={isRequired} className={className}>

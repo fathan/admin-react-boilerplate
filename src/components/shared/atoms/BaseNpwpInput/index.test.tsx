@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+import UIFormField from "@/components/shared/molecules/UIFormField"
 import { renderWithProviders } from "@/test/test-utils"
 import BaseNpwpInput from "."
 
@@ -182,5 +183,18 @@ describe("BaseNpwpInput", () => {
 
     await user.tab()
     expect(onBlur).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("BaseNpwpInput inside UIFormField", () => {
+  it("takes its label and error from the field", () => {
+    renderWithProviders(
+      <UIFormField label="Nomor" error="Tidak valid">
+        <BaseNpwpInput />
+      </UIFormField>
+    )
+
+    expect(screen.getByLabelText("Nomor")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryByText("NPWP")).not.toBeInTheDocument()
   })
 })

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { COMMANDS } from "../src/pages/cms/Documentation/components/ModuleGenerator/examples";
+import { FIELD_TYPES } from "./make-module.fields.mjs";
 import { makeModule, parseArgs, parseFields, parseName, toSingular } from "./make-module.mjs";
 
 const REGISTRIES = [
@@ -12,6 +13,9 @@ const REGISTRIES = [
   "src/components/layouts/Sidebar/menu.ts",
   "src/config/permissions.ts",
 ];
+
+/** Modul tujuan untuk field `relation`. */
+const RELATED = ["src/mocks/tags.ts", "src/types/tag.types.ts"];
 
 let root;
 const read = (file) => readFileSync(join(root, file), "utf8");
@@ -63,6 +67,11 @@ describe("fields", () => {
     [["price:number"], /Field pertama/],
     [["title:text:optional"], /Field pertama/],
     [["title", "title:number"], /kembar/],
+    [["title", "size:radio"], /pilihannya/],
+    [["title", "volume:slider:optional"], /tidak memakai aturan/],
+    [["title", "tag:relation:tags"], /_id/],
+    [["title", "tag_id:relation"], /nama modulnya/],
+    [["title", "tag", "tag_id:relation:tags"], /kembar|bertabrakan/],
   ])("explains what is wrong with %j", (fields, message) => {
     expect(() => parseFields(fields)).toThrow(message);
   });
@@ -99,7 +108,7 @@ describe("makeModule", () => {
   // Batas waktunya longgar, karena disk bisa sibuk saat semua test berjalan bersamaan.
   beforeEach(() => {
     root = mkdtempSync(join(tmpdir(), "make-module-"));
-    REGISTRIES.forEach((file) => {
+    [...REGISTRIES, ...RELATED].forEach((file) => {
       mkdirSync(dirname(join(root, file)), { recursive: true });
       cpSync(file, join(root, file));
     });
@@ -201,6 +210,38 @@ describe("makeModule", () => {
     expect(schema).toContain(String.raw`/^(\+628\d{8,11})?$/`);
     expect(read(`${pages}/List/index.tsx`)).toContain('formatRupiah(value) || "-"');
     expect(read(`${pages}/Detail/index.tsx`)).toContain("formatDateTime(event.publish_at)");
+  });
+
+  it("documents every field type", () => {
+    const page = readFileSync("src/pages/cms/Documentation/components/ModuleGenerator/InputTypeExamples.tsx", "utf8");
+    const examples = [...page.matchAll(/^\s+field: "([^"]+)",/gm)].map(([, field]) => field);
+
+    expect(examples.map((field) => field.split(":")[1]).sort()).toEqual(Object.keys(FIELD_TYPES).sort());
+    examples.forEach((field) => expect(() => makeModule(root, ["samples", "name", field], { isOverwrite: true })).not.toThrow(/Field/));
+  });
+
+  it("connects a relation to its module", () => {
+    makeModule(root, ["articles", "title", "tag_id:relation:tags:optional"]);
+
+    expect(read("src/types/article.types.ts")).toContain("tag?: { id: number; name: string } | null;");
+    expect(read("src/types/article.types.ts")).toContain('Omit<Article, "id" | "created_at" | "tag">');
+    expect(read("src/mocks/articles.ts")).toContain('import { tagsMock } from "./tags";');
+    expect(read("src/pages/cms/Articles/components/ArticleForm/index.tsx")).toContain('endpoint="/cms/tags"');
+  });
+
+  it.each([
+    ["x_id:relation:nothing", /modul nothing belum ada/],
+    ["tag_id:relation:tags/title", /tidak punya field teks "title"/],
+    ["article_id:relation:articles", /modulnya sendiri/],
+  ])("refuses the relation %s and writes nothing", (field, message) => {
+    expect(() => makeModule(root, ["articles", "title", field])).toThrow(message);
+    expect(existsSync(join(root, "src/types/article.types.ts"))).toBe(false);
+  });
+
+  it("holds the save button while a file is uploading", () => {
+    makeModule(root, ["galleries", "title", "photo:image"]);
+
+    expect(read("src/pages/cms/Galleries/components/GalleryForm/index.tsx")).toContain("isDisabled: isUploading");
   });
 
   it("can add several modules, and keeps the line endings", () => {

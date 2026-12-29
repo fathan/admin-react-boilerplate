@@ -5,6 +5,10 @@ export const COMMANDS = {
     "npm run make:module products name:text:unique price:number level:select:low/high notes:textarea:optional",
   allTypes:
     "npm run make:module events title:text:unique description:textarea:optional email:email:unique phone:phone:optional quota:number price:rupiah level:select:basic/pro/vip starts_at:date publish_at:datetime is_active:switch",
+  advanced:
+    "npm run make:module galleries title:text:unique body:richtext tag_id:relation:tags photo:image attachment:file:optional channels:multiselect:web/store/partner keywords:tags:optional score:rating approval:signature",
+  pickers:
+    "npm run make:module trips title:text:unique city:select2:bandung/jakarta/medan/surabaya branches:multiselect2:bandung/medan:optional due_on:datepicker leave_dates:daterange holidays:dates:optional",
   articles:
     "npm run make:module articles title:text:unique summary:textarea content:textarea status:select:draft/published published_at:date:optional",
   employees:

@@ -9,6 +9,7 @@ import { API_URL, failure, paginate, success, TOKEN_PREFIX, withSession } from "
 import { mockUsers, setMockUsers } from "./users";
 import { tagsMock } from "./tags";
 import { posHandlers } from "./pos";
+import { uploadHandlers } from "./uploads";
 import { postsMock } from "./posts";
 import { pagesMock } from "./pages";
 import { categoriesMock } from "./categories";
@@ -140,6 +141,7 @@ export const handlers = [
   ...profileHandlers,
   ...roleHandlers,
   ...posHandlers,
+  ...uploadHandlers,
   ...postsMock.handlers,
   ...pagesMock.handlers,
   ...categoriesMock.handlers,

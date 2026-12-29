@@ -6,27 +6,14 @@ import UICodeSnippet from "@/components/shared/molecules/UICodeSnippet";
 import UITable from "@/components/shared/molecules/UITable";
 
 import { COMMANDS } from "./examples";
-import { GeneratedInputs, SwappedInputs } from "./InputTypeExamples";
+import { InputTypeExamples } from "./InputTypeExamples";
 
 /* ================= DATA ================= */
-
-const FIELD_TYPES = [
-  { type: "text", form: "Input satu baris, maksimal 255 karakter", list: "Teks, ikut dicari", example: "name:text" },
-  { type: "textarea", form: "Input beberapa baris", list: "Tidak tampil, hanya di detail", example: "notes:textarea" },
-  { type: "email", form: "Input email, formatnya diperiksa", list: "Teks, ikut dicari", example: "email:email:unique" },
-  { type: "phone", form: "Nomor HP Indonesia, diawali +62", list: "+6281234567890, ikut dicari", example: "phone:phone:optional" },
-  { type: "number", form: "Input angka", list: "Format Indonesia, mis. 1.500", example: "price:number" },
-  { type: "rupiah", form: "Nominal dengan pemisah ribuan, tanpa desimal", list: "Rp 1.500.000", example: "price:rupiah" },
-  { type: "switch", form: "Tombol geser, awalnya menyala", list: "Badge Yes/No, ada filter", example: "is_active:switch" },
-  { type: "date", form: "Pilih tanggal", list: "15 Jan 2026, ada filter rentang", example: "starts_at:date" },
-  { type: "datetime", form: "Pilih tanggal dan jam", list: "15 Jan 2026, 10:00, ada filter rentang", example: "publish_at:datetime" },
-  { type: "select", form: "Pilihan", list: "Label pilihan, ada filter", example: "level:select:low/high" },
-];
 
 const FIELD_RULES = [
   { rule: "(tanpa aturan)", meaning: "Wajib diisi.", example: "name:text" },
   { rule: "optional", meaning: "Boleh kosong. Dikirim sebagai null.", example: "notes:textarea:optional" },
-  { rule: "unique", meaning: "Tidak boleh kembar. Untuk text, email, dan phone. Diperiksa oleh server.", example: "code:text:unique" },
+  { rule: "unique", meaning: "Tidak boleh kembar. Untuk text, email, url, phone, tel, nik, dan npwp. Diperiksa oleh server.", example: "code:text:unique" },
 ];
 
 const FILES = [
@@ -79,6 +66,10 @@ const PROBLEMS = [
   {
     message: "Field pertama harus text dan wajib diisi",
     solution: "Field pertama menjadi judul data. Pindahkan field seperti name atau title ke urutan pertama.",
+  },
+  {
+    message: "Modul ... belum ada, atau tidak punya field teks",
+    solution: "Untuk relation, buat dulu modul tujuannya. Jika datanya tidak punya name, tulis field lain, mis. post_id:relation:posts/title.",
   },
   {
     message: "Menu tidak muncul, atau aksesnya ditolak",
@@ -155,18 +146,7 @@ const ModuleGeneratorDocumentation = () => (
         Satu field ditulis <Code>nama:tipe:aturan</Code>. Namanya huruf kecil dengan garis bawah, sama seperti nama kolom
         di backend. Jika tipenya tidak ditulis, dianggap <Code>text</Code>.
       </Text>
-      <UITable
-        caption="Tipe field"
-        size="sm"
-        rowKey="type"
-        data={FIELD_TYPES}
-        columns={[
-          { key: "type", header: "Tipe", cell: ({ type }) => <Code>{type}</Code> },
-          { key: "form", header: "Di form", isWrapped: true },
-          { key: "list", header: "Di tabel", isWrapped: true },
-          { key: "example", header: "Contoh", cell: ({ example }) => <Code>{example}</Code> },
-        ]}
-      />
+      <Text>Ada 35 tipe, dari teks biasa sampai unggah gambar. Semuanya ada di bagian 3.</Text>
       <UITable
         caption="Aturan field"
         size="sm"
@@ -187,61 +167,40 @@ const ModuleGeneratorDocumentation = () => (
           <Code>id</Code> dan <Code>created_at</Code> dibuat otomatis, jadi tidak perlu ditulis.
         </li>
         <li>
-          <Code>rupiah</Code> dikirim sebagai angka, mis. <Code>1500000</Code>. <Code>phone</Code> dikirim sebagai teks,
-          mis. <Code>+6281234567890</Code>.
-        </li>
-        <li>
-          <Code>datetime</Code> diisi dalam waktu setempat, lalu dikirim dalam UTC, mis.{" "}
-          <Code>2026-01-15T03:00:00.000Z</Code>.
+          <Code>switch</Code>, <Code>checkbox</Code>, <Code>slider</Code>, dan <Code>color</Code> selalu terisi, jadi tidak
+          memakai aturan.
         </li>
       </ul>
     </Section>
 
     <Section
       title="3. Semua tipe input"
-      description="Semua input di bawah ini bisa dicoba langsung. Teks Field ditulis di perintah make:module."
+      description="Semua input ini bisa dicoba langsung, dan sama persis dengan yang dibuat generator."
     >
-      <h3 className="font-semibold">Dibuat otomatis</h3>
-      <Text>Sepuluh tipe ini dikenal generator. Perintah berikut memakai semuanya sekaligus:</Text>
+      <Text>Contoh dengan tipe dasar, lalu dengan tipe lanjutan:</Text>
       <Command>{COMMANDS.allTypes}</Command>
-      <GeneratedInputs />
-
-      <h3 className="font-semibold">Diganti sendiri setelah modul dibuat</h3>
+      <Command>{COMMANDS.advanced}</Command>
+      <Text>Dengan <Code>AppDatePicker</Code> dan <Code>AppSelect2</Code>:</Text>
+      <Command>{COMMANDS.pickers}</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>
+          <Code>date</Code> memakai kalender bawaan browser. <Code>datepicker</Code> memakai <Code>AppDatePicker</Code>, yang
+          tampilannya sama di semua browser.
+        </li>
+        <li>
+          <Code>select</Code> untuk pilihan yang sedikit. <Code>select2</Code> memakai <Code>AppSelect2</Code>, yang bisa
+          dicari, untuk daftar yang panjang. Jika pilihannya dari modul lain, pakai <Code>relation</Code>.
+        </li>
+        <li>
+          Jika backend butuh kolom tanggal mulai dan selesai yang terpisah, pakai dua field <Code>datepicker</Code>, bukan{" "}
+          <Code>daterange</Code>.
+        </li>
+      </ul>
+      <InputTypeExamples />
       <Text>
-        Input lain belum punya tipe sendiri. Buat dengan field yang tertulis, lalu ganti inputnya di{" "}
-        <Code>components/ProductForm/index.tsx</Code>. Jika memakai <Code>register</Code> atau <Code>control</Code>, cukup
-        ganti isi <Code>UIFormField</Code>:
-      </Text>
-      <UICodeSnippet
-        fileName="ProductForm/index.tsx"
-        code={`// website:text, setelah inputnya diganti
-<UIFormField label="Website" isRequired error={errors.website?.message}>
-  <BaseTextInput name="website" type="url" registration={register("website")} />
-</UIFormField>`}
-      />
-      <Text>
-        Jika memakai <Code>field.value</Code>, bungkus dengan <Code>Controller</Code>, dan ambil <Code>control</Code> dari{" "}
-        <Code>useForm</Code>. Hapus <Code>label</Code> di <Code>UIFormField</Code> jika inputnya sudah punya label sendiri:
-      </Text>
-      <UICodeSnippet
-        fileName="ProductForm/index.tsx"
-        code={`import { Controller, useForm } from "react-hook-form";
-
-// nik:text:unique, setelah inputnya diganti
-<UIFormField error={errors.nik?.message}>
-  <Controller
-    name="nik"
-    control={control}
-    render={({ field }) => <BaseNikInput label="NIK" value={field.value} onChange={field.onChange} />}
-  />
-</UIFormField>`}
-      />
-      <SwappedInputs />
-      <Text>
-        Tidak termasuk di sini: <PageLink to="/documentations/form/input-types/file">File</PageLink> dan{" "}
-        <PageLink to="/documentations/form/input-types/signature-pad">Signature Pad</PageLink>, karena cara mengirimnya juga
-        harus diubah, serta <PageLink to="/documentations/form/select2">Select2</PageLink>, karena datanya berasal dari
-        modul lain.
+        Tidak tersedia sebagai tipe: password, karena tidak boleh dikirim kembali atau tampil di tabel. Untuk akun, pakai
+        modul Users. <PageLink to="/documentations/form/region-select">Pilih Wilayah</PageLink> juga belum, karena sumber
+        data wilayahnya berbeda di setiap aplikasi.
       </Text>
     </Section>
 
@@ -367,7 +326,60 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="7. Menambah field belakangan"
+      title="7. Backend untuk tipe lanjutan"
+      description="Kebanyakan tipe hanya mengirim teks atau angka. Tiga ini butuh penyesuaian di backend."
+    >
+      <h3 className="font-semibold">image dan file</h3>
+      <Text>
+        File langsung diunggah saat dipilih, lalu alamatnya yang disimpan di data. Backend perlu satu endpoint untuk semua
+        modul, yaitu <Code>POST /cms/uploads</Code> dengan <Code>multipart/form-data</Code> dan field <Code>file</Code>:
+      </Text>
+      <UICodeSnippet
+        language="json"
+        fileName="POST /cms/uploads"
+        code={`{
+  "success": true,
+  "message": "File uploaded",
+  "data": { "url": "https://cdn.example.com/uploads/foto.png" }
+}`}
+      />
+      <Text>
+        Batas 5 MB di form hanya membantu pengguna. Ukuran dan jenis file tetap wajib diperiksa di server. File yang diunggah
+        tetapi datanya batal disimpan perlu dibersihkan berkala. Alamat endpoint-nya diatur di{" "}
+        <Code>services/upload.service.ts</Code>.
+      </Text>
+
+      <h3 className="font-semibold">relation</h3>
+      <Text>
+        Yang dikirim hanya id-nya. Saat membaca data, sertakan juga data terkaitnya supaya namanya bisa ditampilkan tanpa
+        permintaan tambahan:
+      </Text>
+      <UICodeSnippet
+        language="json"
+        fileName="GET /cms/articles/1"
+        code={`{
+  "id": 1,
+  "title": "Panduan kopi",
+  "tag_id": 7,
+  "tag": { "id": 7, "name": "Kopi" }
+}`}
+      />
+      <Text>
+        Modul tujuannya harus sudah dibuat dengan generator ini, dan pengguna butuh izin melihatnya, mis.{" "}
+        <Code>tags.view</Code>. Jika yang ditampilkan bukan <Code>name</Code>, tulis field-nya:{" "}
+        <Code>post_id:relation:posts/title</Code>.
+      </Text>
+
+      <h3 className="font-semibold">richtext dan signature</h3>
+      <Text>
+        <Code>richtext</Code> disimpan sebagai teks JSON, bukan HTML, dan ditampilkan kembali dengan <Code>AppEditor</Code>.{" "}
+        <Code>signature</Code> disimpan sebagai data URL. Keduanya bisa panjang, jadi pakai kolom <Code>longText</Code>, bukan{" "}
+        <Code>string</Code>.
+      </Text>
+    </Section>
+
+    <Section
+      title="8. Menambah field belakangan"
       description="Perintahnya hanya untuk membuat modul baru. Field tambahan ditulis manual. Contoh ini menambahkan color yang boleh kosong ke modul Tags."
     >
       <UICodeSnippet
@@ -421,7 +433,7 @@ color: { header: "Color", format: (value) => value ?? "-" },
     </Section>
 
     <Section
-      title="8. Menghapus modul"
+      title="9. Menghapus modul"
       description="Tidak ada perintah khusus. Hapus file dan pendaftarannya."
     >
       <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
@@ -441,7 +453,7 @@ color: { header: "Color", format: (value) => value ?? "-" },
       </ol>
     </Section>
 
-    <Section title="9. Jika ada masalah" description="Pesan yang mungkin muncul dan cara mengatasinya.">
+    <Section title="10. Jika ada masalah" description="Pesan yang mungkin muncul dan cara mengatasinya.">
       <UITable
         caption="Masalah dan solusinya"
         isCaptionHidden
@@ -454,12 +466,12 @@ color: { header: "Color", format: (value) => value ?? "-" },
         ]}
       />
       <Text>
-        Belum tersedia: upload file, relasi antar data, dan editor teks. Buat modulnya dulu, lalu tambahkan sendiri. Lihat{" "}
-        <PageLink to="/documentations/integration-api/send-form-data">Send Form Data</PageLink> untuk upload, dan{" "}
-        <PageLink to="/documentations/integration-api/new-resource">Resource Baru</PageLink> untuk menulis semuanya manual.
+        Ingin menulis semuanya manual? Lihat{" "}
+        <PageLink to="/documentations/integration-api/new-resource">Resource Baru</PageLink>.
       </Text>
       <Text>
-        Ingin mengubah pola untuk semua modul berikutnya? Edit <Code>scripts/make-module.templates.mjs</Code>. Modul yang
+        Ingin mengubah pola untuk semua modul berikutnya? Edit <Code>scripts/make-module.templates.mjs</Code>, atau{" "}
+        <Code>scripts/make-module.fields.mjs</Code> untuk satu tipe field. Modul yang
         sudah dibuat tidak ikut berubah.
       </Text>
     </Section>

@@ -33,6 +33,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import ErrorBoundary from './ErrorBoundary';
+import { parseEditorContent, serializeEditorContent } from './content';
 
 type BlockType =
   | 'paragraph'
@@ -356,9 +357,25 @@ const EditorToolbar = () => {
   );
 };
 
-const AppEditor = () => {
+export interface AppEditorProps {
+  /** Isi awal, hasil `onChange` sebelumnya. Tanpa ini, isinya disimpan sendiri di `localStorage`. */
+  value?: string;
+  /** Menerima isi dokumen dalam bentuk teks JSON, atau `""` jika kosong. */
+  onChange?: (value: string) => void;
+  /** Hanya menampilkan isinya, tanpa toolbar dan bingkai. Default: `false`. */
+  isReadOnly?: boolean;
+  /** Nama area tulis untuk pembaca layar. */
+  ariaLabel?: string;
+}
+
+/**
+ * Organism: editor teks berformat. Isinya disimpan sebagai JSON, bukan HTML, supaya aman ditampilkan kembali.
+ * `value` hanya dibaca saat pertama kali tampil.
+ */
+const AppEditor = ({ value, onChange, isReadOnly = false, ariaLabel }: AppEditorProps) => {
   const editor = useMemo(() => withHistory(withReact(createEditor())), []);
-  const [initialValue] = useState<Descendant[]>(loadInitialValue);
+  const isInForm = value !== undefined;
+  const [initialValue] = useState<Descendant[]>(() => (isInForm ? parseEditorContent(value) : loadInitialValue()));
 
   const renderElement = useCallback((props: RenderElementProps) => {
     const { element, attributes, children } = props;
@@ -447,27 +464,34 @@ const AppEditor = () => {
 
   return (
     <ErrorBoundary>
-      <div className="border border-gray-200 dark:border-white/10 rounded-lg p-6">
+      <div className={isReadOnly ? '' : `w-full border border-gray-200 dark:border-white/10 rounded-lg ${isInForm ? 'p-4' : 'p-6'}`}>
         <Slate
           editor={editor}
           initialValue={initialValue}
           onChange={newValue => {
             // Hanya simpan saat isi dokumen berubah, bukan saat kursor/seleksi berpindah.
             const isContentChange = editor.operations.some(op => op.type !== 'set_selection');
-            if (isContentChange) {
+            if (!isContentChange) return;
+            if (isInForm) {
+              onChange?.(serializeEditorContent(newValue));
+            } else {
               localStorage.setItem('content', JSON.stringify(newValue));
             }
           }}
         >
-          <div className="border-b border-gray-200 dark:border-white/10 pb-4 mb-4">
-            <EditorToolbar />
-          </div>
+          {!isReadOnly && (
+            <div className="border-b border-gray-200 dark:border-white/10 pb-4 mb-4">
+              <EditorToolbar />
+            </div>
+          )}
           <Editable
+            readOnly={isReadOnly}
+            aria-label={ariaLabel}
             renderElement={renderElement}
             renderLeaf={renderLeaf}
             onKeyDown={handleKeyDown}
-            placeholder="Start typing..."
-            className="min-h-[500px] focus:outline-none prose max-w-none"
+            placeholder={isReadOnly ? undefined : 'Start typing...'}
+            className={`${isReadOnly ? '' : isInForm ? 'min-h-40' : 'min-h-[500px]'} focus:outline-none prose max-w-none`}
           />
         </Slate>
       </div>
