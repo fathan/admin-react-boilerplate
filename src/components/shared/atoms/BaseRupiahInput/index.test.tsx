@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, vi } from "vitest"
 import BaseRupiahInput, { formatRupiah, parseRupiah } from "."
+import UIFormField from "@/components/shared/molecules/UIFormField"
 import { renderWithProviders } from "@/test/test-utils"
 
 describe("formatRupiah / parseRupiah", () => {
@@ -58,5 +59,18 @@ describe("BaseRupiahInput", () => {
     await user.tab()
 
     expect(screen.getByText("Maksimal Rp 1.000.000")).toBeInTheDocument()
+  })
+})
+
+describe("BaseRupiahInput inside UIFormField", () => {
+  it("takes its label and error from the field", () => {
+    renderWithProviders(
+      <UIFormField label="Kontak" error="Tidak valid">
+        <BaseRupiahInput />
+      </UIFormField>
+    )
+
+    expect(screen.getByLabelText("Kontak")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryByText("Nominal")).not.toBeInTheDocument()
   })
 })

@@ -6,22 +6,27 @@ import UICodeSnippet from "@/components/shared/molecules/UICodeSnippet";
 import UITable from "@/components/shared/molecules/UITable";
 
 import { COMMANDS } from "./examples";
+import { GeneratedInputs, SwappedInputs } from "./InputTypeExamples";
 
 /* ================= DATA ================= */
 
 const FIELD_TYPES = [
   { type: "text", form: "Input satu baris, maksimal 255 karakter", list: "Teks, ikut dicari", example: "name:text" },
   { type: "textarea", form: "Input beberapa baris", list: "Tidak tampil, hanya di detail", example: "notes:textarea" },
+  { type: "email", form: "Input email, formatnya diperiksa", list: "Teks, ikut dicari", example: "email:email:unique" },
+  { type: "phone", form: "Nomor HP Indonesia, diawali +62", list: "+6281234567890, ikut dicari", example: "phone:phone:optional" },
   { type: "number", form: "Input angka", list: "Format Indonesia, mis. 1.500", example: "price:number" },
+  { type: "rupiah", form: "Nominal dengan pemisah ribuan, tanpa desimal", list: "Rp 1.500.000", example: "price:rupiah" },
   { type: "switch", form: "Tombol geser, awalnya menyala", list: "Badge Yes/No, ada filter", example: "is_active:switch" },
   { type: "date", form: "Pilih tanggal", list: "15 Jan 2026, ada filter rentang", example: "starts_at:date" },
+  { type: "datetime", form: "Pilih tanggal dan jam", list: "15 Jan 2026, 10:00, ada filter rentang", example: "publish_at:datetime" },
   { type: "select", form: "Pilihan", list: "Label pilihan, ada filter", example: "level:select:low/high" },
 ];
 
 const FIELD_RULES = [
   { rule: "(tanpa aturan)", meaning: "Wajib diisi.", example: "name:text" },
   { rule: "optional", meaning: "Boleh kosong. Dikirim sebagai null.", example: "notes:textarea:optional" },
-  { rule: "unique", meaning: "Tidak boleh kembar. Hanya untuk text, dan diperiksa oleh server.", example: "code:text:unique" },
+  { rule: "unique", meaning: "Tidak boleh kembar. Untuk text, email, dan phone. Diperiksa oleh server.", example: "code:text:unique" },
 ];
 
 const FILES = [
@@ -181,10 +186,66 @@ const ModuleGeneratorDocumentation = () => (
         <li>
           <Code>id</Code> dan <Code>created_at</Code> dibuat otomatis, jadi tidak perlu ditulis.
         </li>
+        <li>
+          <Code>rupiah</Code> dikirim sebagai angka, mis. <Code>1500000</Code>. <Code>phone</Code> dikirim sebagai teks,
+          mis. <Code>+6281234567890</Code>.
+        </li>
+        <li>
+          <Code>datetime</Code> diisi dalam waktu setempat, lalu dikirim dalam UTC, mis.{" "}
+          <Code>2026-01-15T03:00:00.000Z</Code>.
+        </li>
       </ul>
     </Section>
 
-    <Section title="3. Contoh siap salin" description="Ganti nama dan field-nya sesuai kebutuhan.">
+    <Section
+      title="3. Semua tipe input"
+      description="Semua input di bawah ini bisa dicoba langsung. Teks Field ditulis di perintah make:module."
+    >
+      <h3 className="font-semibold">Dibuat otomatis</h3>
+      <Text>Sepuluh tipe ini dikenal generator. Perintah berikut memakai semuanya sekaligus:</Text>
+      <Command>{COMMANDS.allTypes}</Command>
+      <GeneratedInputs />
+
+      <h3 className="font-semibold">Diganti sendiri setelah modul dibuat</h3>
+      <Text>
+        Input lain belum punya tipe sendiri. Buat dengan field yang tertulis, lalu ganti inputnya di{" "}
+        <Code>components/ProductForm/index.tsx</Code>. Jika memakai <Code>register</Code> atau <Code>control</Code>, cukup
+        ganti isi <Code>UIFormField</Code>:
+      </Text>
+      <UICodeSnippet
+        fileName="ProductForm/index.tsx"
+        code={`// website:text, setelah inputnya diganti
+<UIFormField label="Website" isRequired error={errors.website?.message}>
+  <BaseTextInput name="website" type="url" registration={register("website")} />
+</UIFormField>`}
+      />
+      <Text>
+        Jika memakai <Code>field.value</Code>, bungkus dengan <Code>Controller</Code>, dan ambil <Code>control</Code> dari{" "}
+        <Code>useForm</Code>. Hapus <Code>label</Code> di <Code>UIFormField</Code> jika inputnya sudah punya label sendiri:
+      </Text>
+      <UICodeSnippet
+        fileName="ProductForm/index.tsx"
+        code={`import { Controller, useForm } from "react-hook-form";
+
+// nik:text:unique, setelah inputnya diganti
+<UIFormField error={errors.nik?.message}>
+  <Controller
+    name="nik"
+    control={control}
+    render={({ field }) => <BaseNikInput label="NIK" value={field.value} onChange={field.onChange} />}
+  />
+</UIFormField>`}
+      />
+      <SwappedInputs />
+      <Text>
+        Tidak termasuk di sini: <PageLink to="/documentations/form/input-types/file">File</PageLink> dan{" "}
+        <PageLink to="/documentations/form/input-types/signature-pad">Signature Pad</PageLink>, karena cara mengirimnya juga
+        harus diubah, serta <PageLink to="/documentations/form/select2">Select2</PageLink>, karena datanya berasal dari
+        modul lain.
+      </Text>
+    </Section>
+
+    <Section title="4. Contoh siap salin" description="Ganti nama dan field-nya sesuai kebutuhan.">
       <Text>Artikel, dengan status dan tanggal terbit yang boleh kosong:</Text>
       <Command>{COMMANDS.articles}</Command>
       <Text>Karyawan, dengan nomor induk yang tidak boleh kembar:</Text>
@@ -209,12 +270,17 @@ const ModuleGeneratorDocumentation = () => (
           Alamatnya tetap <Code>/products</Code>, dan menunya tetap di kelompok Other. Pindahkan menunya sendiri di{" "}
           <Code>components/layouts/Sidebar/menu.ts</Code>.
         </li>
-        <li>Nama grup berawalan huruf besar dan hanya satu tingkat. Foldernya dibuat otomatis jika belum ada.</li>
+        <li>Foldernya dibuat otomatis jika belum ada. Huruf besar kecilnya harus sama dengan folder yang sudah ada.</li>
       </ul>
+      <Text>
+        Kedalamannya bebas, termasuk di dalam folder modul lain. Yang ini dibuat di{" "}
+        <Code>src/pages/cms/Sales/Retail/components/Brands</Code>:
+      </Text>
+      <Command>{COMMANDS.nestedGroup}</Command>
     </Section>
 
     <Section
-      title="4. File yang dibuat"
+      title="5. File yang dibuat"
       description="Semua ada di folder src. Contohnya memakai modul products tanpa grup."
     >
       <UITable
@@ -239,7 +305,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="5. Sambungkan ke backend"
+      title="6. Sambungkan ke backend"
       description={
         <>
           Matikan API tiruan dengan <Code>VITE_API_MOCK=false</Code> di <Code>.env.development</Code>, lalu jalankan ulang{" "}
@@ -301,7 +367,7 @@ const ModuleGeneratorDocumentation = () => (
     </Section>
 
     <Section
-      title="6. Menambah field belakangan"
+      title="7. Menambah field belakangan"
       description="Perintahnya hanya untuk membuat modul baru. Field tambahan ditulis manual. Contoh ini menambahkan color yang boleh kosong ke modul Tags."
     >
       <UICodeSnippet
@@ -355,11 +421,11 @@ color: { header: "Color", format: (value) => value ?? "-" },
     </Section>
 
     <Section
-      title="7. Menghapus modul"
+      title="8. Menghapus modul"
       description="Tidak ada perintah khusus. Hapus file dan pendaftarannya."
     >
       <ol className="list-decimal space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
-        <li>Hapus semua file di tabel bagian 4.</li>
+        <li>Hapus semua file di tabel bagian 5.</li>
         <li>
           Hapus dua baris <Code>productsRoutes</Code> di <Code>routes/private/index.tsx</Code>.
         </li>
@@ -375,7 +441,7 @@ color: { header: "Color", format: (value) => value ?? "-" },
       </ol>
     </Section>
 
-    <Section title="8. Jika ada masalah" description="Pesan yang mungkin muncul dan cara mengatasinya.">
+    <Section title="9. Jika ada masalah" description="Pesan yang mungkin muncul dan cara mengatasinya.">
       <UITable
         caption="Masalah dan solusinya"
         isCaptionHidden

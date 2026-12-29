@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, it, expect, vi } from "vitest"
 import BasePhoneInput, { isValidIdPhone, toE164, toNationalPhone } from "."
+import UIFormField from "@/components/shared/molecules/UIFormField"
 import { renderWithProviders } from "@/test/test-utils"
 
 describe("phone helpers", () => {
@@ -54,5 +55,18 @@ describe("BasePhoneInput", () => {
     renderWithProviders(<BasePhoneInput label="Telepon" />)
 
     expect(screen.getByText("+62")).toBeInTheDocument()
+  })
+})
+
+describe("BasePhoneInput inside UIFormField", () => {
+  it("takes its label and error from the field", () => {
+    renderWithProviders(
+      <UIFormField label="Kontak" error="Tidak valid">
+        <BasePhoneInput />
+      </UIFormField>
+    )
+
+    expect(screen.getByLabelText("Kontak")).toHaveAttribute("aria-invalid", "true")
+    expect(screen.queryByText("Nomor telepon")).not.toBeInTheDocument()
   })
 })

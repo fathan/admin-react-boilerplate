@@ -1,12 +1,13 @@
 // Membuat satu modul CRUD lengkap. Cara pakai: npm run make:module
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { getTemplates } from "./make-module.templates.mjs";
 
-const TYPES = ["text", "textarea", "number", "switch", "date", "select"];
+const TYPES = ["text", "textarea", "email", "phone", "number", "rupiah", "switch", "date", "datetime", "select"];
+const UNIQUE_TYPES = ["text", "email", "phone"];
 const RESERVED_FIELDS = ["id", "created_at"];
 const DEFAULT_FIELDS = ["name:text:unique", "description:textarea:optional", "is_active:switch"];
 
@@ -23,14 +24,16 @@ Contoh:
 Field:  nama_field:tipe:aturan
   tipe    ${TYPES.join(", ")}. Default: text
   select  pilihannya wajib diisi, dipisah garis miring: level:select:low/high
-  aturan  optional = boleh kosong, unique = tidak boleh kembar
+  aturan  optional = boleh kosong
+          unique   = tidak boleh kembar, untuk ${UNIQUE_TYPES.join(", ")}
 
   Field pertama menjadi judul data, jadi harus text dan wajib diisi.
   Tanpa field: ${DEFAULT_FIELDS.join(" ")}
 
 Pilihan, ditulis di akhir setelah "--":
-  -- --group=Sales   simpan halamannya di src/pages/cms/Sales. Alamat dan menunya tidak berubah.
-  -- --overwrite     ganti modul yang sudah ada.
+  -- --group=Sales          simpan halamannya di src/pages/cms/Sales. Alamat dan menunya tidak berubah.
+  -- --group=Sales/Retail   kedalamannya bebas.
+  -- --overwrite            ganti modul yang sudah ada.
 `;
 
 /** Kesalahan pemakaian. Pesannya ditampilkan tanpa stack trace. */
@@ -91,7 +94,7 @@ export const parseFields = (inputs) => {
     const unknown = rules.find((rule) => !["optional", "unique"].includes(rule));
     if (unknown !== undefined) fail(`aturan "${unknown}" tidak dikenal.`);
     if (type === "switch" && rules.length) fail("switch tidak memakai aturan.");
-    if (rules.includes("unique") && type !== "text") fail("unique hanya untuk text.");
+    if (rules.includes("unique") && !UNIQUE_TYPES.includes(type)) fail(`unique hanya untuk ${UNIQUE_TYPES.join(", ")}.`);
 
     return {
       name,
@@ -112,12 +115,32 @@ export const parseFields = (inputs) => {
   return fields;
 };
 
-/** Folder grup di `src/pages/cms`, hanya satu tingkat. Kosong berarti tanpa grup. */
+/** Folder di dalam `src/pages/cms`, sedalam apa pun, mis. `Sales/Retail`. Kosong berarti tanpa grup. */
 export const parseGroup = (group = "") => {
-  if (group && !/^[A-Z][A-Za-z0-9]*$/.test(group)) {
-    throw new UsageError(`Nama grup "${group}" tidak valid. Pakai satu nama folder berawalan huruf besar, mis. --group=Sales.`);
+  const path = group.replace(/\\/g, "/").replace(/\/$/, "");
+  if (path && !path.split("/").every((name) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(name))) {
+    throw new UsageError(
+      `Grup "${group}" tidak valid. Pakai nama folder tanpa spasi, dipisah garis miring, mis. --group=Sales/Retail.`
+    );
   }
-  return group;
+  return path;
+};
+
+/**
+ * Tolak folder yang hanya berbeda huruf besar kecil dari yang sudah ada. Windows dan macOS menganggapnya sama, tetapi
+ * impornya gagal saat di-build di Linux.
+ */
+const checkFolderCase = (root, pagesPath) => {
+  let folder = "src";
+  for (const name of pagesPath.split("/")) {
+    if (!existsSync(join(root, folder))) return;
+    const names = readdirSync(join(root, folder));
+    const similar = names.find((other) => other.toLowerCase() === name.toLowerCase());
+    if (similar && !names.includes(name)) {
+      throw new UsageError(`Folder ${folder}/${similar} sudah ada. Tulis "${similar}", bukan "${name}".`);
+    }
+    folder += `/${name}`;
+  }
 };
 
 /** Pisahkan nama modul dan field dari pilihannya. */
@@ -157,9 +180,7 @@ export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
   const pagesPath = ["pages/cms", group, names.Plural].filter(Boolean).join("/");
   const read = (file) => readFileSync(join(root, file), "utf8");
 
-  if (group && existsSync(join(root, `src/pages/cms/${group}/index.tsx`))) {
-    throw new UsageError(`src/pages/cms/${group} adalah modul, bukan grup. Pakai nama grup lain.`);
-  }
+  checkFolderCase(root, pagesPath);
 
   const routeFile = `src/routes/private/${names.plural}.routes.tsx`;
   // Route lama bisa memakai nama lain, mis. `mediasRoutes`; pertahankan supaya pendaftarannya tetap cocok
@@ -170,7 +191,7 @@ export const planModule = (root, nameInput, fieldInputs = [], groupInput) => {
   // Mengganti modul di lokasi lain akan meninggalkan halaman lamanya tanpa route
   const currentPath =
     existsSync(join(root, routeFile)) &&
-    read(routeFile).match(new RegExp(`@/(pages/cms/(?:\\w+/)?${names.Plural})["\']`))?.[1];
+    read(routeFile).match(new RegExp(`@/(pages/cms/(?:[\\w-]+/)*${names.Plural})["\']`))?.[1];
   if (currentPath && currentPath !== pagesPath) {
     throw new UsageError(
       `Modul ${names.plural} sudah ada di src/${currentPath}, jadi tidak ada yang diubah.\n` +

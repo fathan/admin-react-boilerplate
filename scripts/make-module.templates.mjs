@@ -8,7 +8,19 @@ const indent = (text, size) =>
     .join("\n");
 const block = (items, size) => indent(join(items), size);
 
-const TS_TYPES = { text: "string", textarea: "string", number: "number", switch: "boolean", date: "string" };
+const TS_TYPES = {
+  text: "string",
+  textarea: "string",
+  email: "string",
+  phone: "string",
+  number: "number",
+  rupiah: "number",
+  switch: "boolean",
+  date: "string",
+  datetime: "string",
+};
+/** Tipe yang ikut dicari lewat `search`. */
+const SEARCHABLE_TYPES = ["text", "email", "phone"];
 
 const getTsType = ({ type, options, isOptional }) => {
   const base = type === "select" ? options.map(({ value }) => `"${value}"`).join(" | ") : TS_TYPES[type];
@@ -55,6 +67,14 @@ export const {
 
 const getSample = (field, index, singularLabel) => {
   switch (field.type) {
+    case "email":
+      return `\`${field.name.replace(/_/g, "-")}\${number}@example.com\``;
+    case "phone":
+      return "`+62812${34560000 + number}`";
+    case "rupiah":
+      return "number * 15000";
+    case "datetime":
+      return '`2026-${String((number % 12) + 1).padStart(2, "0")}-15T03:30:00.000Z`';
     case "number":
       return "number * 10";
     case "switch":
@@ -70,7 +90,7 @@ const getSample = (field, index, singularLabel) => {
 
 const mockFile = ({ Singular, singular, plural, singularLabel, fields, mock }) => {
   const selects = fields.filter(({ type }) => type === "select");
-  const searchable = fields.filter(({ type }) => type === "text");
+  const searchable = fields.filter(({ type }) => SEARCHABLE_TYPES.includes(type));
   const unique = fields.filter(({ isUnique }) => isUnique);
   const quote = (items) => items.map(({ name }) => `"${name}"`).join(", ");
 
@@ -179,14 +199,16 @@ const getColumn = (field, { camelSingular, plural }, index) => {
     return `${name}: { header: "${label}", format: (value) => getOptionLabel(${optionsName(field)}, value) ?? "-" },`;
   }
   if (type === "date") return `${name}: { header: "${label}", format: (value) => formatDate(value) },`;
+  if (type === "datetime") return `${name}: { header: "${label}", format: (value) => formatDateTime(value) },`;
   if (type === "number") return `${name}: { header: "${label}", format: (value) => formatNumber(value) },`;
+  if (type === "rupiah") return `${name}: { header: "${label}", format: (value) => formatRupiah(value) || "-" },`;
   return `${name}: { header: "${label}"${field.isOptional ? ', format: (value) => value ?? "-"' : ""} },`;
 };
 
 const getFilter = (field) => {
   const { name, label, type } = field;
   if (type === "select") return `{ key: "${name}", label: "${label}", type: "select", options: ${optionsName(field)} },`;
-  if (type === "date") return `{ key: "${name}", label: "${label}", type: "dateRange" },`;
+  if (["date", "datetime"].includes(type)) return `{ key: "${name}", label: "${label}", type: "dateRange" },`;
   if (type === "switch") {
     return `{
   key: "${name}",
@@ -209,7 +231,7 @@ const optionsImport = (fields, isWithLabel = true) => {
 
 const listPage = (context) => {
   const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields } = context;
-  const searchable = fields.filter(({ type }) => type === "text").map(({ label }) => label.toLowerCase());
+  const searchable = fields.filter(({ type }) => SEARCHABLE_TYPES.includes(type)).map(({ label }) => label.toLowerCase());
 
   return `${join([
     'import { useState } from "react";',
@@ -220,6 +242,7 @@ const listPage = (context) => {
     has(fields, "switch") && 'import BaseBadge from "@/components/shared/atoms/BaseBadge";',
     'import BaseButton from "@/components/shared/atoms/BaseButton";',
     has(fields, "number") && 'import { formatNumber } from "@/components/shared/atoms/BaseNumberFormat/utils";',
+    has(fields, "rupiah") && 'import { formatRupiah } from "@/components/shared/atoms/BaseRupiahInput";',
     'import UIContentCard from "@/components/shared/molecules/UIContentCard";',
     'import AppDataTable from "@/components/shared/organisms/AppDataTable";',
     `import { useDelete${Plural}, use${Plural} } from "@/hooks/api/${plural}";`,
@@ -228,7 +251,7 @@ const listPage = (context) => {
     'import { createColumns } from "@/types/createColumns";',
     'import type { BulkAction, RowAction, ServerSideParams, TableFilter } from "@/types/datatable.types";',
     `import type { ${Singular} } from "@/types/${singular}.types";`,
-    'import { formatDate } from "@/utils/date.utils";',
+    `import { formatDate${has(fields, "datetime") ? ", formatDateTime" : ""} } from "@/utils/date.utils";`,
     has(fields, "select") && `import { ${optionsImport(fields)} } from "../options";`,
   ])}
 
@@ -407,7 +430,9 @@ const getDetail = (field, camelSingular) => {
   }
   const content = {
     date: `formatDate(${value})`,
+    datetime: `formatDateTime(${value})`,
     number: `formatNumber(${value})`,
+    rupiah: `formatRupiah(${value}) || "-"`,
     select: `getOptionLabel(${optionsName(field)}, ${value})`,
   }[type];
   const wide = type === "textarea" ? " isWide" : "";
@@ -425,12 +450,13 @@ const detailPage = ({ Singular, Plural, camelSingular, singular, plural, singula
   has(fields, "switch") && 'import BaseBadge from "@/components/shared/atoms/BaseBadge";',
   'import BaseButton from "@/components/shared/atoms/BaseButton";',
   has(fields, "number") && 'import { formatNumber } from "@/components/shared/atoms/BaseNumberFormat/utils";',
+  has(fields, "rupiah") && 'import { formatRupiah } from "@/components/shared/atoms/BaseRupiahInput";',
   'import UIContentCard from "@/components/shared/molecules/UIContentCard";',
   `import { useDelete${Plural}, use${Singular}Detail } from "@/hooks/api/${plural}";`,
   'import { usePageTitle } from "@/hooks/shared/usePageTitle";',
   'import { usePermissions } from "@/hooks/shared/usePermissions";',
   `import type { ${Singular} } from "@/types/${singular}.types";`,
-  'import { formatDate } from "@/utils/date.utils";',
+  `import { formatDate${has(fields, "datetime") ? ", formatDateTime" : ""} } from "@/utils/date.utils";`,
   has(fields, "select") && `import { ${optionsImport(fields)} } from "../options";`,
 ])}
 
@@ -502,7 +528,17 @@ const getRule = ({ type, label, isOptional, options }) => {
   switch (type) {
     case "switch":
       return "z.boolean()";
+    case "email":
+      return isOptional
+        ? `z\n  .string()\n  .trim()\n  .max(255, "${label} is too long")\n  .refine((value) => value === "" || z.email().safeParse(value).success, "${label} is not valid")`
+        : `z.string().trim().min(1, ${required}).max(255, "${label} is too long").email("${label} is not valid")`;
+    // Nilai BasePhoneInput selalu berawalan +62
+    case "phone":
+      return isOptional
+        ? `z.string().regex(/^(\\+628\\d{8,11})?$/, "${label} is not valid")`
+        : `z.string().min(1, ${required}).regex(/^\\+628\\d{8,11}$/, "${label} is not valid")`;
     case "number":
+    case "rupiah":
       return `z.number("${label} must be a number").nullable()${isOptional ? "" : `.refine((value): boolean => value !== null, ${required})`}`;
     case "select": {
       const values = options.map(({ value }) => `"${value}"`).join(", ");
@@ -510,6 +546,7 @@ const getRule = ({ type, label, isOptional, options }) => {
       return isOptional ? base : `z\n  .object({ label: z.string(), value: z.enum([${values}]) })\n  .nullable()\n  .refine((option): boolean => option !== null, ${required})`;
     }
     case "date":
+    case "datetime":
       return isOptional ? "z.string()" : `z.string().min(1, ${required})`;
     case "textarea":
       return isOptional ? "z.string().trim()" : `z.string().trim().min(1, ${required})`;
@@ -527,26 +564,37 @@ ${block(fields.map((field) => `${field.name}: ${getRule(field)},`), 2)}
 export type ${Singular}FormValues = z.infer<typeof ${camelSingular}FormSchema>;
 `;
 
-const EMPTY = { number: "null", select: "null", switch: "true" };
+const EMPTY = { number: "null", rupiah: "null", select: "null", switch: "true" };
 
 const toFormValue = (field, item) => {
   const value = `${item}.${field.name}`;
   if (field.type === "select") return `${optionsName(field)}.find(({ value }) => value === ${value}) ?? null`;
-  if (["number", "switch"].includes(field.type) || !field.isOptional) return value;
+  if (field.type === "datetime") return `toDateTimeInput(${value})`;
+  if (["number", "rupiah", "switch"].includes(field.type) || !field.isOptional) return value;
   return `${value} ?? ""`;
 };
 
 const toPayloadValue = ({ name, type, isOptional }) => {
   const value = `values.${name}`;
   if (type === "select") return isOptional ? `${value}?.value ?? null` : `${value}!.value`;
-  if (type === "number") return isOptional ? value : `${value}!`;
+  if (["number", "rupiah"].includes(type)) return isOptional ? value : `${value}!`;
+  if (type === "datetime") return isOptional ? `${value} ? fromDateTimeInput(${value}) : null` : `fromDateTimeInput(${value})`;
   if (type === "switch" || !isOptional) return value;
   return `${value} || null`;
 };
 
 const getInput = (field) => {
   const { name, label, type, isOptional } = field;
+  const controlled = (component) => `<Controller
+    name="${name}"
+    control={control}
+    render={({ field }) => <${component} inputRef={field.ref} value={field.value} onChange={field.onChange} />}
+  />`;
   const input = {
+    email: `<BaseTextInput name="${name}" type="email" autoComplete="off" registration={register("${name}")} />`,
+    phone: controlled("BasePhoneInput"),
+    rupiah: controlled("BaseRupiahInput"),
+    datetime: `<BaseDateInput name="${name}" type="datetime-local" registration={register("${name}")} />`,
     text: `<BaseTextInput name="${name}" autoComplete="off" registration={register("${name}")} />`,
     textarea: `<BaseTextArea name="${name}" rows={4} registration={register("${name}")} />`,
     number: `<BaseNumberInput name="${name}" step="any" registration={register("${name}", { setValueAs: toNumber })} />`,
@@ -563,15 +611,19 @@ const getInput = (field) => {
 };
 
 const formFile = ({ Singular, camelSingular, singular, fields }) => {
-  const hasControl = has(fields, "switch", "select");
+  const hasController = has(fields, "phone", "rupiah");
+  const hasControl = hasController || has(fields, "switch", "select");
+  const dateHelpers = has(fields, "datetime") && 'import { fromDateTimeInput, toDateTimeInput } from "@/utils/date.utils";';
 
   return `${join([
     'import { useMemo } from "react";',
     'import { zodResolver } from "@hookform/resolvers/zod";',
-    'import { useForm } from "react-hook-form";',
+    `import { ${hasController ? "Controller, " : ""}useForm } from "react-hook-form";`,
     "",
-    has(fields, "date") && 'import { BaseDateInput } from "@/components/shared/atoms/BaseDateInput";',
+    has(fields, "date", "datetime") && 'import { BaseDateInput } from "@/components/shared/atoms/BaseDateInput";',
     has(fields, "number") && 'import { BaseNumberInput } from "@/components/shared/atoms/BaseNumberInput";',
+    has(fields, "phone") && 'import BasePhoneInput from "@/components/shared/atoms/BasePhoneInput";',
+    has(fields, "rupiah") && 'import BaseRupiahInput from "@/components/shared/atoms/BaseRupiahInput";',
     has(fields, "select") && 'import { BaseSelectInput } from "@/components/shared/atoms/BaseSelectInput";',
     has(fields, "switch") && 'import { BaseSwitchInput } from "@/components/shared/atoms/BaseSwitchInput";',
     has(fields, "textarea") && 'import { BaseTextArea } from "@/components/shared/atoms/BaseTextarea";',
@@ -581,6 +633,7 @@ const formFile = ({ Singular, camelSingular, singular, fields }) => {
     'import { AppFormWrapper } from "@/components/shared/organisms/AppFormWrapper";',
     'import AppUnsavedChangesGuard from "@/components/shared/organisms/AppUnsavedChangesGuard";',
     `import type { Create${Singular}Payload, ${Singular} } from "@/types/${singular}.types";`,
+    dateHelpers,
     `import { setServerErrors${has(fields, "number") ? ", toNumber" : ""} } from "@/utils/form.utils";`,
     has(fields, "select") && `import { ${optionsImport(fields, false)} } from "../../options";`,
     `import { ${camelSingular}FormSchema, type ${Singular}FormValues } from "./formSchema";`,
@@ -654,6 +707,10 @@ export default ${Singular}Form;
 
 const fillField = ({ label, type, options }, value) => {
   const input = `screen.getByLabelText("${label}*")`;
+  if (type === "email") return `await userEvent.type(${input}, "new@example.com");`;
+  if (type === "phone") return `await userEvent.type(${input}, "081234567890");`;
+  if (type === "rupiah") return `await userEvent.type(${input}, "150000");`;
+  if (type === "datetime") return `fireEvent.change(${input}, { target: { value: "2026-05-20T09:30" } });`;
   if (type === "number") return `await userEvent.type(${input}, "25");`;
   if (type === "date") return `fireEvent.change(${input}, { target: { value: "2026-05-20" } });`;
   if (type === "select") {
@@ -674,7 +731,7 @@ const testFile = (context) => {
 
   return `${join([
     'import { QueryClientProvider } from "@tanstack/react-query";',
-    `import { ${others.some((field) => required.includes(field) && field.type === "date") ? "fireEvent, " : ""}screen, waitFor, within } from "@testing-library/react";`,
+    `import { ${others.some((field) => required.includes(field) && ["date", "datetime"].includes(field.type)) ? "fireEvent, " : ""}screen, waitFor, within } from "@testing-library/react";`,
     'import userEvent from "@testing-library/user-event";',
     'import { createMemoryRouter, RouterProvider } from "react-router-dom";',
     'import { beforeAll, beforeEach, expect, it, vi } from "vitest";',

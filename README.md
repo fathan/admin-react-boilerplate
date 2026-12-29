@@ -47,7 +47,7 @@ Tanpa daftar field, modulnya berisi `name`, `description`, dan `is_active`. Jala
 melihat semua tipe field. Contoh hasilnya ada di `src/pages/cms/Tags`. File yang sudah ada tidak akan ditimpa.
 
 Untuk menyimpan halamannya di folder grup, mis. `src/pages/cms/Sales/Products`, tambahkan `-- --group=Sales` di akhir.
-Alamatnya tetap `/products`.
+Alamatnya tetap `/products`. Kedalamannya bebas, mis. `--group=Sales/Retail`.
 
 Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator.
 

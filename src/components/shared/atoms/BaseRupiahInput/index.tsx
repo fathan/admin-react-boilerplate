@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Field, Input } from "@chakra-ui/react";
+import { useState, type Ref } from "react";
+import { Field, Input, useFieldContext } from "@chakra-ui/react";
 
 const idFormatter = new Intl.NumberFormat("id-ID");
 
@@ -23,12 +23,15 @@ export interface BaseRupiahInputProps {
   min?: number;
   /** Batas maksimum. Nilai di atas ini ditandai error saat field ditinggalkan. */
   max?: number;
+  /** Default: `"Nominal"`. Kosongkan di dalam `UIFormField`, supaya label dan pesan galatnya dari sana. */
   label?: string;
   helperText?: string;
   required?: boolean;
   disabled?: boolean;
   name?: string;
   id?: string;
+  /** Isi dengan `field.ref` dari `Controller`, supaya fokus pindah ke sini saat isinya salah. */
+  inputRef?: Ref<HTMLInputElement>;
   placeholder?: string;
 }
 
@@ -42,16 +45,18 @@ const BaseRupiahInput = ({
   onChange,
   min,
   max,
-  label = "Nominal",
+  label,
   helperText,
   required = false,
   disabled = false,
   name,
   id,
+  inputRef,
   placeholder = "Rp 0",
 }: BaseRupiahInputProps) => {
   const [internal, setInternal] = useState<number | null>(defaultValue);
   const [touched, setTouched] = useState(false);
+  const isInFormField = !!useFieldContext() && label === undefined;
   const current = value !== undefined ? value : internal;
 
   let errorText: string | undefined;
@@ -63,24 +68,31 @@ const BaseRupiahInput = ({
     errorText = `Maksimal ${formatRupiah(max)}`;
   }
 
+  const input = (
+    <Input
+      ref={inputRef}
+      id={id}
+      name={name}
+      inputMode="numeric"
+      autoComplete="off"
+      placeholder={placeholder}
+      value={formatRupiah(current)}
+      onChange={(event) => {
+        const next = parseRupiah(event.target.value);
+        if (value === undefined) setInternal(next);
+        onChange?.(next);
+      }}
+      onBlur={() => setTouched(true)}
+      className="tabular-nums text-right"
+    />
+  );
+
+  if (isInFormField) return input;
+
   return (
     <Field.Root invalid={!!errorText} required={required} disabled={disabled} width="full">
-      {label && <Field.Label>{label}</Field.Label>}
-      <Input
-        id={id}
-        name={name}
-        inputMode="numeric"
-        autoComplete="off"
-        placeholder={placeholder}
-        value={formatRupiah(current)}
-        onChange={(event) => {
-          const next = parseRupiah(event.target.value);
-          if (value === undefined) setInternal(next);
-          onChange?.(next);
-        }}
-        onBlur={() => setTouched(true)}
-        className="tabular-nums text-right"
-      />
+      {label !== "" && <Field.Label>{label ?? "Nominal"}</Field.Label>}
+      {input}
       {errorText ? (
         <Field.ErrorText>{errorText}</Field.ErrorText>
       ) : (

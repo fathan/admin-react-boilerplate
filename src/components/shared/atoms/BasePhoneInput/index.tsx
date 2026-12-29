@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Field, Input, InputGroup } from "@chakra-ui/react";
+import { useState, type Ref } from "react";
+import { Field, Input, InputGroup, useFieldContext } from "@chakra-ui/react";
 
 export const PHONE_COUNTRY_CODE = "+62";
 
@@ -29,12 +29,15 @@ export interface BasePhoneInputProps {
   /** Nilai awal untuk mode tidak terkontrol (format E.164). */
   defaultValue?: string;
   onChange?: (value: string) => void;
+  /** Default: `"Nomor telepon"`. Kosongkan di dalam `UIFormField`, supaya label dan pesan galatnya dari sana. */
   label?: string;
   helperText?: string;
   required?: boolean;
   disabled?: boolean;
   name?: string;
   id?: string;
+  /** Isi dengan `field.ref` dari `Controller`, supaya fokus pindah ke sini saat isinya salah. */
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 /**
@@ -45,15 +48,17 @@ const BasePhoneInput = ({
   value,
   defaultValue = "",
   onChange,
-  label = "Nomor telepon",
+  label,
   helperText,
   required = false,
   disabled = false,
   name,
   id,
+  inputRef,
 }: BasePhoneInputProps) => {
   const [internal, setInternal] = useState(defaultValue);
   const [touched, setTouched] = useState(false);
+  const isInFormField = !!useFieldContext() && label === undefined;
   const current = value !== undefined ? value : internal;
   const national = current.startsWith(PHONE_COUNTRY_CODE) ? current.slice(PHONE_COUNTRY_CODE.length) : "";
 
@@ -64,27 +69,34 @@ const BasePhoneInput = ({
     errorText = "Nomor harus diawali 8 dan terdiri dari 9–12 digit";
   }
 
+  const input = (
+    <InputGroup startElement={<span className="text-sm font-medium text-gray-500 dark:text-gray-400">{PHONE_COUNTRY_CODE}</span>}>
+      <Input
+        ref={inputRef}
+        id={id}
+        name={name}
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel-national"
+        placeholder="812 3456 7890"
+        value={national}
+        onChange={(event) => {
+          const next = toE164(toNationalPhone(event.target.value));
+          if (value === undefined) setInternal(next);
+          onChange?.(next);
+        }}
+        onBlur={() => setTouched(true)}
+        className="tabular-nums"
+      />
+    </InputGroup>
+  );
+
+  if (isInFormField) return input;
+
   return (
     <Field.Root invalid={!!errorText} required={required} disabled={disabled} width="full">
-      {label && <Field.Label>{label}</Field.Label>}
-      <InputGroup startElement={<span className="text-sm font-medium text-gray-500 dark:text-gray-400">{PHONE_COUNTRY_CODE}</span>}>
-        <Input
-          id={id}
-          name={name}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          placeholder="812 3456 7890"
-          value={national}
-          onChange={(event) => {
-            const next = toE164(toNationalPhone(event.target.value));
-            if (value === undefined) setInternal(next);
-            onChange?.(next);
-          }}
-          onBlur={() => setTouched(true)}
-          className="tabular-nums"
-        />
-      </InputGroup>
+      {label !== "" && <Field.Label>{label ?? "Nomor telepon"}</Field.Label>}
+      {input}
       {errorText ? (
         <Field.ErrorText>{errorText}</Field.ErrorText>
       ) : (

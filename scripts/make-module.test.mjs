@@ -142,24 +142,65 @@ describe("makeModule", () => {
     expect(read(REGISTRIES[2])).toContain("path: '/products'");
   });
 
-  it.each(["sales", "Sales/Retail", "../Sales", "Sales Team"])("refuses the group %j", (group) => {
+  it.each([
+    ["HumanResource/components/Test1/components", "HumanResource/components/Test1/components"],
+    ["Sales/Retail/", "Sales/Retail"],
+    ["Sales\\Retail", "Sales/Retail"],
+  ])("accepts the group %j, as deep as needed", (group, folder) => {
+    const { files } = makeModule(root, ["products"], { group });
+
+    expect(files).toHaveProperty([`src/pages/cms/${folder}/Products/List/index.tsx`]);
+    expect(read("src/routes/private/products.routes.tsx")).toContain(`import("@/pages/cms/${folder}/Products/List")`);
+    expect(() => makeModule(root, ["products"], { isOverwrite: true })).toThrow(`sudah ada di src/pages/cms/${folder}/`);
+  });
+
+  it.each(["../Sales", "Sales/../..", "/Sales", "Sales//Retail", "Sales Team", "C:/Sales"])("refuses the group %j", (group) => {
     expect(() => makeModule(root, ["products"], { group })).toThrow(/tidak valid/);
   });
 
-  it("refuses a module as the group", () => {
+  it("can put a module inside another module", () => {
     makeModule(root, ["products"]);
+    makeModule(root, ["brands"], { group: "Products/components" });
 
-    expect(() => makeModule(root, ["brands"], { group: "Products" })).toThrow(/adalah modul/);
+    expect(existsSync(join(root, "src/pages/cms/Products/components/Brands/index.tsx"))).toBe(true);
+    expect(existsSync(join(root, "src/pages/cms/Products/index.tsx"))).toBe(true);
+  });
+
+  it("refuses a folder that only differs in letter case", () => {
+    makeModule(root, ["products"], { group: "Sales/Retail" });
+
+    expect(() => makeModule(root, ["brands"], { group: "Sales/retail" })).toThrow('Tulis "Retail", bukan "retail"');
   });
 
   it.each([
     [undefined, "Sales", "src/pages/cms/Products"],
     ["Sales", undefined, "src/pages/cms/Sales/Products"],
     ["Sales", "Content", "src/pages/cms/Sales/Products"],
+    ["Sales/Retail", "Sales", "src/pages/cms/Sales/Retail/Products"],
   ])("does not leave old pages behind when moving from %s to %s", (from, to, location) => {
     makeModule(root, ["products"], { group: from });
 
     expect(() => makeModule(root, ["products"], { group: to, isOverwrite: true })).toThrow(`sudah ada di ${location},`);
+  });
+
+  it("writes email, phone, rupiah, and datetime fields", () => {
+    makeModule(root, ["events", "title", "email:email:unique", "phone:phone:optional", "price:rupiah", "publish_at:datetime"]);
+    const pages = "src/pages/cms/Events";
+    const form = read(`${pages}/components/EventForm/index.tsx`);
+    const schema = read(`${pages}/components/EventForm/formSchema.ts`);
+
+    expect(read("src/types/event.types.ts")).toContain("price: number;");
+    expect(read("src/types/event.types.ts")).toContain("phone: string | null;");
+    expect(read("src/mocks/events.ts")).toContain('searchIn: ["title", "email", "phone"]');
+    expect(form).toContain('type="email"');
+    expect(form).toContain("<BasePhoneInput inputRef={field.ref}");
+    expect(form).toContain("<BaseRupiahInput inputRef={field.ref}");
+    expect(form).toContain("publish_at: fromDateTimeInput(values.publish_at),");
+    expect(schema).toContain('.email("Email is not valid")');
+    // Garis miring terbaliknya tidak boleh hilang di template
+    expect(schema).toContain(String.raw`/^(\+628\d{8,11})?$/`);
+    expect(read(`${pages}/List/index.tsx`)).toContain('formatRupiah(value) || "-"');
+    expect(read(`${pages}/Detail/index.tsx`)).toContain("formatDateTime(event.publish_at)");
   });
 
   it("can add several modules, and keeps the line endings", () => {
