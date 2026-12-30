@@ -8,6 +8,7 @@ import type { Permission } from '@/config/permissions';
 import type { Role } from '@/types/auth.types';
 import { Tooltip } from '@/components/ui/tooltip';
 import { navGroups } from './menu';
+import { currentClass, focusClass, idleClass } from './menu.styles';
 import { getActiveMenuPath, getMenuPages, getVisibleItems, hasActivePage } from './menu.utils';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -47,18 +48,21 @@ const labelClass = (isCollapsed: boolean) =>
     isCollapsed ? 'opacity-0' : 'opacity-100'
   }`;
 
-const focusClass =
-  'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sidebar-focus';
-
 const rowClass = `w-full flex items-center rounded-lg overflow-hidden text-left transition-colors duration-200 ${focusClass}`;
 
-const idleClass =
-  'text-sidebar-text hover:bg-sidebar-hover hover:text-sidebar-text-hover';
-
-const currentClass =
-  'bg-sidebar-current text-sidebar-current-text';
-
 // ─── Sub-components ───────────────────────────────────────────────────────────
+
+/** Logo dan nama aplikasi, menuju halaman awal. */
+export const AppBrand = ({ isCollapsed = false, className = '' }: { isCollapsed?: boolean; className?: string }) => (
+  <Link to="/" className={`flex items-center gap-3 rounded-lg ${focusClass} ${className}`}>
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-logo text-white">
+      <Atom className="h-5 w-5" />
+    </span>
+    <span className={`text-base font-bold text-sidebar-title ${labelClass(isCollapsed)}`}>
+      React.js CMS
+    </span>
+  </Link>
+);
 
 interface NavTooltipProps {
   label: string;
@@ -97,7 +101,7 @@ interface NavRowProps {
 const guideClass = ['ml-[21px] pl-2.5', 'ml-[17px] pl-1.5', 'ml-2.5 pl-1.5'];
 
 /** Satu baris menu: link ke halaman, atau tombol pembuka submenu beserta isinya. */
-const NavRow = ({ item, activePath, isCollapsed, depth = 0 }: NavRowProps) => {
+export const NavRow = ({ item, activePath, isCollapsed, depth = 0 }: NavRowProps) => {
   const { label, path, children = [] } = item;
   const childMenuId = useId();
   const hasCurrentChild = hasActivePage(children, activePath);
@@ -223,14 +227,7 @@ export const SidebarContent = ({ isCollapsed, headerAction, children }: SidebarC
     <>
       {/* Tingginya sama dengan header */}
       <div className="flex h-16 shrink-0 items-center gap-2 px-4">
-        <Link to="/" className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg ${focusClass}`}>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-logo text-white">
-            <Atom className="h-5 w-5" />
-          </span>
-          <span className={`text-base font-bold text-sidebar-title ${labelClass(isCollapsed)}`}>
-            React.js CMS
-          </span>
-        </Link>
+        <AppBrand isCollapsed={isCollapsed} className="min-w-0 flex-1" />
         {headerAction}
       </div>
 

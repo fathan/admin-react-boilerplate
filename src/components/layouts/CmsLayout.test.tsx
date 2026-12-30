@@ -29,6 +29,7 @@ const open = (path: string) => {
             children: [
               { path: "dashboard", element: <p>Isi dashboard</p> },
               { path: "categories", element: <p>Isi kategori</p> },
+              { path: "roles", element: <p>Isi role</p> },
               { path: "posts/create", element: <p>Isi buat post</p> },
               { path: "users/list", element: <p>Isi user</p> },
               { path: "documentations/table/datatable/filter", element: <p>Isi filter</p> },
@@ -109,6 +110,64 @@ describe("sidebar", () => {
     await act(() => router.navigate("/users/list"));
 
     expect(getSidebar().getByRole("button", { name: "Users" })).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("top bar", () => {
+  const getTopbar = () => within(document.getElementById("cms-topbar")!);
+
+  beforeEach(() => useAppStore.getState().setAppearance({ menuLayout: "topbar" }));
+  afterEach(() => act(() => useAppStore.getState().resetAppearance()));
+
+  it("replaces the sidebar and its toggle", () => {
+    open("/dashboard");
+
+    expect(document.getElementById("cms-sidebar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Toggle sidebar" })).not.toBeInTheDocument();
+    expect(getTopbar().getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("holds the appearance button and the account menu", async () => {
+    open("/dashboard");
+
+    await userEvent.click(getTopbar().getByRole("button", { name: "Account menu for User" }));
+    expect(await screen.findByText("user@example.com")).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+
+    await userEvent.click(getTopbar().getByRole("button", { name: "Appearance settings" }));
+    expect(await screen.findAllByRole("dialog", { name: "Customize" })).toHaveLength(1);
+  });
+
+  it("lists the same menus as the sidebar, without groups", () => {
+    open("/dashboard");
+
+    for (const name of ["Posts", "Pages", "Categories", "Tags", "Comments", "Media", "Menu", "Log Activity"]) {
+      expect(getTopbar().getByRole("link", { name })).toBeInTheDocument();
+    }
+    for (const name of ["Point of Sale", "Users", "Documentations"]) {
+      expect(getTopbar().getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(getTopbar().queryByText("Posts & Pages")).not.toBeInTheDocument();
+  });
+
+  it("opens a page from a dropdown, then closes it", async () => {
+    const router = open("/dashboard");
+
+    await userEvent.click(getTopbar().getByRole("button", { name: "Users" }));
+    const panel = await screen.findByRole("dialog", { name: "Users" });
+    await userEvent.click(within(panel).getByRole("link", { name: "Roles & Permissions" }));
+
+    expect(router.state.location.pathname).toBe("/roles");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("shows the current page inside nested menus", async () => {
+    open("/documentations/table/datatable/filter");
+
+    await userEvent.click(getTopbar().getByRole("button", { name: "Documentations" }));
+
+    const panel = within(await screen.findByRole("dialog", { name: "Documentations" }));
+    expect(panel.getByRole("link", { name: "Filter" })).toHaveAttribute("aria-current", "page");
   });
 });
 

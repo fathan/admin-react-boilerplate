@@ -55,6 +55,12 @@
       "fuchsia": "Fuchsia",
       "cocoa": "Cocoa"
     },
+    "menu_layout": "Menu position",
+    "menu_layouts": {
+      "sidebar": "Sidebar",
+      "topbar": "Top bar"
+    },
+    "menu_style": "Menu style",
     "sidebar": "Sidebar",
     "sidebars": {
       "light": "Light",

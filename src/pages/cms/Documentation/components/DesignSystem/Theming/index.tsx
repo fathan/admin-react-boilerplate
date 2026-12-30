@@ -9,6 +9,7 @@ import {
   DEFAULT_APPEARANCE,
   DEFAULT_COLOR_MODE,
   DIRECTIONS,
+  MENU_LAYOUTS,
   SIDEBAR_STYLES,
   THEME_PRESETS,
 } from "@/config/appearance";
@@ -26,11 +27,12 @@ const DocDesignSystemTheming = () => {
   const { t } = useTranslation();
   const { theme } = useTheme();
   const { activeId, applyPreset } = useThemePreset();
-  const { themeColor, sidebarStyle, isSidebarCollapsed, contentWidth, direction, setAppearanceOpen } = useAppStore();
+  const { themeColor, menuLayout, sidebarStyle, isSidebarCollapsed, contentWidth, direction, setAppearanceOpen } = useAppStore();
 
   const settings = [
     { name: "Mode warna", options: COLOR_MODES, fallback: DEFAULT_COLOR_MODE, current: theme, applied: 'class="dark"' },
     { name: "Warna aksen", options: THEME_COLORS, fallback: DEFAULT_APPEARANCE.themeColor, current: themeColor, applied: "data-theme-color" },
+    { name: "Posisi menu", options: MENU_LAYOUTS, fallback: DEFAULT_APPEARANCE.menuLayout, current: menuLayout, applied: "CmsLayout" },
     { name: "Gaya sidebar", options: SIDEBAR_STYLES, fallback: DEFAULT_APPEARANCE.sidebarStyle, current: sidebarStyle, applied: "data-sidebar" },
     { name: "Arah tulisan", options: DIRECTIONS, fallback: DEFAULT_APPEARANCE.direction, current: direction, applied: "dir" },
     { name: "Lebar konten", options: CONTENT_WIDTHS, fallback: DEFAULT_APPEARANCE.contentWidth, current: contentWidth, applied: "CmsLayout" },

@@ -116,8 +116,8 @@ atau token Chakra `fg.muted` dan `border`. Hindari `color="gray.500"`, karena wa
 
 ## Warna tema
 
-Tombol pengaturan di header membuka drawer untuk mode warna, warna aksen, gaya sidebar, lebar konten, arah tulisan, dan
-reset. Pilihannya tersimpan di `localStorage` lewat `useAppStore` (mode warna lewat `next-themes`). Daftar pilihan dan
+Tombol pengaturan di header membuka drawer untuk mode warna, warna aksen, posisi menu (sidebar atau top
+bar), gaya sidebar, lebar konten, arah tulisan, dan reset. Pilihannya tersimpan di `localStorage` lewat `useAppStore` (mode warna lewat `next-themes`). Daftar pilihan dan
 nilai bawaannya ada di `src/config/appearance.ts`.
 
 - Untuk warna utama pakai `primary-*` di Tailwind dan `colorPalette="primary"` di Chakra. Keduanya, juga
@@ -127,6 +127,8 @@ nilai bawaannya ada di `src/config/appearance.ts`.
   `src/styles/index.css`; Dark dan Brand di bagian bawah `src/styles/theme-colors.css`. Brand juga memberi rona pada halaman.
 - Menambah warna: isi skalanya di `src/styles/theme-colors.css`, lalu daftarkan di `src/config/themeColors.ts` dan
   beri nama di `appearance.colors` pada `src/assets/locales`.
+- Sidebar dan top bar memakai menu yang sama, `src/components/layouts/Sidebar/menu.ts`. Di top bar, semua
+  menu sejajar dalam satu baris yang bisa digeser, dan submenu menjadi dropdown. Di layar di bawah 1024px, keduanya diganti menu geser.
 - Preset tema ada di `THEME_PRESETS` (`src/config/appearance.ts`), dengan nama di `appearance.presets` pada
   `src/assets/locales`.
 

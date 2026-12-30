@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration } from "react-router-dom"
 import Header from "./Header"
 import Sidebar from "./Sidebar"
 import MobileSidebar from "./Sidebar/MobileSidebar"
+import Topbar from "./Topbar"
 import WelcomeTour from "./WelcomeTour"
 import AppIdleTimeout from "@/components/shared/organisms/AppIdleTimeout";
 import { useSyncProfile } from "@/hooks/api/profile";
@@ -16,6 +17,7 @@ const IDLE_PROMPT_SECONDS = 60;
 export default function CmsLayout() {
   useSyncProfile();
   const isSidebarCollapsed = useAppStore((state) => state.isSidebarCollapsed);
+  const isTopbar = useAppStore((state) => state.menuLayout === "topbar");
   const isBoxed = useAppStore((state) => state.contentWidth === "boxed");
   const mainRef = useRef<HTMLElement>(null);
   usePageTransition(mainRef);
@@ -36,15 +38,18 @@ export default function CmsLayout() {
         Skip to content
       </a>
 
-      <Sidebar />
+      {!isTopbar && <Sidebar />}
       <MobileSidebar />
 
       {/* `min-w-0`: konten lebar (mis. tabel) digeser di dalam kotaknya, bukan melebarkan halaman */}
       <div
-        className={`min-w-0 flex-1 transition-[margin] duration-300 ease-in-out motion-reduce:transition-none ${
-          isSidebarCollapsed ? "lg:ml-[69px]" : "lg:ml-64"
+        className={`min-w-0 flex-1 ${
+          isTopbar
+            ? ""
+            : `transition-[margin] duration-300 ease-in-out motion-reduce:transition-none ${isSidebarCollapsed ? "lg:ml-[69px]" : "lg:ml-64"}`
         }`}
       >
+        {isTopbar && <Topbar />}
         <Header />
 
         <main

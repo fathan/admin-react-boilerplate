@@ -10,7 +10,7 @@ import { DEFAULT_APPEARANCE } from "@/config/appearance";
 import { useApplyAppearance } from "@/hooks/shared/useApplyAppearance";
 import { useAppStore } from "@/stores/appStore";
 import { renderWithProviders } from "@/test/test-utils";
-import AppearanceSettings from "./AppearanceSettings";
+import { AppearanceButton, AppearanceDrawer } from "./AppearanceSettings";
 
 const root = document.documentElement;
 
@@ -18,7 +18,8 @@ const App = () => {
   useApplyAppearance();
   return (
     <ThemeProvider attribute="class">
-      <AppearanceSettings />
+      <AppearanceButton />
+      <AppearanceDrawer />
     </ThemeProvider>
   );
 };
@@ -48,7 +49,7 @@ describe("AppearanceSettings", () => {
     expect(await openDrawer()).toHaveAccessibleDescription("Changes are saved in your browser");
 
     const checked = screen.getAllByRole("radio", { checked: true }).map((radio) => (radio as HTMLInputElement).value);
-    expect(checked).toEqual(["system", "blue", "light", "fluid", "ltr"]);
+    expect(checked).toEqual(["system", "blue", "sidebar", "light", "fluid", "ltr"]);
     expect(screen.getByRole("checkbox", { name: "Collapsed (icon rail)" })).not.toBeChecked();
   });
 
@@ -77,6 +78,17 @@ describe("AppearanceSettings", () => {
     expect(root).toHaveAttribute("dir", "ltr");
     expect(useAppStore.getState()).toMatchObject(DEFAULT_APPEARANCE);
     expect(screen.getByRole("radio", { name: "System" })).toBeChecked();
+  });
+
+  it("moves the menu to the top bar, where it cannot be collapsed", async () => {
+    renderWithProviders(<App />);
+    await openDrawer();
+
+    await choose("Menu position", "Top bar");
+
+    expect(useAppStore.getState().menuLayout).toBe("topbar");
+    expect(screen.getByRole("radiogroup", { name: "Menu style" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Collapsed (icon rail)" })).not.toBeInTheDocument();
   });
 
   it("applies a preset and marks it as chosen", async () => {

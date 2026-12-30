@@ -55,6 +55,12 @@
       "fuchsia": "Fuchsia",
       "cocoa": "Cokelat"
     },
+    "menu_layout": "Posisi menu",
+    "menu_layouts": {
+      "sidebar": "Sidebar",
+      "topbar": "Top bar"
+    },
+    "menu_style": "Gaya menu",
     "sidebar": "Sidebar",
     "sidebars": {
       "light": "Terang",

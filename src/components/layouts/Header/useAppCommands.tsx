@@ -67,7 +67,7 @@ export const useAppCommands = (): { actions: AppCommand[]; account: AppCommand[]
       id: "appearance",
       label: t("commands.appearance"),
       icon: <Settings className={ICON} />,
-      keywords: ["customize", "appearance", "tampilan", "sidebar", "rtl"],
+      keywords: ["customize", "appearance", "tampilan", "sidebar", "topbar", "menu", "rtl"],
       onSelect: () => setAppearanceOpen(true),
     },
     ...languages

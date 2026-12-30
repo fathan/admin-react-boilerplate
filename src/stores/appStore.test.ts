@@ -14,6 +14,7 @@ const reloadWith = (state: object, version = 1) => {
 
 const CUSTOM = {
   themeColor: "teal",
+  menuLayout: "topbar",
   sidebarStyle: "dark",
   isSidebarCollapsed: true,
   contentWidth: "boxed",

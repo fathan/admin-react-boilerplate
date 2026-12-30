@@ -36,12 +36,17 @@ const WelcomeTour = () => {
 
     return [
       getStep("welcome"),
-      // Di layar kecil, sidebar diganti tombol pembuka menu
+      // Di layar kecil, sidebar dan top bar diganti tombol pembuka menu
       isVisible("#cms-sidebar")
         ? getStep("menu", { target: "#cms-sidebar", placement: isRtl ? "left" : "right" })
-        : getStep("menu", { target: '[data-tour="mobile-menu"]' }),
+        : isVisible("#cms-topbar")
+          ? getStep("menu", { target: "#cms-topbar", placement: "bottom" })
+          : getStep("menu", { target: '[data-tour="mobile-menu"]' }),
       getStep("search", { target: '[data-tour="search"]' }),
-      getStep("appearance", { target: '[data-tour="appearance"]' }),
+      // Tombolnya ada di top bar dan di header, tetapi hanya satu yang tampil
+      getStep("appearance", {
+        target: `${isVisible("#cms-topbar") ? "#cms-topbar" : "header"} [data-tour="appearance"]`,
+      }),
       getStep("dashboard", { target: '[data-tour="dashboard-customize"]' }),
     ].filter(({ target }) => !target || isVisible(target as string));
   }, [isOpen, isRtl, t]);
