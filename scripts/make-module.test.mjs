@@ -226,6 +226,13 @@ describe("makeModule", () => {
     const examples = [...page.matchAll(/^\s+field: "([^"]+)",/gm)].map(([, field]) => field);
 
     expect(examples.map((field) => field.split(":")[1]).sort()).toEqual(Object.keys(FIELD_TYPES).sort());
+    // Tabel komponennya harus sama dengan yang dipasang generator
+    const documented = [...page.matchAll(/^\s+field: "[^:"]+:(\w+)[^"]*",\r?\n\s+component: "(\w+)",\r?\n\s+path: "([^"]+)",/gm)];
+    expect(documented).toHaveLength(examples.length);
+    documented.forEach(([, type, component, path]) => {
+      expect(FIELD_TYPES[type].imports.form.map(([name, from]) => `${name} ${from}`), type).toContain(`${component} @/${path}`);
+      expect(existsSync(`src/${path}/index.tsx`), path).toBe(true);
+    });
     examples.forEach((field) => expect(() => makeModule(root, ["samples", "name", field], { isOverwrite: true })).not.toThrow(/Field/));
   });
 

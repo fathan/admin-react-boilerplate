@@ -7,7 +7,7 @@ import UITable from "@/components/shared/molecules/UITable";
 import { DOC_SECTION_CLASS, DocTocLayout } from "@/pages/cms/Documentation/components/Shared/DocToc";
 
 import { COMMANDS } from "./examples";
-import { InputTypeExamples } from "./InputTypeExamples";
+import { InputTypeExamples, InputTypeTable } from "./InputTypeExamples";
 
 /* ================= DATA ================= */
 
@@ -206,6 +206,8 @@ const ModuleGeneratorDocumentation = () => (
       id="tipe-input"
       description="Semua input ini bisa dicoba langsung, dan sama persis dengan yang dibuat generator."
     >
+      <Text>Klik nama tipenya untuk langsung ke contohnya. Warnanya menunjukkan kelompok fungsinya.</Text>
+      <InputTypeTable />
       <Text>Contoh dengan tipe dasar, lalu dengan tipe lanjutan:</Text>
       <Command>{COMMANDS.allTypes}</Command>
       <Command>{COMMANDS.advanced}</Command>

@@ -80,16 +80,16 @@ const DocDesignSystemTypography = () => (
       title="1. Font"
       description={
         <>
-          Seluruh aplikasi memakai <strong>Lexend Deca</strong> dari Google Fonts, dengan cadangan <code>sans-serif</code>.
-          Semua tebal dari 100 sampai 900 tersedia. Kode memakai font monospace bawaan
+          Seluruh aplikasi memakai <strong>Plus Jakarta Sans</strong> dari Google Fonts, dengan cadangan <code>sans-serif</code>.
+          Tebal dari 200 sampai 800 tersedia, juga untuk huruf miring. Kode memakai font monospace bawaan
           perangkat.
         </>
       }
       code={`/* src/styles/index.css */
-@import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 
 body {
-  font-family: "Lexend Deca", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }`}
       language="css"
       fileName="src/styles/index.css"
@@ -108,7 +108,7 @@ body {
         </li>
         <li>
           Jangan pakai <code>font-sans</code>, dan jangan pakai <code>fontFamily="body"</code> atau <code>"heading"</code> di
-          Chakra. Keduanya belum diarahkan ke Lexend Deca, jadi teksnya berganti font.
+          Chakra. Keduanya belum diarahkan ke Plus Jakarta Sans, jadi teksnya berganti font.
         </li>
         <li>
           Untuk kode, pakai tag <code>&lt;code&gt;</code> atau <code>&lt;pre&gt;</code>. Kelas <code>font-mono</code> hanya
@@ -165,7 +165,7 @@ body {
         headers={["Kelas", "Contoh", "Dipakai untuk"]}
         rows={FONT_WEIGHTS.map(({ className, use }) => ({
           key: className,
-          cells: [<code>{className}</code>, <Sample read={readWeight} className={className}>Lexend Deca</Sample>, use],
+          cells: [<code>{className}</code>, <Sample read={readWeight} className={className}>Plus Jakarta Sans</Sample>, use],
         }))}
       />
     </DocExample>
@@ -199,7 +199,7 @@ body {
           key: className,
           cells: [
             <code>{className}</code>,
-            <Sample read={readTracking} className={`text-sm ${className}`}>Lexend Deca</Sample>,
+            <Sample read={readTracking} className={`text-sm ${className}`}>Plus Jakarta Sans</Sample>,
           ],
         }))}
       />

@@ -12,7 +12,7 @@ export type { AppChartPieSlice, AppChartPoint, AppChartSeries } from "./utils";
 
 ChartJS.register(...registerables);
 // Canvas tidak mewarisi font dari CSS; samakan dengan `body` di styles/index.css.
-ChartJS.defaults.font.family = '"Lexend Deca", sans-serif';
+ChartJS.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
 
 export type AppChartProps = AppChartConfigProps & {
   /** Tinggi grafik dalam piksel; lebarnya mengikuti kontainer. Default: `280`. */

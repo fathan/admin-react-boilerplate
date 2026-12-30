@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap');
+/* @import url('https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap'); */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 @import './theme-colors.css';
 
 @tailwind base;
@@ -65,7 +66,8 @@
 
 body {
   @apply bg-gray-100 dark:bg-dark-page;
-  font-family: "Lexend Deca", sans-serif;
+  /* font-family: "Lexend Deca", sans-serif; */
+  font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 /* Custom scrollbar styles */

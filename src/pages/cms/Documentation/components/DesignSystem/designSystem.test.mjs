@@ -112,13 +112,22 @@ describe("colors", () => {
 
 describe("typography", () => {
   it("names the font that is applied", () => {
-    expect(indexCss).toContain("family=Lexend+Deca:wght@100..900&display=swap");
-    expect(indexCss).toMatch(/body \{[^}]*font-family: "Lexend Deca", sans-serif;/);
-    expect(read("src/components/shared/organisms/AppChart/index.tsx")).toContain('"Lexend Deca", sans-serif');
+    // Baris yang dijadikan komentar tidak berlaku, jadi tidak ikut dibaca
+    const css = indexCss.replace(/\/\*[\s\S]*?\*\//g, "");
+    const [, font] = css.match(/body \{[^}]*font-family: "([^"]+)", sans-serif;/);
+    const [importLine] = css.match(/@import url\('https:\/\/fonts\.googleapis\.com[^\n]+/);
+    const page = read("src/pages/cms/Documentation/components/DesignSystem/Typography/index.tsx");
+
+    expect(importLine).toContain(`family=${font.replaceAll(" ", "+")}:`);
+    expect(page).toContain(importLine);
+    expect(page).toContain(`font-family: "${font}", sans-serif;`);
+    expect(page).toContain(`<strong>${font}</strong>`);
+    // Grafik digambar di canvas, jadi tidak mewarisi font dari CSS
+    expect(read("src/components/shared/organisms/AppChart/index.tsx")).toContain(`"${font}", sans-serif`);
     // Alasan `font-sans` dan `fontFamily="body"` dilarang
-    expect(theme.fontFamily.sans.join()).not.toContain("Lexend");
-    expect(system.token("fonts.body")).not.toContain("Lexend");
-    expect(system.token("fonts.heading")).not.toContain("Lexend");
+    expect(theme.fontFamily.sans.join()).not.toContain(font);
+    expect(system.token("fonts.body")).not.toContain(font);
+    expect(system.token("fonts.heading")).not.toContain(font);
   });
 
   it("matches the sizes of Tailwind and Chakra", () => {

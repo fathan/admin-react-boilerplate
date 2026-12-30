@@ -8,6 +8,7 @@ import CrudRelationSelect from "@/components/fragments/Crud/CrudRelationSelect";
 import CrudSignatureInput from "@/components/fragments/Crud/CrudSignatureInput";
 import CrudTagsInput from "@/components/fragments/Crud/CrudTagsInput";
 import CrudUploadInput from "@/components/fragments/Crud/CrudUploadInput";
+import BaseBadge, { type BaseBadgeProps } from "@/components/shared/atoms/BaseBadge";
 import { BaseCheckbox } from "@/components/shared/atoms/BaseCheckbox";
 import BaseColorPicker from "@/components/shared/atoms/BaseColorPicker";
 import { BaseDateInput } from "@/components/shared/atoms/BaseDateInput";
@@ -26,8 +27,10 @@ import { BaseTextArea } from "@/components/shared/atoms/BaseTextarea";
 import { BaseTextInput } from "@/components/shared/atoms/BaseTextInput";
 import BaseTimePicker from "@/components/shared/atoms/BaseTimePicker";
 import UIFormField from "@/components/shared/molecules/UIFormField";
+import UITable from "@/components/shared/molecules/UITable";
 import AppEditor from "@/components/shared/organisms/AppEditor";
 import AppSelect2 from "@/components/shared/organisms/AppSelect2";
+import { DOC_SECTION_CLASS } from "@/pages/cms/Documentation/components/Shared/DocToc";
 import { toNumber } from "@/utils/form.utils";
 
 type Option = { label: string; value: string };
@@ -88,6 +91,9 @@ interface Example {
   title: string;
   /** Field di perintah `make:module`. Tipenya dicocokkan dengan generator oleh `scripts/make-module.test.mjs`. */
   field: string;
+  /** Komponen yang dipasang di form, dan foldernya di bawah `src`. Ikut dicocokkan. */
+  component: string;
+  path: string;
   /** Yang dikirim ke dan diterima dari backend. */
   stored: string;
   /** Yang tampil di tabel. */
@@ -99,13 +105,17 @@ interface Example {
   render: (form: UseFormReturn<typeof EMPTY_VALUES>) => ReactElement;
 }
 
-const GROUPS: { name: string; examples: Example[] }[] = [
+/** Warnanya hanya membantu memindai; nama kelompoknya selalu ditulis. */
+const GROUPS: { name: string; color: BaseBadgeProps["colorPalette"]; examples: Example[] }[] = [
   {
     name: "Teks",
+    color: "blue",
     examples: [
       {
         title: "Teks satu baris",
         field: "title:text:unique",
+        component: "BaseTextInput",
+        path: "components/shared/atoms/BaseTextInput",
         stored: '"Kopi Gayo"',
         list: "Teks, ikut dicari",
         page: "form/input-types/text",
@@ -115,6 +125,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Teks beberapa baris",
         field: "notes:textarea:optional",
+        component: "BaseTextArea",
+        path: "components/shared/atoms/BaseTextarea",
         stored: '"Baris satu\\nBaris dua"',
         list: "Tidak tampil, hanya di detail",
         page: "form/input-types/textarea",
@@ -124,6 +136,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Editor",
         field: "body:richtext",
+        component: "AppEditor",
+        path: "components/shared/organisms/AppEditor",
         stored: '"[{\\"type\\":\\"paragraph\\",...}]" (JSON)',
         list: "Tidak tampil, hanya di detail",
         page: "form/editor",
@@ -139,6 +153,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Email",
         field: "email:email:unique",
+        component: "BaseTextInput",
+        path: "components/shared/atoms/BaseTextInput",
         stored: '"budi@example.com"',
         list: "Teks, ikut dicari",
         page: "form/input-types/email",
@@ -150,6 +166,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "URL",
         field: "website:url:optional",
+        component: "BaseTextInput",
+        path: "components/shared/atoms/BaseTextInput",
         stored: '"https://example.com"',
         list: "Tautan",
         page: "form/input-types/url",
@@ -161,6 +179,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Nomor HP Indonesia",
         field: "phone:phone",
+        component: "BasePhoneInput",
+        path: "components/shared/atoms/BasePhoneInput",
         stored: '"+6281234567890"',
         list: "Teks, ikut dicari",
         page: "form/input-types/phone-input",
@@ -176,6 +196,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Telepon lain",
         field: "office_phone:tel",
+        component: "BaseTextInput",
+        path: "components/shared/atoms/BaseTextInput",
         stored: '"021-5550123"',
         list: "Teks, ikut dicari",
         page: "form/input-types/tel",
@@ -187,6 +209,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "NIK",
         field: "nik:nik:unique",
+        component: "BaseNikInput",
+        path: "components/shared/atoms/BaseNikInput",
         stored: '"3201123456780001"',
         list: "Teks, ikut dicari",
         page: "form/input-types/nik-input",
@@ -202,6 +226,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "NPWP",
         field: "npwp:npwp:optional",
+        component: "BaseNpwpInput",
+        path: "components/shared/atoms/BaseNpwpInput",
         stored: '"0123456789010001"',
         list: "Teks, ikut dicari",
         page: "form/input-types/npwp-input",
@@ -217,6 +243,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Warna",
         field: "color:color",
+        component: "BaseColorPicker",
+        path: "components/shared/atoms/BaseColorPicker",
         stored: '"#3b82f6"',
         list: "Kotak warna dan kodenya",
         page: "form/input-types/color-picker",
@@ -232,6 +260,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Beberapa kata",
         field: "keywords:tags:optional",
+        component: "CrudTagsInput",
+        path: "components/fragments/Crud/CrudTagsInput",
         stored: '["promo", "baru"]',
         list: "promo, baru",
         page: "form/select2",
@@ -249,10 +279,13 @@ const GROUPS: { name: string; examples: Example[] }[] = [
   },
   {
     name: "Angka",
+    color: "green",
     examples: [
       {
         title: "Angka",
         field: "quota:number",
+        component: "BaseNumberInput",
+        path: "components/shared/atoms/BaseNumberInput",
         stored: "1500",
         list: "1.500",
         page: "form/input-types/number",
@@ -264,6 +297,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Rupiah",
         field: "price:rupiah",
+        component: "BaseRupiahInput",
+        path: "components/shared/atoms/BaseRupiahInput",
         stored: "1500000",
         list: "Rp 1.500.000",
         page: "form/input-types/rupiah-input",
@@ -279,6 +314,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Slider",
         field: "volume:slider",
+        component: "BaseSlider",
+        path: "components/shared/atoms/BaseSlider",
         stored: "40",
         list: "40",
         page: "form/input-types/slider",
@@ -294,6 +331,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Rating",
         field: "score:rating",
+        component: "BaseRating",
+        path: "components/shared/atoms/BaseRating",
         stored: "4",
         list: "4 / 5",
         page: "form/input-types/rating",
@@ -304,10 +343,13 @@ const GROUPS: { name: string; examples: Example[] }[] = [
   },
   {
     name: "Waktu",
+    color: "purple",
     examples: [
       {
         title: "Tanggal",
         field: "starts_at:date",
+        component: "BaseDateInput",
+        path: "components/shared/atoms/BaseDateInput",
         stored: '"2026-01-15"',
         list: "15 Jan 2026, ada filter",
         page: "form/input-types/date",
@@ -317,6 +359,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Tanggal dengan AppDatePicker",
         field: "due_on:datepicker",
+        component: "CrudDatePicker",
+        path: "components/fragments/Crud/CrudDatePicker",
         stored: '"2026-01-15"',
         list: "15 Jan 2026, ada filter",
         page: "form/datepicker",
@@ -333,6 +377,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Rentang tanggal",
         field: "leave_dates:daterange",
+        component: "CrudDatesPicker",
+        path: "components/fragments/Crud/CrudDatesPicker",
         stored: '["2026-01-10", "2026-01-15"]',
         list: "10 Jan 2026 – 15 Jan 2026",
         page: "form/datepicker",
@@ -355,6 +401,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Beberapa tanggal",
         field: "holidays:dates:optional",
+        component: "CrudDatesPicker",
+        path: "components/fragments/Crud/CrudDatesPicker",
         stored: '["2026-01-01", "2026-03-20"]',
         list: "1 Jan 2026, 20 Mar 2026",
         page: "form/datepicker",
@@ -377,6 +425,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Tanggal dan jam",
         field: "publish_at:datetime",
+        component: "BaseDateInput",
+        path: "components/shared/atoms/BaseDateInput",
         stored: '"2026-01-15T03:00:00.000Z" (UTC)',
         list: "15 Jan 2026, 10:00, ada filter",
         page: "form/input-types/datetime",
@@ -388,6 +438,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Jam",
         field: "opens_at:time",
+        component: "BaseTimePicker",
+        path: "components/shared/atoms/BaseTimePicker",
         stored: '"09:30"',
         list: "09:30",
         page: "form/input-types/time-picker",
@@ -403,6 +455,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Bulan",
         field: "period:month",
+        component: "BaseDateInput",
+        path: "components/shared/atoms/BaseDateInput",
         stored: '"2026-01"',
         list: "2026-01",
         page: "form/input-types/month",
@@ -412,6 +466,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Minggu",
         field: "work_week:week",
+        component: "BaseDateInput",
+        path: "components/shared/atoms/BaseDateInput",
         stored: '"2026-W03"',
         list: "2026-W03",
         page: "form/input-types/week",
@@ -422,10 +478,13 @@ const GROUPS: { name: string; examples: Example[] }[] = [
   },
   {
     name: "Pilihan",
+    color: "orange",
     examples: [
       {
         title: "Tombol geser",
         field: "is_active:switch",
+        component: "BaseSwitchInput",
+        path: "components/shared/atoms/BaseSwitchInput",
         stored: "true",
         list: "Badge Yes/No, ada filter",
         page: "form/input-types/switch",
@@ -435,6 +494,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Checkbox",
         field: "is_featured:checkbox",
+        component: "BaseCheckbox",
+        path: "components/shared/atoms/BaseCheckbox",
         stored: "false",
         list: "Badge Yes/No, ada filter",
         page: "form/input-types/checkbox",
@@ -444,6 +505,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Select",
         field: "level:select:basic/pro",
+        component: "BaseSelectInput",
+        path: "components/shared/atoms/BaseSelectInput",
         stored: '"basic"',
         list: "Basic, ada filter",
         page: "form/input-types/select",
@@ -455,6 +518,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Select2",
         field: "city:select2:bandung/jakarta/medan/surabaya",
+        component: "AppSelect2",
+        path: "components/shared/organisms/AppSelect2",
         stored: '"bandung"',
         list: "Bandung, ada filter",
         page: "form/select2",
@@ -465,6 +530,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Select2, beberapa pilihan",
         field: "branches:multiselect2:bandung/jakarta/medan/surabaya",
+        component: "AppSelect2",
+        path: "components/shared/organisms/AppSelect2",
         stored: '["bandung", "medan"]',
         list: "Bandung, Medan",
         page: "form/select2",
@@ -482,6 +549,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Radio",
         field: "size:radio:small/large",
+        component: "BaseRadioGroup",
+        path: "components/shared/atoms/BaseRadioGroup",
         stored: '"small"',
         list: "Small, ada filter",
         page: "form/input-types/radio",
@@ -491,6 +560,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Tombol berjajar",
         field: "mode:segmented:small/large",
+        component: "BaseSegmentedControl",
+        path: "components/shared/atoms/BaseSegmentedControl",
         stored: '"small"',
         list: "Small, ada filter",
         page: "form/input-types/segmented-control",
@@ -508,6 +579,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Beberapa pilihan",
         field: "channels:multiselect:basic/pro",
+        component: "BaseSelectInput",
+        path: "components/shared/atoms/BaseSelectInput",
         stored: '["basic", "pro"]',
         list: "Basic, Pro",
         page: "form/input-types/select",
@@ -519,6 +592,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Data dari modul lain",
         field: "tag_id:relation:tags",
+        component: "CrudRelationSelect",
+        path: "components/fragments/Crud/CrudRelationSelect",
         stored: "7",
         list: "Nama datanya",
         page: "form/select2",
@@ -542,10 +617,13 @@ const GROUPS: { name: string; examples: Example[] }[] = [
   },
   {
     name: "File",
+    color: "pink",
     examples: [
       {
         title: "Gambar",
         field: "photo:image",
+        component: "CrudUploadInput",
+        path: "components/fragments/Crud/CrudUploadInput",
         stored: '"https://.../foto.png"',
         list: "Gambar kecil",
         page: "form/input-types/file",
@@ -563,6 +641,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "File",
         field: "attachment:file:optional",
+        component: "CrudUploadInput",
+        path: "components/fragments/Crud/CrudUploadInput",
         stored: '"https://.../kontrak.pdf"',
         list: "Tautan Open",
         page: "form/input-types/file",
@@ -580,6 +660,8 @@ const GROUPS: { name: string; examples: Example[] }[] = [
       {
         title: "Tanda tangan",
         field: "approval:signature",
+        component: "CrudSignatureInput",
+        path: "components/fragments/Crud/CrudSignatureInput",
         stored: '"data:image/png;base64,..."',
         list: "Tidak tampil, hanya di detail",
         page: "form/input-types/signature-pad",
@@ -604,18 +686,71 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
   </div>
 );
 
+const getType = (field: string) => field.split(":")[1]!;
+/** `id` kartu contohnya, supaya bisa dilompati dari tabel. */
+const getCardId = (field: string) => `tipe-${getType(field)}`;
+
+const ROWS = GROUPS.flatMap(({ name, color, examples }) =>
+  examples.map((example) => ({ ...example, type: getType(example.field), group: name, color }))
+);
+
+/** Tipe field, komponen yang dipasang di form, dan letak filenya. */
+export const InputTypeTable = () => (
+  <UITable
+    caption="Tipe dan komponennya"
+    size="sm"
+    rowKey="type"
+    data={ROWS}
+    columns={[
+      {
+        key: "type",
+        header: "Tipe",
+        isWrapped: true,
+        cell: ({ type, field, title }) => (
+          <>
+            <Link
+              to={{ hash: getCardId(field) }}
+              aria-label={`Lihat contoh ${type}`}
+              className="text-digital-blue-600 underline dark:text-digital-blue-300"
+            >
+              <Code>{type}</Code>
+            </Link>
+            <span className="block text-gray-600 dark:text-gray-400">{title}</span>
+          </>
+        ),
+      },
+      { key: "group", header: "Fungsi", cell: ({ group, color }) => <BaseBadge colorPalette={color}>{group}</BaseBadge> },
+      {
+        key: "component",
+        header: "Komponen dan lokasinya",
+        isWrapped: true,
+        cell: ({ component, path }) => (
+          <>
+            <Code>{component}</Code>
+            <span className="block text-gray-600 dark:text-gray-400">
+              <Code>src/{path}</Code>
+            </span>
+          </>
+        ),
+      },
+    ]}
+  />
+);
+
 /** Semua tipe yang dikenal `make:module`, dengan input yang sama seperti hasilnya. */
 export const InputTypeExamples = () => {
   const form = useForm({ defaultValues: EMPTY_VALUES });
 
   return (
     <>
-      {GROUPS.map(({ name, examples }) => (
+      {GROUPS.map(({ name, color, examples }) => (
         <section key={name} aria-label={`Tipe ${name}`}>
-          <h3 className="mb-3 font-semibold">{name}</h3>
+          <h3 className="mb-3">
+            <BaseBadge colorPalette={color} size="lg">{name}</BaseBadge>
+          </h3>
           <ul className="grid grid-cols-1 gap-4 xl:grid-cols-1">
-            {examples.map(({ title, field, stored, list, page, label, render }) => (
-              <li key={field} className="min-w-0 rounded-lg border border-gray-200 p-4 text-sm dark:border-white/10">
+            {examples.map(({ title, field, component, stored, list, page, label, render }) => (
+              <li key={field} id={getCardId(field)} className={`${DOC_SECTION_CLASS} min-w-0 rounded-lg border border-gray-200 p-4 text-sm dark:border-white/10`}>
                 <div className="mb-3 flex items-baseline justify-between gap-3">
                   <h4 className="font-semibold">{title}</h4>
                   <Link
@@ -630,6 +765,9 @@ export const InputTypeExamples = () => {
                 <dl className="space-y-1">
                   <Row label="Field">
                     <Code>{field}</Code>
+                  </Row>
+                  <Row label="Komponen">
+                    <Code>{component}</Code>
                   </Row>
                   <Row label="Disimpan">
                     <Code>{stored}</Code>
