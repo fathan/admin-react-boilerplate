@@ -15,6 +15,8 @@ export interface UICodeSnippetProps {
   showLineNumbers?: boolean;
   /** Nomor baris yang disorot, dimulai dari 1. */
   highlightLines?: number[];
+  /** Lipat baris yang panjang sejak awal. Pengguna tetap bisa menggantinya. Default: `false`. */
+  isWrappedByDefault?: boolean;
   /** Tinggi maksimal area kode, mis. `"20rem"`. Sisanya bisa di-scroll. */
   maxHeight?: string | number;
 }
@@ -43,10 +45,11 @@ const UICodeSnippet = ({
   language = "tsx",
   fileName,
   showLineNumbers = true,
+  isWrappedByDefault = false,
   highlightLines = [],
   maxHeight,
 }: UICodeSnippetProps) => {
-  const [isWrapped, setIsWrapped] = useState(false);
+  const [isWrapped, setIsWrapped] = useState(isWrappedByDefault);
   const source = code.trim();
   const title = fileName ?? LANGUAGE_LABELS[language] ?? language;
   const FileIcon = language === "bash" ? Terminal : FileCode;

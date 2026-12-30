@@ -42,7 +42,14 @@ export const documentationMenu: NavChild[] = [
       { label: 'Data Visualization', path: '/documentations/design-system/data-visualization' },
     ],
   },
-  { label: 'Module Generator', path: '/documentations/module-generator', icon: Blocks },
+  {
+    label: 'Module Generator',
+    icon: Blocks,
+    children: [
+      { label: 'Panduan', path: '/documentations/module-generator' },
+      { label: 'Penyusun Perintah', path: '/documentations/module-generator/builder' },
+    ],
+  },
   { label: 'Roles & Permissions', path: '/documentations/permissions', icon: ShieldCheck },
   { label: 'i18n', path: '/documentations/i18n', icon: Languages },
   { label: 'Auth Pages', path: '/documentations/auth-pages', icon: KeyRound },

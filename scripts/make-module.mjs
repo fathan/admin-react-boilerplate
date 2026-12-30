@@ -5,11 +5,12 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { DEFAULT_ID_TYPE } from "./make-module.config.mjs";
-import { describeTypes, FIELD_TYPES, getRelationName, OPTION_TYPES, UNIQUE_TYPES } from "./make-module.fields.mjs";
+import { DEFAULT_FORM_COLUMNS, describeTypes, FORM_COLUMNS, getRelationName, OPTION_TYPES, UNIQUE_TYPES } from "./make-module.fields.mjs";
+import { DEFAULT_FIELDS, parseFields, parseGroup, parseName, toCamel, UsageError } from "./make-module.parse.mjs";
 import { detailLayoutFile, getTemplates } from "./make-module.templates.mjs";
 
-const RESERVED_FIELDS = ["id", "created_at"];
-const DEFAULT_FIELDS = ["name:text:unique", "description:textarea:optional", "is_active:switch"];
+export { parseFields, parseGroup, parseName, toSingular, UsageError } from "./make-module.parse.mjs";
+
 
 export const HELP = `
 Buat modul CRUD lengkap: tipe, service, hook, API tiruan, halaman, route, menu, izin, dan test.
@@ -24,6 +25,8 @@ Contoh:
 Field:  nama_field:tipe:aturan
   aturan  optional = boleh kosong
           unique   = tidak boleh kembar, untuk ${UNIQUE_TYPES.join(", ")}
+  bagian  tulis section=judul sebelum field pertamanya: name:text section=contact email:email phone:phone
+  lebar   full = selebar form, wide = dua kolom, single = satu kolom. Ditulis seperti aturan: notes:text:full
 
 Tipe. Tanpa tipe berarti text.
 ${describeTypes()}
@@ -42,114 +45,10 @@ Pilihan, ditulis di akhir setelah "--":
   -- --parent=projects      jadikan tab di halaman detail projects. Otomatis tanpa menu.
   -- --id=uuid              id berupa UUID. Bawaannya ${DEFAULT_ID_TYPE}, diatur di scripts/make-module.config.mjs.
   -- --table=client         ambil semua data sekaligus, lalu cari, saring, dan urutkan di browser. Bawaannya server.
+  -- --columns=3            jumlah kolom form: 1, 2, atau 3. Bawaannya ${DEFAULT_FORM_COLUMNS}. Di ponsel selalu satu kolom.
+  -- --tabs                 tampilkan tiap bagian (section=...) di dalam tab, bukan berurutan.
   -- --overwrite            ganti modul yang sudah ada.
 `;
-
-/** Kesalahan pemakaian. Pesannya ditampilkan tanpa stack trace. */
-export class UsageError extends Error {}
-
-const words = (text) => text.split(/[-_]/).filter(Boolean);
-const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-const toPascal = (text) => words(text).map(capitalize).join("");
-const toCamel = (text) => {
-  const pascal = toPascal(text);
-  return pascal.charAt(0).toLowerCase() + pascal.slice(1);
-};
-/** `blog-posts` menjadi "Blog posts". */
-const toLabel = (text) => capitalize(words(text).join(" "));
-
-export const toSingular = (plural) => {
-  if (/[^aeiou]ies$/.test(plural)) return plural.replace(/ies$/, "y");
-  if (/(ss|sh|ch|x|z)es$/.test(plural)) return plural.replace(/es$/, "");
-  if (/[^s]s$/.test(plural)) return plural.replace(/s$/, "");
-  return plural;
-};
-
-export const parseName = (input = "") => {
-  const [plural = "", singular = toSingular(plural), ...rest] = input.split("/");
-  if (rest.length || ![plural, singular].every((name) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name))) {
-    throw new UsageError(`Nama modul "${input}" tidak valid. Pakai huruf kecil dan tanda hubung, mis. blog-posts.`);
-  }
-
-  return {
-    plural,
-    singular,
-    Plural: toPascal(plural),
-    Singular: toPascal(singular),
-    camelPlural: toCamel(plural),
-    camelSingular: toCamel(singular),
-    pluralLabel: toLabel(plural),
-    singularLabel: toLabel(singular),
-  };
-};
-
-/** `categories` atau `posts/title` menjadi modul dan field yang ditampilkan. */
-const parseRelation = (name, text = "", fail) => {
-  const [module, labelKey = "name", ...rest] = text.split("/");
-  if (!/^[a-z][a-z0-9_]*_id$/.test(name)) fail("nama field relation harus berakhiran _id, mis. category_id.");
-  if (rest.length || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(module) || !/^[a-z][a-z0-9_]*$/.test(labelKey)) {
-    fail(`tulis nama modulnya, mis. ${name}:relation:categories.`);
-  }
-  return { module, labelKey };
-};
-
-export const parseFields = (inputs) => {
-  const fields = (inputs.length ? inputs : DEFAULT_FIELDS).map((input) => {
-    const [name, type = "text", ...rules] = input.split(":");
-    const fail = (reason) => {
-      throw new UsageError(`Field "${input}": ${reason}`);
-    };
-
-    if (!/^[a-z][a-z0-9]*(_[a-z0-9]+)*$/.test(name)) fail("nama harus snake_case, mis. published_at.");
-    if (RESERVED_FIELDS.includes(name)) fail("nama ini sudah dibuat otomatis.");
-    if (!Object.hasOwn(FIELD_TYPES, type)) fail(`tipe harus salah satu dari ${Object.keys(FIELD_TYPES).join(", ")}.`);
-    const { takes, hasNoRules } = FIELD_TYPES[type];
-
-    const options = takes === "options" ? (rules.shift() ?? "").split("/") : [];
-    if (takes === "options" && !options.every((option) => /^[a-z0-9]+([-_][a-z0-9]+)*$/.test(option))) {
-      fail(`isi pilihannya dengan huruf kecil, mis. ${name}:${type}:low/high.`);
-    }
-    if (new Set(options).size !== options.length) fail("ada pilihan yang kembar.");
-
-    const relation = takes === "relation" ? parseRelation(name, rules.shift(), fail) : undefined;
-
-    const unknown = rules.find((rule) => !["optional", "unique"].includes(rule));
-    if (unknown !== undefined) fail(`aturan "${unknown}" tidak dikenal.`);
-    if (hasNoRules && rules.length) fail(`${type} tidak memakai aturan.`);
-    if (rules.includes("unique") && !UNIQUE_TYPES.includes(type)) fail(`unique hanya untuk ${UNIQUE_TYPES.join(", ")}.`);
-
-    return {
-      name,
-      type,
-      label: toLabel(relation ? getRelationName({ name }) : name.replace(/^is_/, "")),
-      isOptional: rules.includes("optional"),
-      isUnique: rules.includes("unique"),
-      options: options.map((value) => ({ value, label: toLabel(value) })),
-      ...(relation && { relation }),
-    };
-  });
-
-  if (fields[0].type !== "text" || fields[0].isOptional) {
-    throw new UsageError("Field pertama harus text dan wajib diisi, karena menjadi judul data.");
-  }
-  const duplicate = fields.find(({ label }, index) => fields.findIndex((field) => field.label === label) !== index);
-  if (duplicate) throw new UsageError(`Field "${duplicate.name}" kembar dengan field lain.`);
-  const clash = fields.find((field) => field.relation && fields.some(({ name }) => name === getRelationName(field)));
-  if (clash) throw new UsageError(`Field "${getRelationName(clash)}" bertabrakan dengan data yang dibawa "${clash.name}".`);
-
-  return fields;
-};
-
-/** Folder di dalam `src/pages/cms`, sedalam apa pun, mis. `Sales/Retail`. Kosong berarti tanpa grup. */
-export const parseGroup = (group = "") => {
-  const path = group.replace(/\\/g, "/").replace(/\/$/, "");
-  if (path && !path.split("/").every((name) => /^[A-Za-z][A-Za-z0-9_-]*$/.test(name))) {
-    throw new UsageError(
-      `Grup "${group}" tidak valid. Pakai nama folder tanpa spasi, dipisah garis miring, mis. --group=Sales/Retail.`
-    );
-  }
-  return path;
-};
 
 /**
  * Tolak folder yang hanya berbeda huruf besar kecil dari yang sudah ada. Windows dan macOS menganggapnya sama, tetapi
@@ -171,14 +70,14 @@ const checkFolderCase = (root, pagesPath) => {
 const ID_TYPES = ["number", "uuid"];
 const TABLE_TYPES = ["server", "client"];
 /** Pilihan yang butuh isi, beserta contohnya. */
-const VALUE_OPTIONS = { group: "Sales", parent: "projects", id: "uuid", table: "client" };
+const VALUE_OPTIONS = { group: "Sales", parent: "projects", id: "uuid", table: "client", columns: "3" };
 
 /** Pisahkan nama modul dan field dari pilihannya. */
 export const parseArgs = (argv, env = {}) => {
   const options = argv.filter((arg) => arg.startsWith("-"));
   const values = {};
   options.forEach((option) => {
-    if (["--overwrite", "--no-menu"].includes(option)) return;
+    if (["--overwrite", "--no-menu", "--tabs"].includes(option)) return;
     const [, name, value] = option.match(/^--([a-z]+)(?:=(.*))?$/) ?? [];
     if (!Object.hasOwn(VALUE_OPTIONS, name ?? "")) throw new UsageError(`Pilihan "${option}" tidak dikenal.`);
     if (!value) throw new UsageError(`Tulis isinya setelah tanda sama dengan, mis. --${name}=${VALUE_OPTIONS[name]}.`);
@@ -192,7 +91,9 @@ export const parseArgs = (argv, env = {}) => {
     parent: values.parent ?? env.npm_config_parent,
     idType: values.id ?? env.npm_config_id,
     table: values.table ?? env.npm_config_table,
+    columns: values.columns ?? env.npm_config_columns,
     isHidden: options.includes("--no-menu") || env.npm_config_menu === "" || env.npm_config_menu === "false",
+    isTabbed: options.includes("--tabs") || env.npm_config_tabs === "true",
     isOverwrite: options.includes("--overwrite") || env.npm_config_overwrite === "true",
   };
 };
@@ -289,11 +190,18 @@ export const planModule = (root, nameInput, fieldInputs = [], options = {}) => {
   const { idType = DEFAULT_ID_TYPE, isHidden = false, table = "server" } = options;
   if (!ID_TYPES.includes(idType)) throw new UsageError(`Jenis id "${idType}" tidak dikenal. Pakai ${ID_TYPES.join(" atau ")}.`);
   if (!TABLE_TYPES.includes(table)) throw new UsageError(`Jenis tabel "${table}" tidak dikenal. Pakai ${TABLE_TYPES.join(" atau ")}.`);
+  const columns = Number(options.columns ?? DEFAULT_FORM_COLUMNS);
+  if (!FORM_COLUMNS.includes(columns)) {
+    throw new UsageError(`Jumlah kolom "${options.columns}" tidak dikenal. Pakai ${FORM_COLUMNS.join(", ")}.`);
+  }
   if (options.parent && options.group) {
     throw new UsageError("Pilih salah satu: modul dengan --parent selalu disimpan di folder induknya, jadi --group tidak dipakai.");
   }
   const names = parseName(nameInput);
   const fields = parseFields(fieldInputs);
+  if (options.isTabbed && !fields[0].section) {
+    throw new UsageError("--tabs butuh bagian. Tulis section=judul sebelum field pertama tiap tab, mis. section=contact.");
+  }
   checkRelations(root, names.plural, fields);
   const parent = options.parent ? readParent(root, options.parent) : undefined;
   if (parent?.plural === names.plural) throw new UsageError("Modul tidak bisa menjadi induk dirinya sendiri.");
@@ -414,7 +322,7 @@ ${space}// make:module menambahkan halaman dari tab di atas baris ini`
     (text) => insertAtMarker(text, permissions, `{ key: "${names.plural}", label: "${names.pluralLabel}", actions: CRUD },`)
   );
 
-  const files = getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client" });
+  const files = getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client", columns, isTabbed: !!options.isTabbed });
   return { names, pagesPath, parent, files, edits, existing: Object.keys(files).filter((file) => existsSync(join(root, file))) };
 };
 

@@ -62,6 +62,10 @@ export const documentationRoutes = {
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/ModuleGenerator"))
     },
     {
+      path: "module-generator/builder",
+      lazy: lazyPage(() => import("@/pages/cms/Documentation/components/ModuleGenerator/Builder"))
+    },
+    {
       path: "permissions",
       lazy: lazyPage(() => import("@/pages/cms/Documentation/components/Permissions"))
     },

@@ -8,7 +8,7 @@ import CrudRelationSelect from "@/components/fragments/Crud/CrudRelationSelect";
 import CrudSignatureInput from "@/components/fragments/Crud/CrudSignatureInput";
 import CrudTagsInput from "@/components/fragments/Crud/CrudTagsInput";
 import CrudUploadInput from "@/components/fragments/Crud/CrudUploadInput";
-import BaseBadge, { type BaseBadgeProps } from "@/components/shared/atoms/BaseBadge";
+import BaseBadge from "@/components/shared/atoms/BaseBadge";
 import { BaseCheckbox } from "@/components/shared/atoms/BaseCheckbox";
 import BaseColorPicker from "@/components/shared/atoms/BaseColorPicker";
 import { BaseDateInput } from "@/components/shared/atoms/BaseDateInput";
@@ -32,6 +32,7 @@ import AppEditor from "@/components/shared/organisms/AppEditor";
 import AppSelect2 from "@/components/shared/organisms/AppSelect2";
 import { DOC_SECTION_CLASS } from "@/pages/cms/Documentation/components/Shared/DocToc";
 import { toNumber } from "@/utils/form.utils";
+import { TYPE_GROUP_COLORS } from "./typeColors";
 
 type Option = { label: string; value: string };
 
@@ -105,11 +106,9 @@ interface Example {
   render: (form: UseFormReturn<typeof EMPTY_VALUES>) => ReactElement;
 }
 
-/** Warnanya hanya membantu memindai; nama kelompoknya selalu ditulis. */
-const GROUPS: { name: string; color: BaseBadgeProps["colorPalette"]; examples: Example[] }[] = [
+const GROUPS: { name: string; examples: Example[] }[] = [
   {
     name: "Teks",
-    color: "blue",
     examples: [
       {
         title: "Teks satu baris",
@@ -279,7 +278,6 @@ const GROUPS: { name: string; color: BaseBadgeProps["colorPalette"]; examples: E
   },
   {
     name: "Angka",
-    color: "green",
     examples: [
       {
         title: "Angka",
@@ -343,7 +341,6 @@ const GROUPS: { name: string; color: BaseBadgeProps["colorPalette"]; examples: E
   },
   {
     name: "Waktu",
-    color: "purple",
     examples: [
       {
         title: "Tanggal",
@@ -478,7 +475,6 @@ const GROUPS: { name: string; color: BaseBadgeProps["colorPalette"]; examples: E
   },
   {
     name: "Pilihan",
-    color: "orange",
     examples: [
       {
         title: "Tombol geser",
@@ -617,7 +613,6 @@ const GROUPS: { name: string; color: BaseBadgeProps["colorPalette"]; examples: E
   },
   {
     name: "File",
-    color: "pink",
     examples: [
       {
         title: "Gambar",
@@ -690,8 +685,8 @@ const getType = (field: string) => field.split(":")[1]!;
 /** `id` kartu contohnya, supaya bisa dilompati dari tabel. */
 const getCardId = (field: string) => `tipe-${getType(field)}`;
 
-const ROWS = GROUPS.flatMap(({ name, color, examples }) =>
-  examples.map((example) => ({ ...example, type: getType(example.field), group: name, color }))
+const ROWS = GROUPS.flatMap(({ name, examples }) =>
+  examples.map((example) => ({ ...example, type: getType(example.field), group: name }))
 );
 
 /** Tipe field, komponen yang dipasang di form, dan letak filenya. */
@@ -719,7 +714,7 @@ export const InputTypeTable = () => (
           </>
         ),
       },
-      { key: "group", header: "Fungsi", cell: ({ group, color }) => <BaseBadge colorPalette={color}>{group}</BaseBadge> },
+      { key: "group", header: "Fungsi", cell: ({ group }) => <BaseBadge colorPalette={TYPE_GROUP_COLORS[group]}>{group}</BaseBadge> },
       {
         key: "component",
         header: "Komponen dan lokasinya",
@@ -743,10 +738,10 @@ export const InputTypeExamples = () => {
 
   return (
     <>
-      {GROUPS.map(({ name, color, examples }) => (
+      {GROUPS.map(({ name, examples }) => (
         <section key={name} aria-label={`Tipe ${name}`}>
           <h3 className="mb-3">
-            <BaseBadge colorPalette={color} size="lg">{name}</BaseBadge>
+            <BaseBadge colorPalette={TYPE_GROUP_COLORS[name]} size="lg">{name}</BaseBadge>
           </h3>
           <ul className="grid grid-cols-1 gap-4 xl:grid-cols-1">
             {examples.map(({ title, field, component, stored, list, page, label, render }) => (

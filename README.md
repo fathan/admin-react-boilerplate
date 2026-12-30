@@ -50,12 +50,15 @@ Untuk menyimpan halamannya di folder grup, mis. `src/pages/cms/Sales/Products`, 
 Alamatnya tetap `/products`. Kedalamannya bebas, mis. `--group=Sales/Retail`.
 
 Pilihan lain: `--no-menu` untuk modul yang tidak tampil di sidebar, `--parent=projects` untuk modul yang menjadi tab di
-halaman detail projects, `--table=client` untuk tabel yang memuat semua data sekaligus, dan `--id=uuid`. Jenis id bawaannya diatur di `scripts/make-module.config.mjs`.
+halaman detail projects, `--table=client` untuk tabel yang memuat semua data sekaligus, `--columns=3` untuk
+jumlah kolom form, dan `--id=uuid`. Tulis `section=judul` di antara field untuk membagi form per bagian, dan `--tabs`
+untuk menampilkannya di dalam tab. Jenis id bawaannya diatur di `scripts/make-module.config.mjs`.
 
 Untuk menghapus modul beserta route, menu, izin, dan API tiruannya, jalankan `npm run remove:module products`. Perintah ini
 menampilkan rencananya dulu; tambahkan `-- --yes` untuk menghapus.
 
-Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator.
+Panduan lengkapnya ada di aplikasi: menu Documentations > Module Generator. Di menu yang sama ada Penyusun
+Perintah, untuk menyusun perintahnya lewat form.
 
 Hasilnya kode biasa yang bebas diubah. Pola untuk modul berikutnya diatur di `scripts/make-module.templates.mjs`.
 

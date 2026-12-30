@@ -68,6 +68,10 @@ describe("fields", () => {
     [["title:text:optional"], /Field pertama/],
     [["title", "title:number"], /kembar/],
     [["title", "size:radio"], /pilihannya/],
+    [["title", "notes:text:full:wide"], /satu lebar/],
+    [["title", "section=Contact", "email:email"], /Nama bagian/],
+    [["title", "section=contact", "section=address", "city"], /belum punya field/],
+    [["section=a", "title", "section=b", "x", "section=a", "y"], /dua kali/],
     [["title", "volume:slider:optional"], /tidak memakai aturan/],
     [["title", "tag:relation:tags"], /_id/],
     [["title", "tag_id:relation"], /nama modulnya/],
@@ -83,6 +87,7 @@ describe("options", () => {
       args: ["products", "title"],
       group: "Sales",
       isHidden: false,
+      isTabbed: false,
       isOverwrite: true,
     });
     expect(parseArgs(["products", "--no-menu", "--parent=projects", "--id=uuid"])).toMatchObject({
@@ -107,6 +112,7 @@ describe("options", () => {
     [["products", "--parent"], /--parent=projects/],
     [["products", "--menu"], /tidak dikenal/],
     [["products", "--table"], /--table=client/],
+    [["products", "--columns"], /--columns=3/],
   ])("explains what is wrong with %j", (argv, message) => {
     expect(() => parseArgs(argv)).toThrow(message);
   });
@@ -290,6 +296,54 @@ describe("makeModule", () => {
     expect(page).toContain("= useBranches();");
     expect(page).not.toMatch(/serverSide|totalRows|ServerSideParams/);
     expect(read("src/pages/cms/Projects/Detail/tabs/Tasks/List/index.tsx")).toContain("= useTasks(projectId);");
+  });
+
+  it("lays out the form in the chosen columns and widths", () => {
+    const fields = ["title", "address:text:full", "notes:textarea:single", "area:text:wide", "tag_id:relation:tags:full", "is_active:switch"];
+    const getForm = (columns) => {
+      const name = ["ones", "twos", "threes"][columns - 1];
+      const { files } = makeModule(root, [name, ...fields], { columns });
+      return Object.entries(files).find(([file]) => file.endsWith("Form/index.tsx"))[1];
+    };
+    const [one, two, three] = [1, 2, 3].map(getForm);
+
+    expect(one).toContain('<div className="grid grid-cols-1">');
+    expect(one).not.toContain("col-span");
+    expect(count(two, 'className="md:col-span-2"')).toBe(3);
+    expect(three).toContain("md:grid-cols-2 xl:grid-cols-3");
+    expect(three).toMatch(/label="Address" isRequired error=\{errors\.address\?\.message\} className="md:col-span-full"/);
+    expect(three).toMatch(/label="Area" isRequired error=\{errors\.area\?\.message\} className="md:col-span-2"/);
+    // Yang membawa labelnya sendiri dibungkus, karena tidak punya UIFormField
+    expect(three).toMatch(/<div className="md:col-span-full">\n\s+<Controller\n\s+name="tag_id"/);
+    expect(three).toMatch(/label="Notes" isRequired error=\{errors\.notes\?\.message\}>/);
+  });
+
+  it("groups the form into titled sections, or into tabs", () => {
+    const fields = ["title", "section=contact-info", "email:email", "phone:phone", "section=address", "city"];
+    makeModule(root, ["suppliers", ...fields]);
+    makeModule(root, ["vendors", ...fields], { isTabbed: true });
+    const stacked = read("src/pages/cms/Suppliers/components/SupplierForm/index.tsx");
+    const tabbed = read("src/pages/cms/Vendors/components/VendorForm/index.tsx");
+
+    expect([...stacked.matchAll(/<CrudFormSection title="([^"]+)"/g)].map(([, name]) => name)).toEqual([
+      "General",
+      "Contact info",
+      "Address",
+    ]);
+    expect(stacked).not.toContain("submitCount");
+    expect(tabbed).toContain('fields: ["email", "phone"],');
+    expect(tabbed).toContain("formState: { errors, isDirty, submitCount },");
+    // Bagian yang hanya berisi judul data tidak perlu tampil di detail
+    const detail = read("src/pages/cms/Suppliers/Detail/index.tsx");
+    expect([...detail.matchAll(/<h2[^>]*>([^<]+)</g)].map(([, name]) => name)).toEqual(["Contact info", "Address"]);
+  });
+
+  it("refuses tabs without sections", () => {
+    expect(() => makeModule(root, ["vendors", "title"], { isTabbed: true })).toThrow(/butuh bagian/);
+  });
+
+  it("refuses an unknown number of columns", () => {
+    expect(() => makeModule(root, ["branches"], { columns: "4" })).toThrow(/1, 2, 3/);
   });
 
   it("refuses an unknown kind of table", () => {

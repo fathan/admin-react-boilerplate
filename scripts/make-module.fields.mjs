@@ -796,3 +796,13 @@ export const describeTypes = () => {
     )
     .join("\n");
 };
+
+// ─── Layout form ──────────────────────────────────────────────────────────────
+
+/** Lebar field di form: satu kolom, dua kolom, atau selebar form. */
+export const FIELD_WIDTHS = ["single", "wide", "full"];
+export const FORM_COLUMNS = [1, 2, 3];
+export const DEFAULT_FORM_COLUMNS = 2;
+
+/** Lebar yang dipakai. Tanpa pilihan, teks panjang selebar form dan yang lain satu kolom. */
+export const getFieldWidth = ({ type, width }) => width || (FIELD_TYPES[type].isWide ? "full" : "single");

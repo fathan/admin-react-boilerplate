@@ -10,6 +10,12 @@ export const COMMANDS = {
   pickers:
     "npm run make:module trips title:text:unique city:select2:bandung/jakarta/medan/surabaya branches:multiselect2:bandung/medan:optional due_on:datepicker leave_dates:daterange holidays:dates:optional",
   clientTable: "npm run make:module branches name:text:unique city:text is_active:switch -- --table=client",
+  layout:
+    "npm run make:module branches name:text code:text phone:phone address:text:full notes:textarea:optional:wide is_active:switch -- --columns=3",
+  sections:
+    "npm run make:module suppliers name:text:unique code:text section=contact email:email phone:phone section=address city:text street:text:full",
+  tabs:
+    "npm run make:module staff/staff-member section=profile name:text photo:image:optional section=contact-info email:email:unique phone:phone section=employment position:text joined_at:datepicker salary:rupiah -- --tabs",
   hidden: "npm run make:module audit-logs title:text -- --no-menu",
   uuid: "npm run make:module clients name:text:unique -- --id=uuid",
   articles:

@@ -92,6 +92,7 @@ const SECTIONS = [
   { id: "field", name: "Tentukan field sendiri" },
   { id: "tipe-input", name: "Semua tipe input" },
   { id: "contoh", name: "Contoh siap salin" },
+  { id: "layout", name: "Layout form" },
   { id: "tabel", name: "Tabel server side atau client side" },
   { id: "menu-induk-uuid", name: "Tanpa menu, di dalam modul lain, dan UUID" },
   { id: "file", name: "File yang dibuat" },
@@ -160,6 +161,10 @@ const ModuleGeneratorDocumentation = () => (
         <li>Coba tambah, edit, dan hapus. Isinya data tiruan, jadi backend belum diperlukan.</li>
         <li>Sesuaikan kodenya. Hasilnya file biasa yang bebas diubah.</li>
       </ol>
+      <Text>
+        Tidak hafal cara menulisnya? Susun lewat form di{" "}
+        <PageLink to="/documentations/module-generator/builder">Penyusun Perintah</PageLink>, lalu salin hasilnya.
+      </Text>
       <Text>
         Tanpa daftar field, modulnya berisi <Code>name</Code>, <Code>description</Code>, dan <Code>is_active</Code>.
         Contoh hasilnya: <PageLink to="/tags">halaman Tags</PageLink>.
@@ -267,6 +272,70 @@ const ModuleGeneratorDocumentation = () => (
         <Code>src/pages/cms/Sales/Retail/components/Brands</Code>:
       </Text>
       <Command>{COMMANDS.nestedGroup}</Command>
+    </Section>
+
+    <Section id="layout" description="Atur jumlah kolom form, dan lebar tiap field di dalamnya.">
+      <Text>
+        Tanpa pilihan apa pun, form berisi dua kolom, dengan <Code>textarea</Code> dan <Code>richtext</Code> selebar form.
+        Contoh dengan tiga kolom:
+      </Text>
+      <Command>{COMMANDS.layout}</Command>
+      <UITable
+        caption="Jumlah kolom"
+        size="sm"
+        rowKey="option"
+        data={[
+          { option: "--columns=1", result: "Satu kolom", use: "Form pendek, atau yang diisi berurutan" },
+          { option: "--columns=2", result: "Dua kolom mulai dari tablet. Bawaan", use: "Kebanyakan modul" },
+          { option: "--columns=3", result: "Dua kolom di tablet, tiga di layar lebar", use: "Banyak isian pendek, mis. kode dan tanggal" },
+        ]}
+        columns={[
+          { key: "option", header: "Pilihan", cell: ({ option }) => <Code>{option}</Code> },
+          { key: "result", header: "Hasilnya", isWrapped: true },
+          { key: "use", header: "Cocok untuk", isWrapped: true },
+        ]}
+      />
+      <UITable
+        caption="Lebar field"
+        size="sm"
+        rowKey="rule"
+        data={[
+          { rule: "full", result: "Selebar form", example: "address:text:full" },
+          { rule: "wide", result: "Dua kolom. Berguna di form tiga kolom", example: "summary:text:wide" },
+          { rule: "single", result: "Satu kolom, mis. untuk textarea yang pendek", example: "notes:textarea:single" },
+        ]}
+        columns={[
+          { key: "rule", header: "Tulis", cell: ({ rule }) => <Code>{rule}</Code> },
+          { key: "result", header: "Hasilnya", isWrapped: true },
+          { key: "example", header: "Contoh", cell: ({ example }) => <Code>{example}</Code> },
+        ]}
+      />
+      <Text>
+        Lebar ditulis di belakang tipe, bersama aturannya, dan berlaku untuk semua tipe. Di ponsel selalu satu kolom. Lihat
+        susunannya sebelum membuat modul di{" "}
+        <PageLink to="/documentations/module-generator/builder">Penyusun Perintah</PageLink>.
+      </Text>
+
+      <h3 className="font-semibold">Dibagi per bagian</h3>
+      <Text>
+        Tulis <Code>section=judul</Code> sebelum field pertama tiap bagian. Field sebelum bagian pertama masuk ke bagian
+        General:
+      </Text>
+      <Command>{COMMANDS.sections}</Command>
+      <Text>
+        Tambahkan <Code>--tabs</Code> untuk menampilkan setiap bagian di dalam tab. Cocok untuk form dengan lebih dari sekitar
+        sepuluh field:
+      </Text>
+      <Command>{COMMANDS.tabs}</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>Semua tab dikirim sekaligus, dan isiannya tidak hilang saat berpindah tab.</li>
+        <li>
+          Jika ada isian yang salah di tab lain, tab itu terbuka sendiri saat disimpan. Jumlah yang salah tampil di nama
+          tab-nya.
+        </li>
+        <li>Judul lebih dari satu kata disambung tanda hubung: section=contact-info menjadi Contact info.</li>
+        <li>Halaman detail ikut dibagi dengan judul yang sama, tetapi selalu berurutan.</li>
+      </ul>
     </Section>
 
     <Section

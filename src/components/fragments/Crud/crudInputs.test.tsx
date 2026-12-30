@@ -12,6 +12,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { renderWithProviders } from "@/test/test-utils";
 import CrudDatePicker from "./CrudDatePicker";
 import CrudDatesPicker from "./CrudDatesPicker";
+import CrudFormTabs from "./CrudFormTabs";
 import CrudLink from "./CrudLink";
 import CrudRelationSelect from "./CrudRelationSelect";
 import CrudSignatureInput from "./CrudSignatureInput";
@@ -152,5 +153,61 @@ describe("CrudSignatureInput", () => {
 
     expect(onChange).toHaveBeenCalledWith("");
     expect(screen.queryByRole("img", { name: "Approval" })).not.toBeInTheDocument();
+  });
+});
+
+describe("CrudFormTabs", () => {
+  const Form = ({ errors, submitCount, isSubmitting = false }: { errors: object; submitCount: number; isSubmitting?: boolean }) => (
+    <CrudFormTabs
+      errors={errors as Record<string, unknown>}
+      submitCount={submitCount}
+      isSubmitting={isSubmitting}
+      tabs={[
+        { label: "Profile", fields: ["name"], content: <input aria-label="Name" aria-invalid={"name" in errors} /> },
+        { label: "Contact", fields: ["email", "phone"], content: <input aria-label="Email" aria-invalid={"email" in errors} /> },
+      ]}
+    />
+  );
+  const setup = () => {
+    const { rerender } = renderWithProviders(<Form errors={{}} submitCount={0} />);
+    return (props: React.ComponentProps<typeof Form>) => rerender(<Form {...props} />);
+  };
+  const isOpen = (name: RegExp) => screen.getByRole("tab", { name }).getAttribute("aria-selected") === "true";
+
+  it("opens the tab with the first mistake and moves the focus there", async () => {
+    const update = setup();
+    update({ errors: { email: {}, phone: {} }, submitCount: 1 });
+
+    await waitFor(() => expect(isOpen(/Contact, 2 to fix/)).toBe(true));
+    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveFocus());
+  });
+
+  it("stays put when the open tab has a mistake too, and while mistakes are being fixed", async () => {
+    const update = setup();
+    update({ errors: { name: {}, email: {} }, submitCount: 1 });
+    expect(isOpen(/Profile/)).toBe(true);
+
+    update({ errors: { email: {} }, submitCount: 1 });
+    expect(isOpen(/Profile/)).toBe(true);
+    update({ errors: { email: {} }, submitCount: 2 });
+    await waitFor(() => expect(isOpen(/Contact/)).toBe(true));
+  });
+
+  it("also reacts to mistakes found by the server", async () => {
+    const update = setup();
+    update({ errors: {}, submitCount: 1, isSubmitting: true });
+    expect(isOpen(/Profile/)).toBe(true);
+    update({ errors: { email: {} }, submitCount: 1, isSubmitting: false });
+
+    await waitFor(() => expect(isOpen(/Contact/)).toBe(true));
+  });
+
+  it("keeps what was typed in other tabs", async () => {
+    setup();
+    await userEvent.type(screen.getByLabelText("Name"), "Budi");
+    await userEvent.click(screen.getByRole("tab", { name: "Contact" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Profile" }));
+
+    expect(screen.getByLabelText("Name")).toHaveValue("Budi");
   });
 });

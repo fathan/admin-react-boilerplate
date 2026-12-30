@@ -1,6 +1,6 @@
 // Isi file yang dibuat `npm run make:module`. Ubah di sini jika pola modulnya berubah.
 // Yang berbeda per tipe field ada di `make-module.fields.mjs`.
-import { FIELD_TYPES, sampleId, tsId, uuidImport } from "./make-module.fields.mjs";
+import { FIELD_TYPES, getFieldWidth, sampleId, tsId, uuidImport } from "./make-module.fields.mjs";
 
 const join = (lines) => lines.filter((line) => line !== false && line !== undefined).join("\n");
 const indent = (text, size) =>
@@ -529,6 +529,25 @@ const getDetail = (field, camelSingular) => {
 
 const detailPage = (context) => {
   const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields, parent } = context;
+  const sections = getSections(fields)
+    .map(({ title, fields: items }) => ({ title, items: items.filter((field) => field !== fields[0]) }))
+    .filter(({ title, items }) => !title || items.length > 0);
+  const created = `<CrudDetailItem label="Created">{formatDate(${camelSingular}.created_at)}</CrudDetailItem>`;
+  const details = (sections.length ? sections : [{ items: [] }])
+    .map(({ title, items }, index, all) => {
+      const list = block([...items.map((field) => getDetail(field, camelSingular)), index === all.length - 1 && created], 8);
+      return title
+        ? `      <section className="mt-6 border-t border-gray-100 pt-6 dark:border-white/10">
+        <h2 className="mb-4 text-lg font-semibold">${title}</h2>
+        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+${indent(list, 2)}
+        </dl>
+      </section>`
+        : `      <dl className="mt-6 grid grid-cols-1 gap-6 border-t border-gray-100 pt-6 dark:border-white/10 sm:grid-cols-3">
+${list}
+      </dl>`;
+    })
+    .join("\n\n");
 
   return `${renderImports([
   ["useState", "react", "named"],
@@ -574,9 +593,7 @@ ${readParentId(context)}  const navigate = useNavigate();
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-1 gap-6 border-t border-gray-100 pt-6 dark:border-white/10 sm:grid-cols-3">
-${block([...fields.slice(1).map((field) => getDetail(field, camelSingular)), `<CrudDetailItem label="Created">{formatDate(${camelSingular}.created_at)}</CrudDetailItem>`], 8)}
-      </dl>
+${details}
 
       <CrudDeleteDialog
         items={[${camelSingular}]}
@@ -618,22 +635,80 @@ ${block(fields.map((field) => `${field.name}: ${typeOf(field).rule(field)},`), 2
 export type ${Singular}FormValues = z.infer<typeof ${camelSingular}FormSchema>;
 `;
 
+const GRID_CLASS = {
+  1: "grid grid-cols-1",
+  2: "grid grid-cols-1 gap-x-6 md:grid-cols-2",
+  3: "grid grid-cols-1 gap-x-6 md:grid-cols-2 xl:grid-cols-3",
+};
+
+/** Kelas lebar field, atau `""` jika cukup satu kolom. */
+const getSpanClass = (field, columns) => {
+  const width = getFieldWidth(field);
+  if (columns === 1 || width === "single") return "";
+  return columns === 3 && width === "full" ? "md:col-span-full" : "md:col-span-2";
+};
+
 const getInput = (field, context) => {
   const { name, label, isOptional } = field;
-  const { input, isWide, hasNoRules, hasOwnLabel } = typeOf(field);
+  const { input, hasNoRules, hasOwnLabel } = typeOf(field);
   const content = input(field, { item: context.camelSingular });
-  if (hasOwnLabel) return content;
+  const span = getSpanClass(field, context.columns);
+  if (hasOwnLabel) return span ? `<div className="${span}">\n${indent(content, 2)}\n</div>` : content;
 
   return `<UIFormField label="${label}"${isOptional || hasNoRules ? "" : " isRequired"} error={errors.${name}?.message}${
-    isWide ? ' className="md:col-span-2"' : ""
+    span ? ` className="${span}"` : ""
   }>
 ${indent(content, 2)}
 </UIFormField>`;
 };
 
+/** Field per bagian, berurutan. Tanpa bagian: satu kelompok tanpa judul. */
+const getSections = (fields) => {
+  const titles = [...new Set(fields.map(({ section }) => section))];
+  return titles.map((title) => ({ title, fields: fields.filter(({ section }) => section === title) }));
+};
+
+/** Isi form: satu grid, beberapa bagian berjudul, atau bagian di dalam tab. */
+const getFormBody = (context) => {
+  const { fields, columns, isTabbed } = context;
+  const sections = getSections(fields);
+  const grid = GRID_CLASS[columns];
+  const render = (items) => items.map((field) => getInput(field, context)).join("\n\n");
+
+  if (!sections[0].title) return `<div className="${grid}">\n${indent(render(fields), 2)}\n</div>`;
+  if (!isTabbed) {
+    return `<div className="space-y-6">
+${sections
+  .map(({ title, fields: items }) => `  <CrudFormSection title="${title}" className="${grid}">\n${indent(render(items), 4)}\n  </CrudFormSection>`)
+  .join("\n\n")}
+</div>`;
+  }
+  return `<CrudFormTabs
+  errors={errors}
+  submitCount={submitCount}
+  isSubmitting={isSubmitting}
+  tabs={[
+${sections
+  .map(
+    ({ title, fields: items }) => `    {
+      label: "${title}",
+      fields: [${items.map(({ name }) => `"${name}"`).join(", ")}],
+      content: (
+        <div className="${grid}">
+${indent(render(items), 10)}
+        </div>
+      ),
+    },`
+  )
+  .join("\n")}
+  ]}
+/>`;
+};
+
 const formFile = (context) => {
-  const { Singular, camelSingular, singular, fields } = context;
-  const inputs = fields.map((field) => getInput(field, context)).join("\n\n");
+  const { Singular, camelSingular, singular, fields, isTabbed } = context;
+  const inputs = getFormBody(context);
+  const sectionComponent = fields[0].section && (isTabbed ? "CrudFormTabs" : "CrudFormSection");
   const hasUpload = fields.some((field) => typeOf(field).isUpload);
   const toFormValue = (field) => typeOf(field).toForm(`${camelSingular}.${field.name}`, field);
   const toPayloadValue = (field) => typeOf(field).toPayload(`values.${field.name}`, field);
@@ -649,6 +724,7 @@ const formFile = (context) => {
     ["AppUnsavedChangesGuard", "@/components/shared/organisms/AppUnsavedChangesGuard"],
     ...[`Create${Singular}Payload`, Singular].map((name) => [name, `@/types/${singular}.types`, "type"]),
     ["setServerErrors", "@/utils/form.utils", "named"],
+    ...(sectionComponent ? [[sectionComponent, `@/components/fragments/Crud/${sectionComponent}`]] : []),
     ...getFieldImports(fields, "form", "../../options"),
   ])}
 import { ${camelSingular}FormSchema, type ${Singular}FormValues } from "./formSchema";
@@ -682,7 +758,7 @@ const ${Singular}Form = ({ ${camelSingular}, submitLabel, isSubmitting, onSubmit
     register,${inputs.includes("control={control}") ? "\n    control," : ""}
     handleSubmit,
     setError,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty${isTabbed ? ", submitCount" : ""} },
   } = useForm<${Singular}FormValues>({
     resolver: zodResolver(${camelSingular}FormSchema),
     defaultValues: currentValues ?? EMPTY_VALUES,
@@ -699,9 +775,7 @@ ${hasUpload ? "  const isUploading = useIsUploading();\n" : ""}
     <AppFormWrapper onSubmit={submit}>
       <AppUnsavedChangesGuard when={isDirty && !isSubmitting} />
 
-      <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
-${indent(inputs, 8)}
-      </div>
+${indent(inputs, 6)}
 
       <UIFormActions
         actions={[
@@ -721,13 +795,16 @@ export default ${Singular}Form;
 
 const getFill = (field, context, value) => {
   const label = field.options[0]?.label;
-  const earlier = context.fields.slice(0, context.fields.indexOf(field));
+  const earlier = context.fields
+    .slice(0, context.fields.indexOf(field))
+    // Isi tab yang tertutup tidak ikut ditemukan
+    .filter(({ section }) => !context.isTabbed || section === field.section);
   const order = earlier.filter(({ type, options }) => ["radio", "segmented"].includes(type) && options[0].label === label).length;
   return typeOf(field).fill(field, { value, order });
 };
 
 const testFile = (context) => {
-  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, mock, pagesPath, idType, parent } = context;
+  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, mock, pagesPath, idType, parent, isTabbed } = context;
   const routes = parent ? parent.routes : context.routes;
   // Data contoh nomor 1 sampai 24 milik induk pertama
   const base = parent ? `/${parent.plural}/detail/${idText(parent.idType, 1)}/${plural}` : `/${plural}`;
@@ -736,8 +813,19 @@ const testFile = (context) => {
   const isSecond = `id === ${idValue(idType, 2)}`;
   const [title] = fields;
   const required = fields.filter((field) => !field.isOptional && !typeOf(field).isPrefilled);
+  // Isian di tab yang tertutup tidak bisa dicari menurut perannya, jadi tab-nya dibuka dulu
+  const openTab = (field, index) =>
+    isTabbed && index > 0 && field.section !== required[index - 1].section
+      ? `await userEvent.click(screen.getByRole("tab", { name: "${field.section}" }));\n`
+      : "";
   const fill = (name) =>
-    block(required.map((field) => getFill(field, context, field === title ? name : `New ${field.label.toLowerCase()}`)), 2);
+    block(
+      required.map(
+        (field, index) =>
+          openTab(field, index) + getFill(field, context, field === title ? name : `New ${field.label.toLowerCase()}`)
+      ),
+      2
+    );
   const collect = (key) => [...new Set(fields.map((field) => typeOf(field)[key]).filter(Boolean))];
   const usesFireEvent = fill("").includes("fireEvent.");
   const testImports = getFieldImports(required, "test").concat(
