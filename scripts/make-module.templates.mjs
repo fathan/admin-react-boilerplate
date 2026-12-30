@@ -1,6 +1,7 @@
 // Isi file yang dibuat `npm run make:module`. Ubah di sini jika pola modulnya berubah.
 // Yang berbeda per tipe field ada di `make-module.fields.mjs`.
 import { FIELD_TYPES, getFieldWidth, sampleId, tsId, uuidImport } from "./make-module.fields.mjs";
+import { flattenFields, toCamel } from "./make-module.parse.mjs";
 
 const join = (lines) => lines.filter((line) => line !== false && line !== undefined).join("\n");
 const indent = (text, size) =>
@@ -10,18 +11,70 @@ const indent = (text, size) =>
     .join("\n");
 const block = (items, size) => indent(join(items), size);
 
-const typeOf = (field) => FIELD_TYPES[field.type];
-const optionsName = ({ name }) => `${name.toUpperCase()}_OPTIONS`;
-const withOptions = (fields) => fields.filter((field) => typeOf(field).takes === "options");
-
-const getTsType = (field) => {
-  const { ts, isNeverNull } = typeOf(field);
-  return field.isOptional && !isNeverNull ? `${ts(field)} | null` : ts(field);
+/**
+ * Daftar (`list=...`): satu field berisi banyak baris, yang isinya disusun dari field di dalamnya. Tidak ada di
+ * `FIELD_TYPES`, karena ditulis sebagai penanda dan bukan sebagai tipe.
+ */
+const LIST = {
+  ts: (field, { Singular }) => `${getRowType(field, Singular)}[]`,
+  isNeverNull: true,
+  // Dua baris per data, dengan isi yang berbeda di setiap data
+  sample: (field, context) => `[number, number + 1].map((number) => ({
+${block(field.items.map((item) => `${item.name}: ${typeOf(item).sample(item, { ...context, singularLabel: field.itemLabel })},`), 2)}
+}))`,
+  column: ({ name, label }) =>
+    `${name}: { header: "${label}", size: 100, sortable: false, format: (value) => String(value.length) },`,
+  filter: () => undefined,
+  empty: ({ isOptional, itemName }) => (isOptional ? "[]" : `[EMPTY_${toConstant(itemName)}]`),
+  rule: ({ items, isOptional, itemLabel }) => `z${isOptional ? "" : "\n  "}.array(${isOptional ? "" : "\n    "}z.object({
+${block(items.map((item) => `${item.name}: ${typeOf(item).rule(item)},`), isOptional ? 2 : 6)}
+${isOptional ? "" : "    "}})${isOptional ? "" : "\n  "})${isOptional ? "" : `\n  .min(1, "Add at least one ${itemLabel.toLowerCase()}")`}`,
+  toForm: (value, { items }) => mapRows(value, items, "toForm"),
+  toPayload: (value, { items }) => mapRows(value, items, "toPayload"),
 };
+
+const typeOf = (field) => (field.type === "list" ? LIST : FIELD_TYPES[field.type]);
+/** `orderItem` menjadi `ORDER_ITEM`. */
+const toConstant = (camel) => camel.replace(/([A-Z])/g, "_$1").toUpperCase();
+/** Tipe satu baris, mis. `OrderItem`. */
+const getRowType = ({ itemName }, Singular) => `${Singular}${itemName.charAt(0).toUpperCase()}${itemName.slice(1)}`;
+const mapRows = (value, items, direction) => `${value}.map((row) => ({
+${block(items.map((item) => `${item.name}: ${typeOf(item)[direction](`row.${item.name}`, item)},`), 2)}
+}))`;
+const getLists = (fields) => fields.filter(({ type }) => type === "list");
+/** Tipe nilai sebuah field, mis. `Order["status"]` atau `Order["items"][number]["status"]`. */
+const getValueType = (field, { Singular, fields }) => {
+  const list = getLists(fields).find(({ items }) => items.includes(field));
+  return `NonNullable<${Singular}${list ? `["${list.name}"][number]` : ""}["${field.name}"]>`;
+};
+const optionsName = ({ name }) => `${name.toUpperCase()}_OPTIONS`;
+const withOptions = (fields) => flattenFields(fields).filter((field) => typeOf(field).takes === "options");
+
+const getTsType = (field, context) => {
+  const { ts, isNeverNull } = typeOf(field);
+  return field.isOptional && !isNeverNull ? `${ts(field, context)} | null` : ts(field, context);
+};
+
+const LIST_IMPORTS = {
+  form: [
+    ["useFieldArray", "react-hook-form", "named"],
+    ["CrudFormList", "@/components/fragments/Crud/CrudFormList"],
+  ],
+  detail: [["UITable", "@/components/shared/molecules/UITable"]],
+};
+
+/** Yang harus diisi pengguna di form kosong. */
+const getRequired = (fields) => fields.filter((field) => !field.isOptional && !typeOf(field).isPrefilled);
 
 /** Impor yang dibutuhkan semua field untuk satu file: `form`, `list`, `detail`, `mock`, atau `test`. */
 const getFieldImports = (fields, file, optionsPath) =>
   fields.flatMap((field) => {
+    if (field.type === "list") {
+      // Tabel hanya menampilkan jumlah barisnya
+      if (file === "list") return [];
+      const items = file === "test" ? getRequired(field.items) : field.items;
+      return [...(LIST_IMPORTS[file] ?? []), ...getFieldImports(items, file, optionsPath)];
+    }
     const imports = typeOf(field).imports[file] ?? [];
     return (typeof imports === "function" ? imports(field) : imports).map(([name, from, kind]) => [
       name === "*options" ? optionsName(field) : name,
@@ -77,13 +130,17 @@ const idValue = (idType, number) => (idType === "uuid" ? `"${idText(idType, numb
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
-const typesFile = ({ Singular, fields, idType, parent }) => `export interface ${Singular} {
-  id: ${tsId(idType)};
-${parent ? `  /** Induknya. Diisi server dari alamatnya, jadi tidak ikut dikirim. */\n  ${parent.key}: ${tsId(parent.idType)};\n` : ""}${block(fields.map((field) => `${field.name}: ${getTsType(field)};`), 2)}
+const getTsFields = (fields, context) => `${block(fields.map((field) => `${field.name}: ${getTsType(field, context)};`), 2)}
 ${fields
   .filter((field) => typeOf(field).extraTs)
   .map((field) => `  /** Dikirim server bersama \`${field.name}\`, untuk ditampilkan. */\n  ${typeOf(field).extraTs(field)}\n`)
-  .join("")}  created_at: string;
+  .join("")}`;
+
+const typesFile = ({ Singular, fields, idType, parent }) => `${getLists(fields)
+  .map((list) => `/** Satu baris di \`${Singular}.${list.name}\`. */\nexport interface ${getRowType(list, Singular)} {\n${getTsFields(list.items, { Singular })}}\n\n`)
+  .join("")}export interface ${Singular} {
+  id: ${tsId(idType)};
+${parent ? `  /** Induknya. Diisi server dari alamatnya, jadi tidak ikut dikirim. */\n  ${parent.key}: ${tsId(parent.idType)};\n` : ""}${getTsFields(fields, { Singular })}  created_at: string;
 }
 
 export type Create${Singular}Payload = Omit<${Singular}, ${["id", "created_at", ...(parent ? [parent.key] : []), ...fields.map((field) => typeOf(field).extraKey?.(field)).filter(Boolean)]
@@ -129,7 +186,13 @@ const mockFile = (context) => {
   const { Singular, singular, plural, singularLabel, fields, mock, idType, parent } = context;
   const selects = withOptions(fields);
   const searchable = fields.filter((field) => typeOf(field).isSearchable);
-  const relations = fields.filter((field) => typeOf(field).resolve);
+  const relations = fields.flatMap((field) => {
+    if (field.type !== "list") return typeOf(field).resolve ? [typeOf(field).resolve(field)] : [];
+    const inRows = field.items.filter((item) => typeOf(item).resolve);
+    // Potongan dari tipenya memakai nama `item`; di sini yang dibaca adalah barisnya
+    const lines = inRows.map((item) => `    ${typeOf(item).resolve(item).replace(`item.${item.name}`, `row.${item.name}`)},`);
+    return lines.length ? [`${field.name}: item.${field.name}.map((row) => ({\n  ...row,\n${lines.join("\n").replace(/^ {4}/gm, "  ")}\n}))`] : [];
+  });
   const unique = fields.filter(({ isUnique }) => isUnique);
   const quote = (items) => items.map(({ name }) => `"${name}"`).join(", ");
 
@@ -143,8 +206,10 @@ const mockFile = (context) => {
 
 ${selects
   .map(
-    ({ name, options, type }) =>
-      `const ${name.toUpperCase()}_VALUES: NonNullable<${Singular}["${name}"]>${FIELD_TYPES[type].isMultiple ? "" : "[]"} = [${options.map(({ value }) => `"${value}"`).join(", ")}];\n`
+    (field) => {
+      const { name, options, type } = field;
+      return `const ${name.toUpperCase()}_VALUES: ${getValueType(field, context)}${FIELD_TYPES[type].isMultiple ? "" : "[]"} = [${options.map(({ value }) => `"${value}"`).join(", ")}];\n`;
+    }
   )
   .join("")}${selects.length ? "\n" : ""}/** Data karangan untuk development. */
 const create${Singular}Samples = (): ${Singular}[] =>
@@ -165,7 +230,7 @@ ${parent ? `  parentKey: "${parent.key}",\n` : ""}  label: "${singularLabel}",
   searchIn: [${quote(searchable)}],
 ${unique.length ? `  unique: [${quote(unique)}],\n` : ""}${
     relations.length
-      ? `  resolve: (item) => ({\n    ...item,\n${relations.map((field) => `    ${typeOf(field).resolve(field)},\n`).join("")}  }),\n`
+      ? `  resolve: (item) => ({\n    ...item,\n${relations.map((text) => `${indent(text, 4)},\n`).join("")}  }),\n`
       : ""
   }});
 `;
@@ -282,14 +347,15 @@ export default Cms${Plural};
 const getSelectOptions = (options) =>
   `[\n${options.map(({ value, label }) => `  { label: "${label}", value: "${value}" },`).join("\n")}\n]`;
 
-const valuesFile = ({ Singular, singular, fields }) => {
+const valuesFile = (context) => {
+  const { Singular, singular, fields } = context;
   const selects = withOptions(fields);
   return `import type { ${Singular} } from "@/types/${singular}.types";
 
 ${selects
   .map(
     (field) =>
-      `export const ${optionsName(field)}: { label: string; value: NonNullable<${Singular}["${field.name}"]>${
+      `export const ${optionsName(field)}: { label: string; value: ${getValueType(field, context)}${
         typeOf(field).isMultiple ? "[number]" : ""
       } }[] = ${getSelectOptions(field.options)};\n`
   )
@@ -527,27 +593,86 @@ const getDetail = (field, camelSingular) => {
     : `${open}{${content}}</CrudDetailItem>`;
 };
 
+const RIGHT_ALIGNED = ["number", "rupiah"];
+
+/** Isi daftar di halaman detail, sebagai tabel. */
+const getDetailTable = ({ name, label, items }, camelSingular) => {
+  const columns = items.map((item) => {
+    const { detail, takes, isMultiple, isWide } = typeOf(item);
+    const value = `row.${item.name}`;
+    // Gambar diperkecil supaya barisnya tetap pendek
+    const content = detail(value, item, "row")
+      .replace("max-h-64 rounded-lg", "h-12 w-12 rounded object-cover")
+      .replace("h-32 rounded", "h-12 rounded");
+    const cell = content === value ? "" : `, cell: (row) => ${content}${takes && !isMultiple ? ' ?? "-"' : ""}`;
+    const layout = `${RIGHT_ALIGNED.includes(item.type) ? ', align: "right"' : ""}${isWide ? ", isWrapped: true" : ""}`;
+    return `{ key: "${item.name}", header: "${item.label}"${layout}${cell} },`;
+  });
+  return `<UITable
+  caption="${label}"
+  isCaptionHidden
+  emptyState="No ${label.toLowerCase()} yet"
+  data={${camelSingular}.${name}}
+  rowKey={(row) => ${camelSingular}.${name}.indexOf(row)}
+  columns={[
+${block(columns, 4)}
+  ]}
+/>`;
+};
+
+/** Isi halaman detail: bagiannya sama dengan di form, tetapi selalu berurutan. */
+const getDetailBody = (fields, camelSingular, created) => {
+  const groups = getLayout(fields, false)
+    .map(({ label, blocks }) => ({
+      label,
+      blocks: blocks
+        .map((part) => ({ ...part, fields: part.fields.filter((field) => field !== fields[0]) }))
+        .filter((part) => part.list || part.fields.length > 0 || !(part.title || label)),
+    }))
+    .filter(({ blocks }) => blocks.length > 0);
+
+  const last = groups.flatMap(({ blocks }) => blocks).filter(({ list }) => !list).pop();
+  if (last) last.hasCreated = true;
+  else groups.push({ blocks: [{ fields: [], hasCreated: true }] });
+
+  const line = "border-t border-gray-100 pt-6 dark:border-white/10";
+  const renderList = (part, className) => `<dl className="${className}">
+${block([...part.fields.map((field) => getDetail(field, camelSingular)), part.hasCreated && created], 2)}
+</dl>`;
+  const renderContent = (part) =>
+    part.list ? getDetailTable(part.list, camelSingular) : renderList(part, "grid grid-cols-1 gap-6 sm:grid-cols-3");
+  const renderPart = (part) => {
+    const title = part.list?.label ?? part.title;
+    if (!title) return renderList(part, `mt-6 grid grid-cols-1 gap-6 ${line} sm:grid-cols-3`);
+    return `<section className="mt-6 ${line}">
+  <h2 className="mb-4 text-lg font-semibold">${title}</h2>
+${indent(renderContent(part), 2)}
+</section>`;
+  };
+  const renderInTab = (part) => {
+    const title = part.list?.label ?? part.title;
+    return title ? `<div>\n  <h3 className="mb-3 font-semibold">${title}</h3>\n${indent(renderContent(part), 2)}\n</div>` : renderContent(part);
+  };
+
+  const parts = groups.flatMap(({ label, blocks }) =>
+    label
+      ? [
+          `<section className="mt-6 ${line}">
+  <h2 className="mb-4 text-lg font-semibold">${label}</h2>
+  <div className="space-y-6">
+${blocks.map((part) => indent(renderInTab(part), 4)).join("\n")}
+  </div>
+</section>`,
+        ]
+      : blocks.map(renderPart)
+  );
+  return parts.map((part) => indent(part, 6)).join("\n\n");
+};
+
 const detailPage = (context) => {
   const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields, parent } = context;
-  const sections = getSections(fields)
-    .map(({ title, fields: items }) => ({ title, items: items.filter((field) => field !== fields[0]) }))
-    .filter(({ title, items }) => !title || items.length > 0);
   const created = `<CrudDetailItem label="Created">{formatDate(${camelSingular}.created_at)}</CrudDetailItem>`;
-  const details = (sections.length ? sections : [{ items: [] }])
-    .map(({ title, items }, index, all) => {
-      const list = block([...items.map((field) => getDetail(field, camelSingular)), index === all.length - 1 && created], 8);
-      return title
-        ? `      <section className="mt-6 border-t border-gray-100 pt-6 dark:border-white/10">
-        <h2 className="mb-4 text-lg font-semibold">${title}</h2>
-        <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-${indent(list, 2)}
-        </dl>
-      </section>`
-        : `      <dl className="mt-6 grid grid-cols-1 gap-6 border-t border-gray-100 pt-6 dark:border-white/10 sm:grid-cols-3">
-${list}
-      </dl>`;
-    })
-    .join("\n\n");
+  const details = getDetailBody(fields, camelSingular, created);
 
   return `${renderImports([
   ["useState", "react", "named"],
@@ -662,41 +787,87 @@ ${indent(content, 2)}
 </UIFormField>`;
 };
 
-/** Field per bagian, berurutan. Tanpa bagian: satu kelompok tanpa judul. */
-const getSections = (fields) => {
-  const titles = [...new Set(fields.map(({ section }) => section))];
-  return titles.map((title) => ({ title, fields: fields.filter(({ section }) => section === title) }));
+/**
+ * Susunan form: `[{ label, blocks: [{ title, fields, list }] }]`, satu untuk setiap tab. Tanpa tab hanya ada satu, tanpa
+ * `label`. Dengan `isTabbed` setiap bagian dan daftar menjadi tab sendiri.
+ */
+const getLayout = (fields, isTabbed) => {
+  const blocks = [];
+  fields.forEach((field) => {
+    const { tab, section: title } = field;
+    const last = blocks[blocks.length - 1];
+    if (field.type === "list") blocks.push({ tab, list: field, fields: [field] });
+    else if (last && !last.list && last.tab === tab && last.title === title) last.fields.push(field);
+    else blocks.push({ tab, title, fields: [field] });
+  });
+
+  // Judul bagiannya sudah menjadi nama tab
+  if (isTabbed) return blocks.map(({ title, list, fields: items }) => ({ label: list?.label ?? title ?? "General", blocks: [{ list, fields: items }] }));
+  return [...new Set(blocks.map(({ tab }) => tab))].map((label) => ({ label, blocks: blocks.filter(({ tab }) => tab === label) }));
 };
 
-/** Isi form: satu grid, beberapa bagian berjudul, atau bagian di dalam tab. */
-const getFormBody = (context) => {
-  const { fields, columns, isTabbed } = context;
-  const sections = getSections(fields);
-  const grid = GRID_CLASS[columns];
-  const render = (items) => items.map((field) => getInput(field, context)).join("\n\n");
+/** Input di dalam baris daftar: namanya ditambah nomor barisnya. */
+const getRowInput = (item, list, context) => {
+  const { name } = item;
+  const path = `\`${list.name}.\${index}.${name}\``;
+  // Dicari lewat nilainya, karena nomor baris berubah saat baris lain dihapus
+  const saved = `${context.camelSingular}?.${list.name}.find((row) => row.${name} === field.value)`;
+  return getInput(item, { ...context, camelSingular: saved })
+    .replaceAll(`name="${name}"`, `name={${path}}`)
+    .replaceAll(`register("${name}"`, `register(${path}`)
+    .replaceAll(`errors.${name}?.`, `errors.${list.name}?.[index]?.${name}?.`);
+};
 
-  if (!sections[0].title) return `<div className="${grid}">\n${indent(render(fields), 2)}\n</div>`;
-  if (!isTabbed) {
-    return `<div className="space-y-6">
-${sections
-  .map(({ title, fields: items }) => `  <CrudFormSection title="${title}" className="${grid}">\n${indent(render(items), 4)}\n  </CrudFormSection>`)
-  .join("\n\n")}
-</div>`;
-  }
+const getListBlock = (list, context) => {
+  const { name, label, itemName, itemLabel, items, isOptional } = list;
+  const rows = `${toCamel(name)}List`;
+  return `<CrudFormList
+  title="${label}"
+  itemLabel="${itemLabel}"${isOptional ? "" : "\n  isRequired"}
+  rows={${rows}.fields}
+  error={errors.${name}?.root?.message ?? errors.${name}?.message}
+  onAdd={() => ${rows}.append(EMPTY_${toConstant(itemName)})}
+  onRemove={${rows}.remove}
+>
+  {(index) => (
+    <div className="${GRID_CLASS[context.columns]}">
+${indent(items.map((item) => getRowInput(item, list, context)).join("\n\n"), 6)}
+    </div>
+  )}
+</CrudFormList>`;
+};
+
+const hasTabs = ({ fields, isTabbed }) => isTabbed || fields.some(({ tab }) => tab);
+
+/** Isi form: satu grid, beberapa bagian dan daftar, atau semuanya di dalam tab. */
+const getFormBody = (context) => {
+  const grid = GRID_CLASS[context.columns];
+  const renderBlock = ({ title, list, fields }) => {
+    if (list) return getListBlock(list, context);
+    const inputs = indent(fields.map((field) => getInput(field, context)).join("\n\n"), 2);
+    return title
+      ? `<CrudFormSection title="${title}" className="${grid}">\n${inputs}\n</CrudFormSection>`
+      : `<div className="${grid}">\n${inputs}\n</div>`;
+  };
+  const renderBlocks = (blocks) =>
+    blocks.length === 1 && !blocks[0].title
+      ? renderBlock(blocks[0])
+      : `<div className="space-y-6">\n${indent(blocks.map(renderBlock).join("\n\n"), 2)}\n</div>`;
+
+  const tabs = getLayout(context.fields, context.isTabbed);
+  if (!hasTabs(context)) return renderBlocks(tabs[0].blocks);
   return `<CrudFormTabs
   errors={errors}
   submitCount={submitCount}
   isSubmitting={isSubmitting}
   tabs={[
-${sections
+${tabs
   .map(
-    ({ title, fields: items }) => `    {
-      label: "${title}",
-      fields: [${items.map(({ name }) => `"${name}"`).join(", ")}],
+    ({ label, blocks }) => `    {
+      label: "${label}",
+      fields: [${blocks.flatMap(({ fields }) => fields.map(({ name }) => `"${name}"`)).join(", ")}],
       content: (
-        <div className="${grid}">
-${indent(render(items), 10)}
-        </div>
+${indent(renderBlocks(blocks), 8)}
       ),
     },`
   )
@@ -705,11 +876,18 @@ ${indent(render(items), 10)}
 />`;
 };
 
+const getEmpty = (field) => {
+  const { empty } = typeOf(field);
+  return typeof empty === "function" ? empty(field) : empty;
+};
+
 const formFile = (context) => {
-  const { Singular, camelSingular, singular, fields, isTabbed } = context;
+  const { Singular, camelSingular, singular, fields } = context;
+  const isTabbed = hasTabs(context);
+  const lists = getLists(fields);
   const inputs = getFormBody(context);
-  const sectionComponent = fields[0].section && (isTabbed ? "CrudFormTabs" : "CrudFormSection");
-  const hasUpload = fields.some((field) => typeOf(field).isUpload);
+  const layoutComponents = ["CrudFormSection", "CrudFormTabs"].filter((name) => inputs.includes(`<${name}`));
+  const hasUpload = flattenFields(fields).some((field) => typeOf(field).isUpload);
   const toFormValue = (field) => typeOf(field).toForm(`${camelSingular}.${field.name}`, field);
   const toPayloadValue = (field) => typeOf(field).toPayload(`values.${field.name}`, field);
 
@@ -724,7 +902,7 @@ const formFile = (context) => {
     ["AppUnsavedChangesGuard", "@/components/shared/organisms/AppUnsavedChangesGuard"],
     ...[`Create${Singular}Payload`, Singular].map((name) => [name, `@/types/${singular}.types`, "type"]),
     ["setServerErrors", "@/utils/form.utils", "named"],
-    ...(sectionComponent ? [[sectionComponent, `@/components/fragments/Crud/${sectionComponent}`]] : []),
+    ...layoutComponents.map((name) => [name, `@/components/fragments/Crud/${name}`]),
     ...getFieldImports(fields, "form", "../../options"),
   ])}
 import { ${camelSingular}FormSchema, type ${Singular}FormValues } from "./formSchema";
@@ -739,8 +917,17 @@ interface ${Singular}FormProps {
   onCancel: () => void;
 }
 
-const EMPTY_VALUES: ${Singular}FormValues = {
-${block(fields.map((field) => `${field.name}: ${typeOf(field).empty},`), 2)}
+${lists
+  .map(
+    ({ name, itemName, items }) => `/** Baris baru di daftar ${name}. */
+const EMPTY_${toConstant(itemName)}: ${Singular}FormValues["${name}"][number] = {
+${block(items.map((item) => `${item.name}: ${getEmpty(item)},`), 2)}
+};
+
+`
+  )
+  .join("")}const EMPTY_VALUES: ${Singular}FormValues = {
+${block(fields.map((field) => `${field.name}: ${getEmpty(field)},`), 2)}
 };
 
 const toFormValues = (${camelSingular}: ${Singular}): ${Singular}FormValues => ({
@@ -755,7 +942,7 @@ const ${Singular}Form = ({ ${camelSingular}, submitLabel, isSubmitting, onSubmit
   const currentValues = useMemo(() => ${camelSingular} && toFormValues(${camelSingular}), [${camelSingular}]);
 
   const {
-    register,${inputs.includes("control={control}") ? "\n    control," : ""}
+    register,${inputs.includes("control={control}") || lists.length ? "\n    control," : ""}
     handleSubmit,
     setError,
     formState: { errors, isDirty${isTabbed ? ", submitCount" : ""} },
@@ -766,7 +953,7 @@ const ${Singular}Form = ({ ${camelSingular}, submitLabel, isSubmitting, onSubmit
     values: currentValues,
     resetOptions: { keepDirtyValues: true },
   });
-${hasUpload ? "  const isUploading = useIsUploading();\n" : ""}
+${lists.map(({ name }) => `  const ${toCamel(name)}List = useFieldArray({ control, name: "${name}" });\n`).join("")}${hasUpload ? "  const isUploading = useIsUploading();\n" : ""}
   const submit = handleSubmit((values) =>
     onSubmit(toPayload(values), (error) => setServerErrors(error, setError))
   );
@@ -793,18 +980,62 @@ export default ${Singular}Form;
 
 // ─── Test ─────────────────────────────────────────────────────────────────────
 
-const getFill = (field, context, value) => {
+/** Nama tab tempat sebuah field berada. */
+const getTabOf = (field, { fields, isTabbed }) =>
+  getLayout(fields, isTabbed).find(({ blocks }) => blocks.some((part) => part.fields.includes(field)))?.label;
+
+/** Isian yang sudah tampil di form kosong, berurutan, termasuk baris pertama setiap daftar yang wajib. */
+const getVisible = (context) =>
+  context.fields.flatMap((field) => {
+    const tab = getTabOf(field, context);
+    if (field.type !== "list") return [{ field, tab }];
+    return field.isOptional ? [] : field.items.map((item) => ({ field: item, tab }));
+  });
+
+/** `visible`: isian lain yang ikut ditemukan saat mencari, yaitu seluruh form atau satu baris daftar. */
+const getFill = (field, visible, value) => {
+  const position = visible.findIndex((entry) => entry.field === field);
+  // Isi tab yang tertutup tidak ikut ditemukan
+  const earlier = visible.slice(0, position).filter(({ tab }) => tab === visible[position].tab);
   const label = field.options[0]?.label;
-  const earlier = context.fields
-    .slice(0, context.fields.indexOf(field))
-    // Isi tab yang tertutup tidak ikut ditemukan
-    .filter(({ section }) => !context.isTabbed || section === field.section);
-  const order = earlier.filter(({ type, options }) => ["radio", "segmented"].includes(type) && options[0].label === label).length;
-  return typeOf(field).fill(field, { value, order });
+  const order = earlier.filter(({ field: { type, options } }) => ["radio", "segmented"].includes(type) && options[0].label === label).length;
+  const ratingOrder = earlier.filter(({ field: { type } }) => type === "rating").length;
+  return typeOf(field).fill(field, { value, order, ratingOrder });
+};
+
+const SINGLE_QUERY = /(await )?screen\.(get|find)By(\w+)\(((?:[^()]|\([^()]*\))*)\)/g;
+
+/** Isian di dalam daftar bisa berlabel sama dengan isian di luarnya, jadi yang dimaksud dipilih menurut urutannya. */
+const pickByOrder = (text, field, visible) =>
+  text.replace(SINGLE_QUERY, (query, wait = "", verb, kind, args) => {
+    const position = visible.findIndex((entry) => entry.field === field);
+    const { tab } = visible[position];
+    const twins = visible.filter(
+      (entry) =>
+        entry.field === field ||
+        (getRequired([entry.field]).length > 0 &&
+          // Label tetap ditemukan walau tab-nya tertutup, sedangkan peran tidak
+          (kind === "LabelText" || entry.tab === tab) &&
+          getFill(entry.field, visible, "").includes(`By${kind}(${args})`))
+    );
+    if (twins.length === 1 || args.startsWith('"option"')) return query;
+    const all = `${wait}screen.${verb}AllBy${kind}(${args})`;
+    return `${wait ? `(${all})` : all}[${twins.findIndex((entry) => entry.field === field)}]!`;
+  });
+
+/** Isi baris pertama sebuah daftar. Pilihan menu tampil di luar barisnya, jadi tetap dicari di seluruh halaman. */
+const fillList = (list) => {
+  const row = `${list.itemName}Row`;
+  const visible = list.items.map((field) => ({ field }));
+  const fills = getRequired(list.items).map((item) =>
+    getFill(item, visible, `New ${item.label.toLowerCase()}`).replace(/screen\.(\w+)\((?!"option")/g, `${row}.$1(`)
+  );
+  if (!fills.length) return "";
+  return [`const ${row} = within(screen.getByRole("group", { name: "${list.itemLabel} 1" }));`, ...fills].join("\n");
 };
 
 const testFile = (context) => {
-  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, mock, pagesPath, idType, parent, isTabbed } = context;
+  const { Singular, camelSingular, singular, plural, singularLabel, pluralLabel, fields, mock, pagesPath, idType, parent } = context;
   const routes = parent ? parent.routes : context.routes;
   // Data contoh nomor 1 sampai 24 milik induk pertama
   const base = parent ? `/${parent.plural}/detail/${idText(parent.idType, 1)}/${plural}` : `/${plural}`;
@@ -812,24 +1043,35 @@ const testFile = (context) => {
   const page = (name, number) => `${base}/${name}/${idText(idType, number)}`;
   const isSecond = `id === ${idValue(idType, 2)}`;
   const [title] = fields;
-  const required = fields.filter((field) => !field.isOptional && !typeOf(field).isPrefilled);
+  const required = getRequired(fields);
+  const visible = getVisible(context);
   // Isian di tab yang tertutup tidak bisa dicari menurut perannya, jadi tab-nya dibuka dulu
-  const openTab = (field, index) =>
-    isTabbed && index > 0 && field.section !== required[index - 1].section
-      ? `await userEvent.click(screen.getByRole("tab", { name: "${field.section}" }));\n`
+  const openTab = (field, index) => {
+    const tab = getTabOf(field, context);
+    return index > 0 && tab !== getTabOf(required[index - 1], context)
+      ? `await userEvent.click(screen.getByRole("tab", { name: "${tab}" }));\n`
       : "";
+  };
+  const fillField = (field, value) => pickByOrder(getFill(field, visible, value), field, visible);
   const fill = (name) =>
     block(
-      required.map(
-        (field, index) =>
-          openTab(field, index) + getFill(field, context, field === title ? name : `New ${field.label.toLowerCase()}`)
-      ),
+      required.map((field, index) => {
+        const text = field.type === "list" ? fillList(field) : fillField(field, field === title ? name : `New ${field.label.toLowerCase()}`);
+        return text && openTab(field, index) + text;
+      }),
       2
     );
-  const collect = (key) => [...new Set(fields.map((field) => typeOf(field)[key]).filter(Boolean))];
+  // Baris daftar bisa berisi label yang sama dengan judul data, yang selalu berada paling atas
+  const hasTitleTwin = getLists(fields).some(({ items }) => items.some(({ label }) => label === title.label));
+  const findTitle = hasTitleTwin
+    ? `(await screen.findAllByLabelText("${title.label}*"))[0]!`
+    : `await screen.findByLabelText("${title.label}*")`;
+  const missing = required.flatMap((field) => (field.type === "list" ? getRequired(field.items) : [field])).map(({ label }) => label);
+  const countMissing = (label) => missing.filter((other) => other === label).length;
+  const collect = (key) => [...new Set(flattenFields(fields).map((field) => typeOf(field)[key]).filter(Boolean))];
   const usesFireEvent = fill("").includes("fireEvent.");
   const testImports = getFieldImports(required, "test").concat(
-    fields.some((field) => typeOf(field).isUpload) ? [["uploadService", "@/services/upload.service", "named"]] : []
+    flattenFields(fields).some((field) => typeOf(field).isUpload) ? [["uploadService", "@/services/upload.service", "named"]] : []
   );
   const sample = (number) => `${singularLabel} ${number}`;
   const lower = singularLabel.toLowerCase();
@@ -919,10 +1161,18 @@ it("explains what is missing before sending anything", async () => {
 ${waitForForm}
   await userEvent.click(screen.getByRole("button", { name: "Create ${lower}" }));
 
-  expect(await screen.findByText("${title.label} is required")).toBeInTheDocument();
-${required
-  .slice(1)
-  .map(({ label }) => `  expect(screen.getByText("${label} is required")).toBeInTheDocument();\n`)
+  ${
+    countMissing(title.label) > 1
+      ? `expect(await screen.findAllByText("${title.label} is required")).toHaveLength(${countMissing(title.label)});`
+      : `expect(await screen.findByText("${title.label} is required")).toBeInTheDocument();`
+  }
+${[...new Set(missing)]
+  .filter((label) => label !== title.label)
+  .map((label) =>
+    countMissing(label) > 1
+      ? `  expect(screen.getAllByText("${label} is required")).toHaveLength(${countMissing(label)});\n`
+      : `  expect(screen.getByText("${label} is required")).toBeInTheDocument();\n`
+  )
   .join("")}  expect(create).not.toHaveBeenCalled();
   create.mockRestore();
 });
@@ -931,7 +1181,7 @@ ${
     ? `
 it("shows a server validation message on its field", async () => {
   await open("${page("update", 2)}");
-  const field = await screen.findByLabelText("${title.label}*");
+  const field = ${findTitle};
 
   await userEvent.clear(field);
   await userEvent.type(field, "${sample(1)}");
@@ -946,7 +1196,7 @@ it("shows a server validation message on its field", async () => {
 it("fills in the current data and keeps what was not changed", async () => {
   const before = ${mock}.getItems().find(({ id }) => ${isSecond})!;
   const router = await open("${page("update", 2)}");
-  const field = await screen.findByLabelText("${title.label}*");
+  const field = ${findTitle};
   expect(field).toHaveValue("${sample(2)}");
 
   await userEvent.type(field, " edited");

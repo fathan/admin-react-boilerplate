@@ -16,6 +16,12 @@ export const COMMANDS = {
     "npm run make:module suppliers name:text:unique code:text section=contact email:email phone:phone section=address city:text street:text:full",
   tabs:
     "npm run make:module staff/staff-member section=profile name:text photo:image:optional section=contact-info email:email:unique phone:phone section=employment position:text joined_at:datepicker salary:rupiah -- --tabs",
+  tabSections:
+    "npm run make:module members name:text:unique tab=contact section=personal email:email phone:phone section=address city:text street:text:full tab=work section=position division:text joined_at:datepicker section=payroll bank:text salary:rupiah",
+  list:
+    "npm run make:module invoices number:text:unique issued_at:date list=items product:text qty:number price:rupiah list=attachments:optional title:text document:file",
+  listInTab:
+    "npm run make:module suppliers name:text:unique code:text tab=contact section=office email:email phone:phone list=branches:optional city:text street:text tab=products list=items product:text price:rupiah",
   hidden: "npm run make:module audit-logs title:text -- --no-menu",
   uuid: "npm run make:module clients name:text:unique -- --id=uuid",
   articles:

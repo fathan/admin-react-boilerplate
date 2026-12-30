@@ -5,13 +5,18 @@ import { beforeEach, expect, it } from "vitest";
 
 import { renderWithProviders } from "@/test/test-utils";
 import CommandBuilder from ".";
+import { readModules } from "./command";
 
 const getCommand = () => within(screen.getByRole("region", { name: "Perintah" }));
+
+const MODULES = readModules({
+  a: '{ "command": "npm run make:module products name:text price:rupiah -- --id=number" }',
+});
 
 beforeEach(() => {
   renderWithProviders(
     <MemoryRouter>
-      <CommandBuilder />
+      <CommandBuilder modules={MODULES} />
     </MemoryRouter>
   );
 });
@@ -56,4 +61,28 @@ it("starts from an example, moves and removes fields, and can be emptied", async
 
   await userEvent.click(screen.getByRole("button", { name: "Kosongkan" }));
   expect(screen.queryByRole("group", { name: /^Field/ })).not.toBeInTheDocument();
+});
+
+it("adds a field to an existing module, without losing the other form", async () => {
+  await userEvent.type(screen.getByLabelText("Nama modul*"), "orders");
+  await userEvent.click(screen.getByRole("radio", { name: "Tambah field ke modul" }));
+  expect(getCommand().getByRole("status")).toHaveTextContent("Pilih modulnya dulu");
+
+  await userEvent.selectOptions(screen.getByLabelText("Modul yang ditambah*"), "products");
+  const field = within(screen.getByRole("group", { name: "Field 1" }));
+  await userEvent.type(field.getByLabelText("Nama field*"), "price");
+  expect(screen.getByRole("alert")).toHaveTextContent("kembar");
+  await userEvent.clear(field.getByLabelText("Nama field*"));
+  await userEvent.type(field.getByLabelText("Nama field*"), "weight");
+  await userEvent.selectOptions(field.getByLabelText("Tipe"), "number");
+  await userEvent.selectOptions(screen.getByLabelText("Letak"), "name");
+
+  expect(screen.getByRole("region", { name: "Perintah" })).toHaveTextContent(
+    "npm run add:field products weight:number -- --after=name"
+  );
+  const order = within(screen.getByRole("figure")).getAllByRole("listitem").map((item) => item.textContent);
+  expect(order).toEqual(["name", "weight (baru)", "price"]);
+
+  await userEvent.click(screen.getByRole("radio", { name: "Modul baru" }));
+  expect(screen.getByLabelText("Nama modul*")).toHaveValue("orders");
 });

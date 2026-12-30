@@ -72,6 +72,16 @@ describe("fields", () => {
     [["title", "section=Contact", "email:email"], /Nama bagian/],
     [["title", "section=contact", "section=address", "city"], /belum punya field/],
     [["section=a", "title", "section=b", "x", "section=a", "y"], /dua kali/],
+    [["title", "tab=a", "x", "tab=a", "y"], /dua kali/],
+    [["title", "tab=a", "tab=b", "x"], /belum punya field/],
+    [["title", "list=items"], /belum punya field/],
+    [["title", "list=2nd", "x"], /Nama daftar/],
+    [["title", "list=items:unique", "x"], /hanya bisa memakai aturan optional/],
+    [["title", "list=items", "code:text:unique"], /unique belum didukung/],
+    [["title", "list=items", "x", "list=items", "y"], /kembar/],
+    [["title", "items", "list=items", "x"], /kembar/],
+    [["title", "level:select:a/b", "list=items", "level:radio:c/d"], /dipakai dua kali/],
+    [["list=items", "title"], /Field pertama/],
     [["title", "volume:slider:optional"], /tidak memakai aturan/],
     [["title", "tag:relation:tags"], /_id/],
     [["title", "tag_id:relation"], /nama modulnya/],
@@ -336,6 +346,33 @@ describe("makeModule", () => {
     // Bagian yang hanya berisi judul data tidak perlu tampil di detail
     const detail = read("src/pages/cms/Suppliers/Detail/index.tsx");
     expect([...detail.matchAll(/<h2[^>]*>([^<]+)</g)].map(([, name]) => name)).toEqual(["Contact info", "Address"]);
+  });
+
+  it("puts several sections and lists in one tab", () => {
+    makeModule(root, ["vendors", ..."title tab=contact section=office email:email section=home city list=items:optional name qty:number".split(" ")]);
+    const form = read("src/pages/cms/Vendors/components/VendorForm/index.tsx");
+
+    expect([...form.matchAll(/ label: "([^"]+)",\n\s+fields/g)].map(([, name]) => name)).toEqual(["General", "Contact"]);
+    expect(form).toContain('fields: ["email", "city", "items"],');
+    expect([...form.matchAll(/<CrudForm(?:Section|List)\s+title="([^"]+)"/g)].map(([, name]) => name)).toEqual(["Office", "Home", "Items"]);
+  });
+
+  it("makes a list of rows, required unless told otherwise", () => {
+    makeModule(root, ["vendors", ..."title list=order-items product:text qty:number list=notes:optional body:textarea".split(" ")]);
+    const form = read("src/pages/cms/Vendors/components/VendorForm/index.tsx");
+    const schema = read("src/pages/cms/Vendors/components/VendorForm/formSchema.ts");
+
+    expect(read("src/types/vendor.types.ts")).toContain("order_items: VendorOrderItem[];");
+    expect(form).toContain('useFieldArray({ control, name: "order_items" })');
+    expect(form).toContain("order_items: [EMPTY_ORDER_ITEM],");
+    expect(form).toContain("notes: [],");
+    expect(form).toContain("register(`order_items.${index}.product`)");
+    expect(form).toContain("errors.order_items?.[index]?.product?.message");
+    expect(schema.match(/Add at least one [a-z ]+/g)).toEqual(["Add at least one order item"]);
+  });
+
+  it("refuses the tabs option when the tabs are already named", () => {
+    expect(() => makeModule(root, ["vendors", "title", "tab=a", "x"], { isTabbed: true })).toThrow(/tidak perlu/);
   });
 
   it("refuses tabs without sections", () => {

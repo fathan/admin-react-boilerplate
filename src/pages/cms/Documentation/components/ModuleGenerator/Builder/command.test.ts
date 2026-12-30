@@ -2,15 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import { COMMANDS } from "../examples";
 import {
+  buildAddCommand,
   buildCommand,
   createField,
   EMPTY_STATE,
   FIELD_TYPES,
+  getAddErrors,
   getErrors,
+  getPlaces,
   getResult,
   groupFields,
   hasErrors,
+  mergeFields,
   parseCommand,
+  readModules,
   toSlug,
   type BuilderState,
 } from "./command";
@@ -55,12 +60,36 @@ describe("buildCommand", () => {
     expect(build({ fields, isTabbed: true })).toBe(
       "npm run make:module products title:text section=contact-info email:email city:text -- --tabs"
     );
-    expect(groupFields(fields).map((group) => [group.title, group.fields.length])).toEqual([
+    expect(groupFields(fields)[0]!.groups.map((group) => [group.title, group.fields.length])).toEqual([
       ["General", 1],
       ["Contact info", 2],
     ]);
     expect(build({ fields: [title()], isTabbed: true })).toBe("npm run make:module products title:text");
-    expect(groupFields([title()])[0]!.title).toBeUndefined();
+    expect(groupFields([title()])).toMatchObject([{ title: undefined, groups: [{ title: undefined }] }]);
+  });
+
+  it("puts sections and lists inside tabs, without the tabs option", () => {
+    const fields = [
+      title(),
+      createField({ name: "email", type: "email", tab: "Contact", section: "Office" }),
+      createField({ name: "city", list: "Order Items", isListOptional: true }),
+      createField({ name: "qty", type: "number" }),
+    ];
+
+    expect(build({ fields, isTabbed: true })).toBe(
+      "npm run make:module products title:text tab=contact section=office email:email list=order-items:optional city:text qty:number"
+    );
+    const layout = groupFields(fields, true).map((tab) => [tab.title, ...tab.groups.map((group) => [group.title, group.isList])]);
+    expect(layout).toEqual([
+      ["General", [undefined, false]],
+      ["Contact", ["Office", false], ["Order items", true]],
+    ]);
+  });
+
+  it("previews one tab per section or list when asked to", () => {
+    const fields = [title(), createField({ name: "qty", list: "items" })];
+    expect(groupFields(fields, true).map((tab) => tab.title)).toEqual(["General", "Items"]);
+    expect(groupFields(fields)).toHaveLength(1);
   });
 
   it("ignores options that a module inside another module does not use", () => {
@@ -103,6 +132,9 @@ describe("getErrors", () => {
     expect(check({ fields: [title(), title()] }).general).toMatch(/kembar/);
     const [first, untitled] = [title(), createField({ name: "city", section: " " })];
     expect(check({ fields: [first, untitled] }).fields[untitled.id]).toMatch(/judul bagiannya/);
+    const unnamed = [createField({ name: "a", list: "" }), createField({ name: "b", tab: "" })];
+    const messages = check({ fields: [title(), ...unnamed] }).fields;
+    expect(unnamed.map(({ id }) => messages[id])).toEqual(["Isi nama daftarnya.", "Isi nama tab-nya."]);
     const twins = ["a", "b"].map((name) => createField({ name, section: "Contact" }));
     expect(check({ fields: twins }).general).toMatch(/dua kali/);
 
@@ -125,5 +157,41 @@ it("shows where the module ends up", () => {
   expect(getResult({ ...EMPTY_STATE, name: "tasks", parent: "projects" })).toMatchObject({
     address: "/projects/detail/:id/tasks",
     endpoint: "/cms/projects/:id/tasks",
+  });
+});
+
+describe("add:field", () => {
+  const read = (command: string) => readModules({ "module.json": JSON.stringify({ command }) })[0]!;
+  const invoices = read("npm run make:module invoices number:text price:rupiah list=items product:text qty:number -- --id=number --columns=3");
+  const weight = createField({ name: "weight", type: "number" });
+
+  it("reads the recorded modules, and skips broken files", () => {
+    expect(invoices).toMatchObject({ name: "invoices", columns: 3 });
+    expect(readModules({ a: "{", b: "{}", c: '{ "command": "rm -rf /" }' })).toEqual([]);
+    expect(getPlaces(invoices).map(({ path }) => path)).toEqual(["number", "price", "items.product", "items.qty"]);
+  });
+
+  it.each([
+    ["", "npm run add:field invoices weight:number", ["number", "price", "weight", "product", "qty"]],
+    ["items.product", "npm run add:field invoices weight:number -- --after=items.product", ["number", "price", "product", "weight", "qty"]],
+  ])("places the field after %j", (after, command, order) => {
+    expect(buildAddCommand(invoices, [weight], after)).toBe(command);
+    expect(mergeFields(invoices, [weight], after).map(({ name }) => name)).toEqual(order);
+    expect(hasErrors(getAddErrors(invoices, [weight], after))).toBe(false);
+  });
+
+  it("ignores the place for a new section, which always goes last", () => {
+    const inSection = { ...weight, section: "Shipping" };
+    expect(buildAddCommand(invoices, [inSection], "price")).toBe("npm run add:field invoices section=shipping weight:number");
+    expect(mergeFields(invoices, [inSection], "price")[4]).toBe(inSection);
+  });
+
+  it("checks the new fields together with the existing ones", () => {
+    const twin = createField({ name: "price", type: "number" });
+    expect(getAddErrors(invoices, [twin], "").general).toMatch(/kembar/);
+    // Nama yang sama boleh di dalam daftar
+    expect(getAddErrors(invoices, [twin], "items.qty").general).toBeUndefined();
+    const parentId = createField({ name: "project_id", type: "number" });
+    expect(getAddErrors({ ...invoices, parent: "projects" }, [parentId], "").fields[parentId.id]).toMatch(/induknya/);
   });
 });

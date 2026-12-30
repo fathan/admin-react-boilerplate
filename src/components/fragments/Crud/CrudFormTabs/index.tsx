@@ -11,6 +11,15 @@ export interface CrudFormTab {
   content: ReactNode;
 }
 
+/** Jumlah isian yang salah. Untuk daftar (`useFieldArray`), dihitung dari semua barisnya. */
+const countErrors = (error: unknown): number => {
+  if (!error) return 0;
+  if (!Array.isArray(error)) return 1;
+  const inRows = error.reduce<number>((total, row: object | undefined) => total + Object.keys(row ?? {}).length, 0);
+  // `root`: pesan untuk daftarnya sendiri, mis. minimal satu baris
+  return inRows + ("root" in error && error.root ? 1 : 0);
+};
+
 interface CrudFormTabsProps {
   tabs: CrudFormTab[];
   /** `formState.errors` dari React Hook Form. */
@@ -30,7 +39,7 @@ const CrudFormTabs = ({ tabs, errors, submitCount, isSubmitting }: CrudFormTabsP
   const rootRef = useRef<HTMLDivElement>(null);
   const [focusRequest, setFocusRequest] = useState(0);
 
-  const errorCounts = tabs.map(({ fields }) => fields.filter((field) => errors[field]).length);
+  const errorCounts = tabs.map(({ fields }) => fields.reduce((total, field) => total + countErrors(errors[field]), 0));
   const latest = useRef({ active, errorCounts });
   latest.current = { active, errorCounts };
 

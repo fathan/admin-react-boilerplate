@@ -449,7 +449,7 @@ vi.mock("@/components/shared/organisms/AppEditor", () => ({
     toPayload: notNull,
     input: ({ name }) => `<BaseRating name="${name}" control={control} />`,
     imports: { form: [atom("BaseRating")] },
-    fill: () => 'await userEvent.click(screen.getAllByRole("radio", { name: /star/ })[3]!);',
+    fill: (_, { ratingOrder }) => `await userEvent.click(screen.getAllByRole("radio", { name: /star/ })[${ratingOrder * 5 + 3}]!);`,
   },
 
   date: {
@@ -742,7 +742,7 @@ const DEFAULTS = {
   toPayload: emptyToNull,
   input: registered("BaseTextInput", ' autoComplete="off"'),
   imports: {},
-  fill: ({ label }, { value }) => `await userEvent.type(screen.getByLabelText("${label}*"), "${value}");`,
+  fill: (field, { value }) => type(value)(field),
 };
 
 const { fill: fillSelect, ...selectType } = TYPES.select;

@@ -8,6 +8,12 @@ import UIFormField from "@/components/shared/molecules/UIFormField";
 import { TYPE_GROUP_COLORS } from "../../typeColors";
 import { FIELD_TYPES, getFieldWidth, toSlug, type BuilderField } from "../command";
 
+/** Yang dimulai di sebuah field. */
+const STARTS = [
+  { value: "", label: "Lanjutan field di atasnya" },
+  { value: "section", label: "Bagian baru, dengan judul" },
+  { value: "list", label: "Daftar baru, barisnya bisa ditambah dan dihapus" },
+];
 const WIDTH_LABELS = { single: "Satu kolom", wide: "Dua kolom", full: "Selebar form" };
 
 const TYPE_GROUPS = [...new Set(Object.values(FIELD_TYPES).map(({ group }) => group))];
@@ -22,17 +28,31 @@ interface FieldRowProps {
   /** Jumlah kolom form. */
   columns: number;
   isLast: boolean;
+  /** Field untuk modul yang sudah ada, jadi yang pertama bukan judul data. */
+  isAddition?: boolean;
   onChange: (changes: Partial<BuilderField>) => void;
   onMove: (step: -1 | 1) => void;
   onRemove: () => void;
 }
 
 /** Satu field: nama, tipe, isian tambahan sesuai tipenya, dan aturannya. */
-export const FieldRow = ({ field, index, error, moduleListId, columns, isLast, onChange, onMove, onRemove }: FieldRowProps) => {
+export const FieldRow = ({
+  field,
+  index,
+  error,
+  moduleListId,
+  columns,
+  isLast,
+  isAddition = false,
+  onChange,
+  onMove,
+  onRemove,
+}: FieldRowProps) => {
   const { takes, group, about, canBeUnique, hasNoRules } = FIELD_TYPES[field.type]!;
-  const isTitle = index === 0;
+  const isTitle = index === 0 && !isAddition;
   const label = `Field ${index + 1}`;
   const name = `field-${field.id}`;
+  const start = field.list !== null ? "list" : field.section !== null ? "section" : "";
 
   return (
     <li>
@@ -51,7 +71,7 @@ export const FieldRow = ({ field, index, error, moduleListId, columns, isLast, o
               icon={<ArrowUp />}
               size="xs"
               variant="ghost"
-              isDisabled={index < 2}
+              isDisabled={index < (isAddition ? 1 : 2)}
               onClick={() => onMove(-1)}
             />
             <BaseIconButton
@@ -75,32 +95,83 @@ export const FieldRow = ({ field, index, error, moduleListId, columns, isLast, o
           </span>
         </div>
 
-        <div className="mb-4">
-          <Checkbox.Root
-            size="sm"
-            checked={field.section !== null}
-            onCheckedChange={({ checked }) => onChange({ section: checked ? "" : null })}
-          >
-            <Checkbox.HiddenInput />
-            <Checkbox.Control />
-            <Checkbox.Label>Mulai bagian baru dari sini</Checkbox.Label>
-          </Checkbox.Root>
-        </div>
-
         <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
-          {field.section !== null && (
+          <UIFormField label="Posisi di form" className="sm:col-span-2">
+            <NativeSelect.Root>
+              <NativeSelect.Field
+                value={start}
+                onChange={({ target: { value } }) =>
+                  onChange({
+                    section: value === "section" ? field.list ?? "" : null,
+                    list: value === "list" ? field.section ?? "" : null,
+                  })
+                }
+              >
+                {/* Field pertama menjadi judul data, jadi tidak bisa di dalam daftar */}
+                {STARTS.filter(({ value }) => !isTitle || value !== "list").map(({ value, label: text }) => (
+                  <option key={value} value={value}>
+                    {value || index > 0 ? text : isAddition ? "Mengikuti letak yang dipilih di atas" : "Paling atas, tanpa judul sendiri"}
+                  </option>
+                ))}
+              </NativeSelect.Field>
+              <NativeSelect.Indicator />
+            </NativeSelect.Root>
+          </UIFormField>
+          {start && (
             <UIFormField
-              label="Judul bagian"
+              label={start === "list" ? "Nama daftar" : "Judul bagian"}
               isRequired
-              helperText="Berlaku untuk field ini dan field di bawahnya."
+              helperText={
+                start === "list"
+                  ? "Bentuk jamak, bahasa Inggris. Field ini dan di bawahnya menjadi isi setiap baris."
+                  : "Berlaku untuk field ini dan field di bawahnya."
+              }
               className="sm:col-span-2"
             >
               <BaseTextInput
-                name={`${name}-section`}
+                name={`${name}-${start}`}
                 autoComplete="off"
-                placeholder="Contact info"
-                value={field.section}
-                onChange={(event) => onChange({ section: event.target.value })}
+                placeholder={start === "list" ? "Order items" : "Contact info"}
+                value={field[start] ?? ""}
+                onChange={(event) => onChange({ [start]: event.target.value })}
+              />
+            </UIFormField>
+          )}
+          <div className="mb-4 flex flex-wrap gap-x-6 gap-y-2 sm:col-span-2">
+            <Checkbox.Root
+              size="sm"
+              checked={field.tab !== null}
+              onCheckedChange={({ checked }) => onChange({ tab: checked ? "" : null })}
+            >
+              <Checkbox.HiddenInput />
+              <Checkbox.Control />
+              <Checkbox.Label>Mulai tab baru dari sini</Checkbox.Label>
+            </Checkbox.Root>
+            {start === "list" && (
+              <Checkbox.Root
+                size="sm"
+                checked={field.isListOptional}
+                onCheckedChange={({ checked }) => onChange({ isListOptional: !!checked })}
+              >
+                <Checkbox.HiddenInput />
+                <Checkbox.Control />
+                <Checkbox.Label>Daftar boleh tanpa baris</Checkbox.Label>
+              </Checkbox.Root>
+            )}
+          </div>
+          {field.tab !== null && (
+            <UIFormField
+              label="Nama tab"
+              isRequired
+              helperText="Satu tab boleh berisi beberapa bagian dan daftar."
+              className="sm:col-span-2"
+            >
+              <BaseTextInput
+                name={`${name}-tab`}
+                autoComplete="off"
+                placeholder="Contact"
+                value={field.tab}
+                onChange={(event) => onChange({ tab: event.target.value })}
               />
             </UIFormField>
           )}

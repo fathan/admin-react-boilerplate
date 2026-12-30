@@ -27,6 +27,7 @@ const FILES = [
   { file: "pages/cms/Products/components/ProductForm", purpose: "Form dan aturan validasinya", edit: "Label, susunan, dan validasi" },
   { file: "pages/cms/Products/Create, Update, Detail", purpose: "Halaman tambah, edit, dan detail", edit: "Isi halaman detail" },
   { file: "pages/cms/Products/options.ts", purpose: "Label pilihan. Hanya ada jika memakai select", edit: "Teks pilihan" },
+  { file: "pages/cms/Products/module.json", purpose: "Catatan perintah pembuatnya, dibaca add:field", edit: "Jangan dihapus" },
   { file: "pages/cms/Products/index.test.tsx", purpose: "Test semua alur di atas", edit: "Saat perilakunya berubah" },
 ];
 
@@ -48,6 +49,10 @@ const QUERY_PARAMS = [
 ];
 
 const PROBLEMS = [
+  {
+    message: "Modul belum punya catatan perintah pembuatnya",
+    solution: "Modulnya dibuat sebelum ada add:field. Tulis perintah aslinya di file module.json yang disebut, lalu jalankan lagi.",
+  },
   {
     message: "File ini sudah ada",
     solution: "Modulnya pernah dibuat, dan tidak ada yang diubah. Untuk menggantinya, tambahkan -- --overwrite di akhir perintah.",
@@ -336,6 +341,31 @@ const ModuleGeneratorDocumentation = () => (
         <li>Judul lebih dari satu kata disambung tanda hubung: section=contact-info menjadi Contact info.</li>
         <li>Halaman detail ikut dibagi dengan judul yang sama, tetapi selalu berurutan.</li>
       </ul>
+
+      <h3 className="font-semibold">Beberapa bagian di dalam satu tab</h3>
+      <Text>
+        Tulis <Code>tab=judul</Code> untuk membuka tab, lalu beberapa <Code>section=</Code> di dalamnya. Field sebelum tab
+        pertama masuk ke tab General. Dengan cara ini <Code>--tabs</Code> tidak perlu ditulis:
+      </Text>
+      <Command>{COMMANDS.tabSections}</Command>
+
+      <h3 className="font-semibold">Daftar yang barisnya bisa ditambah dan dihapus</h3>
+      <Text>
+        Tulis <Code>list=nama</Code>, lalu isi setiap barisnya. Daftar berakhir di penanda berikutnya (<Code>list=</Code>,{" "}
+        <Code>section=</Code>, atau <Code>tab=</Code>):
+      </Text>
+      <Command>{COMMANDS.list}</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>
+          Minimal harus ada satu baris. Tambahkan <Code>:optional</Code> jika boleh kosong.
+        </li>
+        <li>Pakai bentuk jamak bahasa Inggris: list=items memberi judul Items, baris Item 1, dan tombol Add item.</li>
+        <li>Semua tipe field bisa dipakai di dalamnya, termasuk relation dan unggah file. Hanya aturan unique yang belum.</li>
+        <li>Datanya dikirim sebagai array di dalam data utamanya, mis. items: [&#123; product, qty, price &#125;].</li>
+        <li>Tabel menampilkan jumlah barisnya, dan halaman detail menampilkan isinya sebagai tabel.</li>
+      </ul>
+      <Text>Daftar juga bisa diletakkan di dalam tab, bersama bagian lain:</Text>
+      <Command>{COMMANDS.listInTab}</Command>
     </Section>
 
     <Section
@@ -578,8 +608,43 @@ const ModuleGeneratorDocumentation = () => (
 
     <Section
       id="menambah-field"
-      description="Perintahnya hanya untuk membuat modul baru. Field tambahan ditulis manual. Contoh ini menambahkan color yang boleh kosong ke modul Tags."
+      description="Satu perintah memperbarui tipe, form, validasi, tabel, detail, data tiruan, dan test. Ubahan Anda sendiri tetap ada."
     >
+      <Command>npm run add:field products weight:number</Command>
+      <Text>
+        Tidak perlu menghafal penulisannya: perintah ini juga bisa disusun di{" "}
+        <PageLink to="/documentations/module-generator/builder?mode=add">Penyusun Perintah</PageLink>, dengan memilih modul
+        dan letak field-nya.
+      </Text>
+      <Text>
+        Penulisan field-nya sama dengan <Code>make:module</Code>. Tanpa pilihan lain, letaknya setelah field terakhir di luar
+        daftar. Untuk menentukan letaknya, lalu untuk menambah isi baris di daftar:
+      </Text>
+      <Command>npm run add:field products weight:number -- --after=price</Command>
+      <Command>npm run add:field invoices discount:rupiah -- --after=items.qty</Command>
+      <Text>Bagian, tab, atau daftar baru selalu ditambahkan paling bawah:</Text>
+      <Command>npm run add:field products section=shipping weight:number courier:text</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>
+          Perintah pembuat modul dicatat di <Code>module.json</Code> di folder halamannya. File ini dibutuhkan, jadi jangan
+          dihapus.
+        </li>
+        <li>
+          Jika baris yang harus diubah sudah Anda ubah sendiri, tidak ada yang ditulis dan tempatnya ditunjukkan. Dengan{" "}
+          <Code>-- --partial</Code>, yang lain tetap ditulis dan sisanya Anda tambahkan sendiri.
+        </li>
+        <li>
+          Bagian, tab, atau daftar pertama mengubah susunan seluruh form. Tambahkan sebelum banyak mengubah form-nya.
+        </li>
+        <li>Commit dulu sebelum menjalankannya, supaya hasilnya mudah diperiksa dan dibatalkan.</li>
+        <li>Data lama di backend belum punya nilainya. Pakai :optional, atau beri nilai awal di database.</li>
+      </ul>
+
+      <h3 className="font-semibold">Secara manual</h3>
+      <Text>
+        Untuk modul bawaan seperti Tags, yang tidak punya catatan. Contoh ini menambahkan <Code>color</Code> yang boleh
+        kosong:
+      </Text>
       <UICodeSnippet
         language="ts"
         fileName="types/tag.types.ts"

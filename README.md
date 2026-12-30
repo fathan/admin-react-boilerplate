@@ -52,7 +52,11 @@ Alamatnya tetap `/products`. Kedalamannya bebas, mis. `--group=Sales/Retail`.
 Pilihan lain: `--no-menu` untuk modul yang tidak tampil di sidebar, `--parent=projects` untuk modul yang menjadi tab di
 halaman detail projects, `--table=client` untuk tabel yang memuat semua data sekaligus, `--columns=3` untuk
 jumlah kolom form, dan `--id=uuid`. Tulis `section=judul` di antara field untuk membagi form per bagian, dan `--tabs`
-untuk menampilkannya di dalam tab. Jenis id bawaannya diatur di `scripts/make-module.config.mjs`.
+untuk menampilkannya di dalam tab. `tab=judul` membuka tab yang boleh berisi beberapa bagian, dan `list=nama` membuat
+daftar yang barisnya bisa ditambah dan dihapus. Jenis id bawaannya diatur di `scripts/make-module.config.mjs`.
+
+Untuk menambah field ke modul yang sudah ada, jalankan `npm run add:field products weight:number`. Ubahan Anda sendiri tetap
+dipertahankan. Perintah pembuat modulnya dicatat di `module.json` di folder halamannya, jadi jangan dihapus.
 
 Untuk menghapus modul beserta route, menu, izin, dan API tiruannya, jalankan `npm run remove:module products`. Perintah ini
 menampilkan rencananya dulu; tambahkan `-- --yes` untuk menghapus.

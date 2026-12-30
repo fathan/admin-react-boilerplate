@@ -8,6 +8,9 @@ import {
 import {
   DEFAULT_FIELDS,
   FIRST_SECTION,
+  getInsertPosition,
+  insertFields,
+  listPlaces,
   parseFields,
   parseGroup,
   parseName,
@@ -17,6 +20,7 @@ import {
 export { DEFAULT_FIELDS, DEFAULT_FORM_COLUMNS, FIELD_TYPES, FORM_COLUMNS, getFieldWidth };
 
 const PREFIX = "npm run make:module";
+const ADD_PREFIX = "npm run add:field";
 
 export interface BuilderField {
   /** Hanya untuk `key` di daftar, tidak ikut ke perintahnya. */
@@ -34,6 +38,12 @@ export interface BuilderField {
   width: "" | FieldWidth;
   /** Judul bagian yang dimulai di field ini. `null` berarti melanjutkan bagian sebelumnya. */
   section: string | null;
+  /** Nama tab yang dimulai di field ini. */
+  tab: string | null;
+  /** Nama daftar yang dimulai di field ini. Tidak dipakai bersama `section`. */
+  list: string | null;
+  /** Daftarnya boleh kosong. */
+  isListOptional: boolean;
 }
 
 export interface BuilderState {
@@ -48,7 +58,7 @@ export interface BuilderState {
   isClientTable: boolean;
   /** Jumlah kolom form. */
   columns: number;
-  /** Tampilkan bagian di dalam tab. */
+  /** Setiap bagian menjadi tab sendiri. Tidak berlaku jika tab-nya sudah ditentukan di field. */
   isTabbed: boolean;
 }
 
@@ -76,6 +86,9 @@ export const createField = (values: Partial<BuilderField> = {}): BuilderField =>
   isUnique: false,
   width: "",
   section: null,
+  tab: null,
+  list: null,
+  isListOptional: false,
   ...values,
   id: (lastId += 1),
 });
@@ -110,21 +123,56 @@ export const toFieldText = ({ name, type, options, module, labelKey, isOptional,
     .join(":");
 };
 
-export const hasSections = ({ fields }: Pick<BuilderState, "fields">) => fields.some(({ section }) => section !== null);
+export const hasSections = ({ fields }: Pick<BuilderState, "fields">) =>
+  fields.some(({ section, list }) => section !== null || list !== null);
+export const hasOwnTabs = ({ fields }: Pick<BuilderState, "fields">) => fields.some(({ tab }) => tab !== null);
 
 const toFieldTexts = (fields: BuilderField[]) =>
-  fields.flatMap((field) => [...(field.section === null ? [] : [`section=${toSlug(field.section.trim())}`]), toFieldText(field)]);
-
-/** Field per bagian untuk pratinjau, dengan judul yang sama seperti hasilnya. */
-export const groupFields = (fields: BuilderField[]) => {
-  const groups: { title?: string; fields: BuilderField[] }[] = [];
-  const toTitle = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
-  fields.forEach((field) => {
-    const last = groups[groups.length - 1];
-    if (last && field.section === null) last.fields.push(field);
-    else groups.push({ title: hasSections({ fields }) ? toTitle(toSlug((field.section ?? FIRST_SECTION).trim())) : undefined, fields: [field] });
+  fields.flatMap((field) => {
+    const { tab, section, list, isListOptional } = field;
+    return [
+      tab !== null && `tab=${toSlug(tab.trim())}`,
+      section !== null && `section=${toSlug(section.trim())}`,
+      list !== null && `list=${toSlug(list.trim())}${isListOptional ? ":optional" : ""}`,
+      toFieldText(field),
+    ].filter((text): text is string => text !== false);
   });
-  return groups;
+
+export interface FieldGroup {
+  title?: string;
+  isList: boolean;
+  fields: BuilderField[];
+}
+
+/** Field per tab dan per bagian untuk pratinjau, dengan judul yang sama seperti hasilnya. */
+export const groupFields = (fields: BuilderField[], isTabbed = false) => {
+  const toTitle = (name: string) => {
+    const text = toSlug(name.trim()).replace(/-/g, " ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
+  const usesTabs = hasOwnTabs({ fields });
+  const usesSections = fields.some(({ section }) => section !== null);
+  const tabs: { title?: string; groups: FieldGroup[] }[] = [];
+
+  fields.forEach((field) => {
+    if (!tabs.length || field.tab !== null) {
+      tabs.push({ title: usesTabs ? toTitle(field.tab ?? FIRST_SECTION) : undefined, groups: [] });
+    }
+    const { groups } = tabs[tabs.length - 1]!;
+    const isList = field.list !== null;
+    if (groups.length && field.section === null && !isList) {
+      groups[groups.length - 1]!.fields.push(field);
+      return;
+    }
+    const name = field.list ?? field.section ?? (usesSections && !usesTabs ? FIRST_SECTION : undefined);
+    groups.push({ title: name === undefined ? undefined : toTitle(name), isList, fields: [field] });
+  });
+
+  if (usesTabs || !isTabbed || !hasSections({ fields })) return tabs;
+  return tabs[0]!.groups.map((group) => ({
+    title: group.title ?? toTitle(FIRST_SECTION),
+    groups: [group.isList ? group : { ...group, title: undefined }],
+  }));
 };
 
 const getModuleText = ({ name, singular }: BuilderState) =>
@@ -137,7 +185,7 @@ const getOptionTexts = ({ group, parent, isHidden, idType, isClientTable, column
     isHidden && !parent && "--no-menu",
     isClientTable && "--table=client",
     columns !== DEFAULT_FORM_COLUMNS && `--columns=${columns}`,
-    isTabbed && hasSections({ fields }) && "--tabs",
+    isTabbed && hasSections({ fields }) && !hasOwnTabs({ fields }) && "--tabs",
     idType && `--id=${idType}`,
   ].filter((text): text is string => !!text);
 
@@ -150,7 +198,8 @@ export const buildCommand = (state: BuilderState) => {
 export const parseCommand = (command: string): BuilderState => {
   const parts = command.replace(PREFIX, "").trim().split(/\s+/);
   const [name = "", singular = ""] = (parts[0] ?? "").split("/");
-  let nextSection: string | null = null;
+  /** Penanda yang belum bertemu field-nya. */
+  let marks: Partial<Pick<BuilderField, "tab" | "section" | "list" | "isListOptional">> = {};
   const getOption = (option: string) =>
     parts.find((part) => part.startsWith(`--${option}=`))?.slice(option.length + 3) ?? "";
 
@@ -168,12 +217,14 @@ export const parseCommand = (command: string): BuilderState => {
       .slice(1)
       .filter((part) => !part.startsWith("--"))
       .flatMap((part) => {
-        if (part.startsWith("section=")) {
-          nextSection = part.slice("section=".length).replace(/-/g, " ");
+        const [, kind, text = ""] = part.match(/^(tab|section|list)=(.*)$/) ?? [];
+        if (kind) {
+          const [title = "", rule] = text.split(":");
+          marks = { ...marks, [kind]: title.replace(/-/g, " "), ...(kind === "list" && { isListOptional: rule === "optional" }) };
           return [];
         }
-        const section = nextSection;
-        nextSection = null;
+        const started = marks;
+        marks = {};
         const [fieldName = "", type = "text", ...rules] = part.split(":");
         const { takes } = FIELD_TYPES[type]!;
         const value = takes ? rules.shift() ?? "" : "";
@@ -187,7 +238,7 @@ export const parseCommand = (command: string): BuilderState => {
           isOptional: rules.includes("optional"),
           isUnique: rules.includes("unique"),
           width: (["single", "wide", "full"] as const).find((width) => rules.includes(width)) ?? "",
-          section,
+          ...started,
         });
       }),
   };
@@ -214,21 +265,30 @@ export interface BuilderErrors {
   general?: string;
 }
 
-/** Diperiksa oleh kode yang sama dengan `make:module`. Keberadaan modul lain baru diperiksa saat perintahnya dijalankan. */
-export const getErrors = (state: BuilderState): BuilderErrors => {
+/** Masalah di setiap field, tanpa melihat field lain. */
+const getFieldErrors = (all: BuilderField[], parent: string) => {
   const fields: Record<number, string> = {};
-  state.fields.forEach((field) => {
+  all.forEach((field) => {
     const error = field.name
       ? // Field pertama punya syarat sendiri, jadi field lain diperiksa di belakang field contoh
         getError(() => parseFields(["contoh_judul", toFieldText(field)]))
       : "Isi nama field-nya.";
     if (error) fields[field.id] = error;
-    if (field.section !== null && !toSlug(field.section.trim())) fields[field.id] = "Isi judul bagiannya.";
+    const isBlank = (text: string | null) => text !== null && !toSlug(text.trim());
+    if (isBlank(field.section)) fields[field.id] = "Isi judul bagiannya.";
+    if (isBlank(field.list)) fields[field.id] = "Isi nama daftarnya.";
+    if (isBlank(field.tab)) fields[field.id] = "Isi nama tab-nya.";
   });
 
-  const parentKey = state.parent && `${toSingular(state.parent).replace(/-/g, "_")}_id`;
-  const parentField = state.fields.find(({ name }) => name && name === parentKey);
+  const parentKey = parent && `${toSingular(parent).replace(/-/g, "_")}_id`;
+  const parentField = all.find(({ name }) => name && name === parentKey);
   if (parentField) fields[parentField.id] = "Tidak perlu ditulis, karena induknya sudah diketahui dari alamatnya.";
+  return fields;
+};
+
+/** Diperiksa oleh kode yang sama dengan `make:module`. Keberadaan modul lain baru diperiksa saat perintahnya dijalankan. */
+export const getErrors = (state: BuilderState): BuilderErrors => {
+  const fields = getFieldErrors(state.fields, state.parent);
 
   return {
     name: state.name ? getError(() => parseName(getModuleText(state))) : "Isi nama modulnya.",
@@ -263,3 +323,53 @@ export const getResult = (state: BuilderState) => {
     service: `src/services/${singular}.service.ts`,
   };
 };
+
+// ─── Tambah field ─────────────────────────────────────────────────────────────
+
+/** Tab, bagian, dan daftar baru selalu paling bawah, jadi letaknya tidak bisa dipilih. */
+export const hasMarks = (fields: BuilderField[]) =>
+  fields.some(({ tab, section, list }) => tab !== null || section !== null || list !== null);
+
+/** Letak yang bisa dipilih untuk `--after`. */
+export const getPlaces = (state: BuilderState) => listPlaces(toFieldTexts(state.fields));
+
+const getAfter = (added: BuilderField[], after: string) => (hasMarks(added) ? undefined : after || undefined);
+
+export const buildAddCommand = (state: BuilderState, added: BuilderField[], after: string) => {
+  const place = getAfter(added, after);
+  return [ADD_PREFIX, state.name, ...toFieldTexts(added), ...(place ? ["--", `--after=${place}`] : [])].join(" ");
+};
+
+/** Diperiksa bersama field yang sudah ada, seperti di `add:field`. */
+export const getAddErrors = (state: BuilderState, added: BuilderField[], after: string): Pick<BuilderErrors, "fields" | "general"> => {
+  const fields = getFieldErrors(added, state.parent);
+  return {
+    fields,
+    general:
+      Object.keys(fields).length === 0 && added.length > 0
+        ? getError(() => parseFields(insertFields(toFieldTexts(state.fields), toFieldTexts(added), getAfter(added, after))))
+        : undefined,
+  };
+};
+
+/** Susunan modul setelah ditambah, dengan field yang sudah ada tetap di tempatnya. */
+export const mergeFields = (state: BuilderState, added: BuilderField[], after: string): BuilderField[] => {
+  const current = toFieldTexts(state.fields);
+  const position = getInsertPosition(current, toFieldTexts(added), getAfter(added, after));
+  const before = listPlaces(current).filter(({ index }) => index < position).length;
+  return [...state.fields.slice(0, before), ...added, ...state.fields.slice(before)];
+};
+
+/** Baca isi semua `module.json`. Yang rusak dilewati; `add:field` yang menjelaskan masalahnya. */
+export const readModules = (files: Record<string, string>): BuilderState[] =>
+  Object.values(files)
+    .flatMap((text) => {
+      try {
+        const { command } = JSON.parse(text) as { command?: unknown };
+        return typeof command === "string" && command.startsWith(PREFIX) ? [parseCommand(command)] : [];
+      } catch {
+        return [];
+      }
+    })
+    .filter(({ name, fields }) => name && fields.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));

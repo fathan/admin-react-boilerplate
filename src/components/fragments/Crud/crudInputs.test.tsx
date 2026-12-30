@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { useFieldArray, useForm } from "react-hook-form";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +13,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { renderWithProviders } from "@/test/test-utils";
 import CrudDatePicker from "./CrudDatePicker";
 import CrudDatesPicker from "./CrudDatesPicker";
+import CrudFormList from "./CrudFormList";
 import CrudFormTabs from "./CrudFormTabs";
 import CrudLink from "./CrudLink";
 import CrudRelationSelect from "./CrudRelationSelect";
@@ -209,5 +211,58 @@ describe("CrudFormTabs", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Profile" }));
 
     expect(screen.getByLabelText("Name")).toHaveValue("Budi");
+  });
+
+  it("counts every mistake in a list", () => {
+    const rows = Object.assign([{ name: {}, qty: {} }, undefined, { name: {} }], { root: { message: "x" } });
+    renderWithProviders(
+      <CrudFormTabs
+        errors={{ items: rows }}
+        submitCount={0}
+        isSubmitting={false}
+        tabs={[{ label: "Items", fields: ["items"], content: null }]}
+      />
+    );
+    expect(screen.getByRole("tab", { name: /Items, 4 to fix/ })).toBeInTheDocument();
+  });
+});
+
+describe("CrudFormList", () => {
+  const List = ({ isRequired = false }: { isRequired?: boolean }) => {
+    const { control, register } = useForm({ defaultValues: { items: [{ name: "First" }] } });
+    const { fields, append, remove } = useFieldArray({ control, name: "items" });
+    return (
+      <CrudFormList
+        title="Items"
+        itemLabel="Item"
+        rows={fields}
+        isRequired={isRequired}
+        onAdd={() => append({ name: "" })}
+        onRemove={remove}
+      >
+        {(index) => <input aria-label="Name" {...register(`items.${index}.name`)} />}
+      </CrudFormList>
+    );
+  };
+
+  it("adds rows, and keeps the right values when one is removed", async () => {
+    renderWithProviders(<List />);
+    await userEvent.click(screen.getByRole("button", { name: "Add item" }));
+    await userEvent.type(screen.getAllByLabelText("Name")[1]!, "Second");
+    await userEvent.click(screen.getByRole("button", { name: "Remove item 1" }));
+
+    expect(screen.getByLabelText("Name")).toHaveValue("Second");
+    expect(screen.getByRole("group", { name: "Item 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add item" })).toHaveFocus();
+  });
+
+  it("can be emptied, unless a row is required", async () => {
+    const { unmount } = renderWithProviders(<List />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove item 1" }));
+    expect(screen.getByText("No items yet.")).toBeInTheDocument();
+    unmount();
+
+    renderWithProviders(<List isRequired />);
+    expect(screen.getByRole("button", { name: "Remove item 1" })).toBeDisabled();
   });
 });

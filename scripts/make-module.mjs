@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { DEFAULT_ID_TYPE } from "./make-module.config.mjs";
 import { DEFAULT_FORM_COLUMNS, describeTypes, FORM_COLUMNS, getRelationName, OPTION_TYPES, UNIQUE_TYPES } from "./make-module.fields.mjs";
-import { DEFAULT_FIELDS, parseFields, parseGroup, parseName, toCamel, UsageError } from "./make-module.parse.mjs";
+import { DEFAULT_FIELDS, flattenFields, parseFields, parseGroup, parseName, toCamel, UsageError } from "./make-module.parse.mjs";
 import { detailLayoutFile, getTemplates } from "./make-module.templates.mjs";
 
 export { parseFields, parseGroup, parseName, toSingular, UsageError } from "./make-module.parse.mjs";
@@ -26,6 +26,9 @@ Field:  nama_field:tipe:aturan
   aturan  optional = boleh kosong
           unique   = tidak boleh kembar, untuk ${UNIQUE_TYPES.join(", ")}
   bagian  tulis section=judul sebelum field pertamanya: name:text section=contact email:email phone:phone
+  tab     tulis tab=judul. Boleh berisi beberapa bagian: tab=contact section=office phone:phone section=home city:text
+  daftar  tulis list=nama sebelum isi barisnya, sampai penanda berikutnya. Barisnya bisa ditambah dan dihapus:
+          number:text list=items product:text qty:number      (minimal satu baris, kecuali list=items:optional)
   lebar   full = selebar form, wide = dua kolom, single = satu kolom. Ditulis seperti aturan: notes:text:full
 
 Tipe. Tanpa tipe berarti text.
@@ -185,9 +188,27 @@ export const readParent = (root, plural) => {
   };
 };
 
-/** Hitung semua perubahan tanpa menulis apa pun. */
-export const planModule = (root, nameInput, fieldInputs = [], options = {}) => {
-  const { idType = DEFAULT_ID_TYPE, isHidden = false, table = "server" } = options;
+/** Catatan perintah pembuat modul, disimpan bersama halamannya. Dibaca oleh `add:field`. */
+export const RECORD_FILE = "module.json";
+
+const getRecord = (nameInput, fieldInputs, { group, parent, isHidden, idType = DEFAULT_ID_TYPE, table, columns, isTabbed }) => {
+  const options = [
+    group && `--group=${parseGroup(group)}`,
+    parent && `--parent=${parent}`,
+    isHidden && "--no-menu",
+    // Selalu ditulis, karena bawaannya bisa diganti di make-module.config.mjs
+    `--id=${idType}`,
+    table && `--table=${table}`,
+    columns && `--columns=${columns}`,
+    isTabbed && "--tabs",
+  ].filter(Boolean);
+  const fields = fieldInputs.length ? fieldInputs : DEFAULT_FIELDS;
+  return `${JSON.stringify({ command: ["npm run make:module", nameInput, ...fields, "--", ...options].join(" ") }, null, 2)}\n`;
+};
+
+/** Periksa isian dan hitung semua file modul, tanpa pendaftarannya. */
+export const renderModule = (root, nameInput, fieldInputs = [], options = {}) => {
+  const { idType = DEFAULT_ID_TYPE, table = "server" } = options;
   if (!ID_TYPES.includes(idType)) throw new UsageError(`Jenis id "${idType}" tidak dikenal. Pakai ${ID_TYPES.join(" atau ")}.`);
   if (!TABLE_TYPES.includes(table)) throw new UsageError(`Jenis tabel "${table}" tidak dikenal. Pakai ${TABLE_TYPES.join(" atau ")}.`);
   const columns = Number(options.columns ?? DEFAULT_FORM_COLUMNS);
@@ -199,10 +220,13 @@ export const planModule = (root, nameInput, fieldInputs = [], options = {}) => {
   }
   const names = parseName(nameInput);
   const fields = parseFields(fieldInputs);
-  if (options.isTabbed && !fields[0].section) {
+  if (options.isTabbed && fields.some(({ tab }) => tab)) {
+    throw new UsageError("--tabs tidak perlu ditulis, karena tab-nya sudah ditentukan dengan tab=judul.");
+  }
+  if (options.isTabbed && !fields.some(({ section, type }) => section || type === "list")) {
     throw new UsageError("--tabs butuh bagian. Tulis section=judul sebelum field pertama tiap tab, mis. section=contact.");
   }
-  checkRelations(root, names.plural, fields);
+  checkRelations(root, names.plural, flattenFields(fields));
   const parent = options.parent ? readParent(root, options.parent) : undefined;
   if (parent?.plural === names.plural) throw new UsageError("Modul tidak bisa menjadi induk dirinya sendiri.");
   const parentClash = parent && fields.find((field) => [field.name, field.relation && getRelationName(field)].includes(parent.key));
@@ -210,15 +234,28 @@ export const planModule = (root, nameInput, fieldInputs = [], options = {}) => {
   const pagesPath = parent
     ? `${parent.pagesPath}/Detail/tabs/${names.Plural}`
     : ["pages/cms", parseGroup(options.group), names.Plural].filter(Boolean).join("/");
-  const read = (file) => readFileSync(join(root, file), "utf8");
 
   checkFolderCase(root, pagesPath);
 
   const routeFile = `src/routes/private/${names.plural}.routes.tsx`;
   // Route lama bisa memakai nama lain, mis. `mediasRoutes`; pertahankan supaya pendaftarannya tetap cocok
   const routes =
-    (existsSync(join(root, routeFile)) && read(routeFile).match(/export const (\w+)/)?.[1]) ||
+    (existsSync(join(root, routeFile)) && readFileSync(join(root, routeFile), "utf8").match(/export const (\w+)/)?.[1]) ||
     `${names.camelPlural}Routes`;
+  const mock = `${names.camelPlural}Mock`;
+
+  const files = {
+    ...getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client", columns, isTabbed: !!options.isTabbed }),
+    [`src/${pagesPath}/${RECORD_FILE}`]: getRecord(nameInput, fieldInputs, options),
+  };
+  return { names, fields, files, routeFile, routes, mock, pagesPath, parent };
+};
+
+/** Hitung semua perubahan tanpa menulis apa pun. */
+export const planModule = (root, nameInput, fieldInputs = [], options = {}) => {
+  const { names, files, routeFile, routes, mock, pagesPath, parent } = renderModule(root, nameInput, fieldInputs, options);
+  const { isHidden = false } = options;
+  const read = (file) => readFileSync(join(root, file), "utf8");
 
   // Mengganti modul di lokasi lain akan meninggalkan halaman lamanya tanpa route
   const currentPath =
@@ -291,7 +328,6 @@ ${space}// make:module menambahkan halaman dari tab di atas baris ini`
     );
   }
 
-  const mock = `${names.camelPlural}Mock`;
   const mockHandlers = "src/mocks/handlers.ts";
   edit(
     mockHandlers,
@@ -322,7 +358,6 @@ ${space}// make:module menambahkan halaman dari tab di atas baris ini`
     (text) => insertAtMarker(text, permissions, `{ key: "${names.plural}", label: "${names.pluralLabel}", actions: CRUD },`)
   );
 
-  const files = getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client", columns, isTabbed: !!options.isTabbed });
   return { names, pagesPath, parent, files, edits, existing: Object.keys(files).filter((file) => existsSync(join(root, file))) };
 };
 
@@ -385,7 +420,8 @@ const main = () => {
   console.log(`
 Modul ${result.pluralLabel} siap di http://localhost:5175/${parent?.idType === "uuid" ? address.replace("/1/", "/:id/") : address}
 Endpoint: ${endpoint} (ubah di src/services/${result.singular}.service.ts)
-Test:     npx vitest run src/${pagesPath}`);
+Test:     npx vitest run src/${pagesPath}
+Tambah field nanti: npm run add:field ${result.plural} nama:tipe`);
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
