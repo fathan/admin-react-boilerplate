@@ -1,7 +1,8 @@
 import { Checkbox, NativeSelect } from "@chakra-ui/react";
-import { ArrowDown, ArrowUp, Trash } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash } from "lucide-react";
 
 import BaseBadge from "@/components/shared/atoms/BaseBadge";
+import BaseButton from "@/components/shared/atoms/BaseButton";
 import BaseIconButton from "@/components/shared/atoms/BaseIconButton";
 import { BaseTextInput } from "@/components/shared/atoms/BaseTextInput";
 import UIFormField from "@/components/shared/molecules/UIFormField";
@@ -33,6 +34,8 @@ interface FieldRowProps {
   onChange: (changes: Partial<BuilderField>) => void;
   onMove: (step: -1 | 1) => void;
   onRemove: () => void;
+  /** Sisipkan field baru tepat di bawah field ini. */
+  onInsert: () => void;
 }
 
 /** Satu field: nama, tipe, isian tambahan sesuai tipenya, dan aturannya. */
@@ -47,6 +50,7 @@ export const FieldRow = ({
   onChange,
   onMove,
   onRemove,
+  onInsert,
 }: FieldRowProps) => {
   const { takes, group, about, canBeUnique, hasNoRules } = FIELD_TYPES[field.type]!;
   const isTitle = index === 0 && !isAddition;
@@ -55,7 +59,7 @@ export const FieldRow = ({
   const start = field.list !== null ? "list" : field.section !== null ? "section" : "";
 
   return (
-    <li>
+    <li className="group relative">
       <fieldset className="min-w-0 rounded-lg border border-gray-200 p-4 dark:border-white/10">
         <legend className="sr-only">{label}</legend>
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -282,6 +286,22 @@ export const FieldRow = ({
           </p>
         )}
       </fieldset>
+
+      {/* Setelah field terakhir sudah ada tombol yang selalu terlihat */}
+      {!isLast && (
+        <div className="absolute inset-x-0 top-full z-[1] flex h-6 items-center justify-center">
+          <BaseButton
+            size="2xs"
+            aria-label={`Sisipkan field setelah ${label}`}
+            leftIcon={<Plus />}
+            // Layar sentuh tidak punya hover, jadi di sana selalu terlihat
+            className="opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+            onClick={onInsert}
+          >
+            Sisipkan field
+          </BaseButton>
+        </div>
+      )}
     </li>
   );
 };

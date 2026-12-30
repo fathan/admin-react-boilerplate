@@ -22,6 +22,8 @@ export const COMMANDS = {
     "npm run make:module invoices number:text:unique issued_at:date list=items product:text qty:number price:rupiah list=attachments:optional title:text document:file",
   listInTab:
     "npm run make:module suppliers name:text:unique code:text tab=contact section=office email:email phone:phone list=branches:optional city:text street:text tab=products list=items product:text price:rupiah",
+  detailTabs:
+    "npm run make:module members name:text:unique tab=contact section=personal email:email phone:phone section=address city:text street:text:full tab=work division:text joined_at:datepicker list=skills title:text score:rating -- --detail=tabs",
   hidden: "npm run make:module audit-logs title:text -- --no-menu",
   uuid: "npm run make:module clients name:text:unique -- --id=uuid",
   articles:

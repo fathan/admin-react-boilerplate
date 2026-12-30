@@ -186,6 +186,13 @@ describe("add:field", () => {
     expect(mergeFields(invoices, [inSection], "price")[4]).toBe(inSection);
   });
 
+  it("only mentions the detail page when it changes", () => {
+    expect(buildAddCommand(invoices, [], "", true)).toBe("npm run add:field invoices -- --detail=tabs");
+    expect(buildAddCommand({ ...invoices, isDetailTabbed: true }, [weight], "price", false)).toBe(
+      "npm run add:field invoices weight:number -- --after=price --detail=stacked"
+    );
+  });
+
   it("checks the new fields together with the existing ones", () => {
     const twin = createField({ name: "price", type: "number" });
     expect(getAddErrors(invoices, [twin], "").general).toMatch(/kembar/);

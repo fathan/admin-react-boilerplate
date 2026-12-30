@@ -339,7 +339,7 @@ const ModuleGeneratorDocumentation = () => (
           tab-nya.
         </li>
         <li>Judul lebih dari satu kata disambung tanda hubung: section=contact-info menjadi Contact info.</li>
-        <li>Halaman detail ikut dibagi dengan judul yang sama, tetapi selalu berurutan.</li>
+        <li>Halaman detail ikut dibagi dengan judul yang sama. Tampilannya diatur terpisah, di bawah.</li>
       </ul>
 
       <h3 className="font-semibold">Beberapa bagian di dalam satu tab</h3>
@@ -366,6 +366,20 @@ const ModuleGeneratorDocumentation = () => (
       </ul>
       <Text>Daftar juga bisa diletakkan di dalam tab, bersama bagian lain:</Text>
       <Command>{COMMANDS.listInTab}</Command>
+
+      <h3 className="font-semibold">Halaman detail: berurutan atau dalam tab</h3>
+      <Text>
+        Bawaannya semua isi detail berurutan ke bawah, jadi mudah dibaca sekaligus dan dicetak. Jika isinya panjang, tampilkan
+        dalam tab yang bisa diklik dengan <Code>--detail=tabs</Code>:
+      </Text>
+      <Command>{COMMANDS.detailTabs}</Command>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700 dark:text-gray-300">
+        <li>Tab-nya sama dengan di form. Tanpa <Code>tab=</Code>, setiap bagian dan daftar menjadi tab sendiri.</li>
+        <li>Tab yang terbuka ditulis di alamatnya, mis. ?tab=contact, jadi tetap sama saat dimuat ulang atau dibagikan.</li>
+      </ul>
+      <Text>Untuk modul yang sudah ada, dan untuk mengembalikannya:</Text>
+      <Command>npm run add:field members -- --detail=tabs</Command>
+      <Command>npm run add:field members -- --detail=stacked</Command>
     </Section>
 
     <Section

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,6 +14,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { renderWithProviders } from "@/test/test-utils";
 import CrudDatePicker from "./CrudDatePicker";
 import CrudDatesPicker from "./CrudDatesPicker";
+import CrudDetailSections from "./CrudDetailSections";
 import CrudFormList from "./CrudFormList";
 import CrudFormTabs from "./CrudFormTabs";
 import CrudLink from "./CrudLink";
@@ -264,5 +266,38 @@ describe("CrudFormList", () => {
 
     renderWithProviders(<List isRequired />);
     expect(screen.getByRole("button", { name: "Remove item 1" })).toBeDisabled();
+  });
+});
+
+describe("CrudDetailSections", () => {
+  const Address = () => <output>{useLocation().search}</output>;
+  const show = (path: string) =>
+    renderWithProviders(
+      <MemoryRouter initialEntries={[path]}>
+        <CrudDetailSections
+          tabs={[
+            { label: "General", content: "Isi umum" },
+            { label: "Contact info", content: "Isi kontak" },
+          ]}
+        />
+        <Address />
+      </MemoryRouter>
+    );
+
+  it("opens a tab on click and remembers it in the address", async () => {
+    show("/detail/1?from=list");
+    expect(screen.getByText("Isi umum")).toBeVisible();
+    await userEvent.click(screen.getByRole("tab", { name: "Contact info" }));
+
+    expect(screen.getByRole("tabpanel", { name: "Contact info" })).toHaveTextContent("Isi kontak");
+    expect(screen.getByRole("status")).toHaveTextContent("?from=list&tab=contact-info");
+  });
+
+  it.each([
+    ["/detail/1?tab=contact-info", "Contact info"],
+    ["/detail/1?tab=unknown", "General"],
+  ])("opens %s on the %s tab", (path, name) => {
+    show(path);
+    expect(screen.getByRole("tab", { name })).toHaveAttribute("aria-selected", "true");
   });
 });

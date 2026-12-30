@@ -60,6 +60,8 @@ export interface BuilderState {
   columns: number;
   /** Setiap bagian menjadi tab sendiri. Tidak berlaku jika tab-nya sudah ditentukan di field. */
   isTabbed: boolean;
+  /** Halaman detail memakai tab yang bisa diklik. */
+  isDetailTabbed: boolean;
 }
 
 export const EMPTY_STATE: BuilderState = {
@@ -73,6 +75,7 @@ export const EMPTY_STATE: BuilderState = {
   isClientTable: false,
   columns: DEFAULT_FORM_COLUMNS,
   isTabbed: false,
+  isDetailTabbed: false,
 };
 
 let lastId = 0;
@@ -178,7 +181,7 @@ export const groupFields = (fields: BuilderField[], isTabbed = false) => {
 const getModuleText = ({ name, singular }: BuilderState) =>
   singular && singular !== toSingular(name) ? `${name}/${singular}` : name;
 
-const getOptionTexts = ({ group, parent, isHidden, idType, isClientTable, columns, isTabbed, fields }: BuilderState) =>
+const getOptionTexts = ({ group, parent, isHidden, idType, isClientTable, columns, isTabbed, isDetailTabbed, fields }: BuilderState) =>
   [
     parent ? `--parent=${parent}` : group && `--group=${group}`,
     // Modul di dalam modul lain memang tidak punya menu
@@ -186,6 +189,7 @@ const getOptionTexts = ({ group, parent, isHidden, idType, isClientTable, column
     isClientTable && "--table=client",
     columns !== DEFAULT_FORM_COLUMNS && `--columns=${columns}`,
     isTabbed && hasSections({ fields }) && !hasOwnTabs({ fields }) && "--tabs",
+    isDetailTabbed && (hasSections({ fields }) || hasOwnTabs({ fields })) && "--detail=tabs",
     idType && `--id=${idType}`,
   ].filter((text): text is string => !!text);
 
@@ -213,6 +217,7 @@ export const parseCommand = (command: string): BuilderState => {
     isClientTable: getOption("table") === "client",
     columns: Number(getOption("columns") || DEFAULT_FORM_COLUMNS),
     isTabbed: parts.includes("--tabs"),
+    isDetailTabbed: getOption("detail") === "tabs",
     fields: parts
       .slice(1)
       .filter((part) => !part.startsWith("--"))
@@ -335,9 +340,18 @@ export const getPlaces = (state: BuilderState) => listPlaces(toFieldTexts(state.
 
 const getAfter = (added: BuilderField[], after: string) => (hasMarks(added) ? undefined : after || undefined);
 
-export const buildAddCommand = (state: BuilderState, added: BuilderField[], after: string) => {
-  const place = getAfter(added, after);
-  return [ADD_PREFIX, state.name, ...toFieldTexts(added), ...(place ? ["--", `--after=${place}`] : [])].join(" ");
+export const buildAddCommand = (
+  state: BuilderState,
+  added: BuilderField[],
+  after: string,
+  isDetailTabbed = state.isDetailTabbed
+) => {
+  const place = added.length ? getAfter(added, after) : undefined;
+  const options = [
+    place && `--after=${place}`,
+    isDetailTabbed !== state.isDetailTabbed && `--detail=${isDetailTabbed ? "tabs" : "stacked"}`,
+  ].filter(Boolean);
+  return [ADD_PREFIX, state.name, ...toFieldTexts(added), ...(options.length ? ["--", ...options] : [])].join(" ");
 };
 
 /** Diperiksa bersama field yang sudah ada, seperti di `add:field`. */

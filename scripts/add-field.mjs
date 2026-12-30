@@ -17,6 +17,9 @@ Tambahkan field ke modul yang sudah dibuat dengan make:module. Perubahan yang An
   npm run add:field invoices discount:rupiah -- --after=items.qty   di dalam daftar items
   npm run add:field products section=shipping weight:number         di bagian baru, paling bawah
 
+Ganti tampilan halaman detailnya, dengan atau tanpa field baru:
+  npm run add:field products -- --detail=tabs                      atau --detail=stacked
+
 Penulisan field-nya sama dengan make:module.
 
 Jika ada baris yang sudah Anda ubah di tempat yang sama, tidak ada yang ditulis, dan tempatnya ditunjukkan.
@@ -179,15 +182,16 @@ const mergeText = (current, base, next) => {
 };
 
 /** Hitung semua perubahan tanpa menulis apa pun. */
-export const planFields = (root, args, { after } = {}) => {
+export const planFields = (root, args, { after, detail } = {}) => {
   const [plural = "", ...added] = args;
   if (plural.includes("/")) throw new UsageError("Tulis nama jamaknya saja, mis. news, bukan news/news-item.");
   parseName(plural);
-  if (!added.length) throw new UsageError(`Tulis field yang ditambahkan, mis. npm run add:field ${plural} weight:number.`);
+  if (!added.length && !detail) throw new UsageError(`Tulis field yang ditambahkan, mis. npm run add:field ${plural} weight:number.`);
 
   const record = readRecord(root, plural);
   const before = renderModule(root, record.name, record.fields, record.options);
-  const next = renderModule(root, record.name, insertFields(record.fields, added, after), record.options);
+  const fields = added.length ? insertFields(record.fields, added, after) : record.fields;
+  const next = renderModule(root, record.name, fields, { ...record.options, ...(detail && { detail }) });
 
   // Field yang ditulis sendiri belum tercatat, jadi akan menjadi kembar
   const typeFile = `src/types/${next.names.singular}.types.ts`;
@@ -270,20 +274,22 @@ const main = () => {
     console.log(HELP);
     return;
   }
-  const unknown = argv.find((arg) => arg.startsWith("-") && arg !== "--partial" && !/^--after=./.test(arg));
-  if (unknown) throw new UsageError(`Pilihan "${unknown}" tidak dikenal. Yang ada: --after=nama_field dan --partial.`);
+  const unknown = argv.find((arg) => arg.startsWith("-") && arg !== "--partial" && !/^--(after|detail)=./.test(arg));
+  if (unknown) throw new UsageError(`Pilihan "${unknown}" tidak dikenal. Yang ada: --after=nama_field, --detail=tabs, dan --partial.`);
 
   const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+  const getOption = (name) => argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
   // Tanpa "--" di depannya, npm menyimpan pilihan ini sebagai konfigurasi
   const { names, pagesPath, files, conflicts } = addFields(root, args, {
-    after: argv.find((arg) => arg.startsWith("--after="))?.slice("--after=".length) ?? process.env.npm_config_after,
+    after: getOption("after") ?? process.env.npm_config_after,
+    detail: getOption("detail") ?? process.env.npm_config_detail,
     isPartial: argv.includes("--partial") || process.env.npm_config_partial === "true",
   });
 
   Object.keys(files).forEach((file) => console.log(`ubah  ${file}`));
   if (Object.keys(conflicts).length) console.log(`\nTambahkan sendiri di tempat ini:\n\n${describeConflicts(conflicts)}`);
   console.log(`
-Field ditambahkan ke modul ${names.pluralLabel}. Periksa dengan:
+Modul ${names.pluralLabel} diperbarui. Periksa dengan:
   npm run typecheck
   npx vitest run src/${pagesPath}`);
 };

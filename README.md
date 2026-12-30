@@ -53,7 +53,7 @@ Pilihan lain: `--no-menu` untuk modul yang tidak tampil di sidebar, `--parent=pr
 halaman detail projects, `--table=client` untuk tabel yang memuat semua data sekaligus, `--columns=3` untuk
 jumlah kolom form, dan `--id=uuid`. Tulis `section=judul` di antara field untuk membagi form per bagian, dan `--tabs`
 untuk menampilkannya di dalam tab. `tab=judul` membuka tab yang boleh berisi beberapa bagian, dan `list=nama` membuat
-daftar yang barisnya bisa ditambah dan dihapus. Jenis id bawaannya diatur di `scripts/make-module.config.mjs`.
+daftar yang barisnya bisa ditambah dan dihapus. `--detail=tabs` menampilkan halaman detail dalam tab yang bisa diklik. Jenis id bawaannya diatur di `scripts/make-module.config.mjs`.
 
 Untuk menambah field ke modul yang sudah ada, jalankan `npm run add:field products weight:number`. Ubahan Anda sendiri tetap
 dipertahankan. Perintah pembuat modulnya dicatat di `module.json` di folder halamannya, jadi jangan dihapus.

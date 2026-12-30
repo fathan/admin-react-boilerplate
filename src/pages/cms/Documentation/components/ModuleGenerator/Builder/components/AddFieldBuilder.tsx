@@ -1,25 +1,25 @@
 import { useId, useState } from "react";
 import { NativeSelect } from "@chakra-ui/react";
-import { Plus } from "lucide-react";
 
-import BaseButton from "@/components/shared/atoms/BaseButton";
 import UICodeSnippet from "@/components/shared/molecules/UICodeSnippet";
 import UIContentCard from "@/components/shared/molecules/UIContentCard";
 import UIFormField from "@/components/shared/molecules/UIFormField";
 import { PERMISSION_MODULES } from "@/config/permissions";
 import {
   buildAddCommand,
-  createField,
   getAddErrors,
   getPlaces,
   hasErrors,
   hasMarks,
+  hasOwnTabs,
+  hasSections,
   mergeFields,
   type BuilderField,
   type BuilderState,
 } from "../command";
 import { CommandPanel } from "./CommandPanel";
-import { FieldRow } from "./FieldRow";
+import { DetailControl } from "./DetailControl";
+import { FieldList } from "./FieldList";
 import { LayoutPreview } from "./LayoutPreview";
 
 /** Susun perintah add:field untuk modul yang sudah ada. */
@@ -27,6 +27,8 @@ export const AddFieldBuilder = ({ modules }: { modules: BuilderState[] }) => {
   const [name, setName] = useState("");
   const [added, setAdded] = useState<BuilderField[]>([]);
   const [after, setAfter] = useState("");
+  /** `null` berarti tidak diubah. */
+  const [detail, setDetail] = useState<boolean | null>(null);
   const moduleListId = useId();
   const current = modules.find((module) => module.name === name);
 
@@ -46,23 +48,18 @@ export const AddFieldBuilder = ({ modules }: { modules: BuilderState[] }) => {
   const choose = (next: string) => {
     setName(next);
     setAfter("");
-    setAdded((fields) => (next && !fields.length ? [createField()] : fields));
+    setDetail(null);
   };
-  const change = (id: number, changes: Partial<BuilderField>) =>
-    setAdded((fields) => fields.map((field) => (field.id === id ? { ...field, ...changes } : field)));
-  const move = (index: number, step: -1 | 1) =>
-    setAdded((fields) => {
-      const next = [...fields];
-      const [field] = next.splice(index, 1);
-      if (field) next.splice(index + step, 0, field);
-      return next;
-    });
 
   const errors = current ? getAddErrors(current, added, after) : { fields: {} };
-  const isReady = !!current && added.length > 0 && !hasErrors(errors);
   const places = current ? getPlaces(current) : [];
   const lastPlace = places.filter(({ isInList }) => !isInList).pop();
   const isAtEnd = hasMarks(added);
+  const merged = current ? mergeFields(current, added, after) : [];
+  const canUseTabs = hasSections({ fields: merged }) || hasOwnTabs({ fields: merged });
+  const isDetailTabbed = canUseTabs && (detail ?? current?.isDetailTabbed ?? false);
+  const isDetailChanged = !!current && isDetailTabbed !== current.isDetailTabbed;
+  const isReady = !!current && (added.length > 0 || isDetailChanged) && !hasErrors(errors);
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -118,48 +115,26 @@ export const AddFieldBuilder = ({ modules }: { modules: BuilderState[] }) => {
           <>
             <UIContentCard>
               <h2 className="text-lg font-semibold">Field baru</h2>
-              {added.length > 0 && (
-                <ul className="my-4 space-y-4">
-                  {added.map((field, index) => (
-                    <FieldRow
-                      key={field.id}
-                      field={field}
-                      index={index}
-                      isAddition
-                      error={errors.fields[field.id]}
-                      moduleListId={moduleListId}
-                      columns={current.columns}
-                      isLast={index === added.length - 1}
-                      onChange={(changes) => change(field.id, changes)}
-                      onMove={(step) => move(index, step)}
-                      onRemove={() => setAdded((fields) => fields.filter(({ id }) => id !== field.id))}
-                    />
-                  ))}
-                </ul>
-              )}
-              {errors.general && (
-                <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">
-                  {errors.general}
-                </p>
-              )}
-              <BaseButton
-                variant="outline"
-                className={added.length ? "" : "mt-4"}
-                leftIcon={<Plus />}
-                onClick={() => setAdded((fields) => [...fields, createField()])}
-              >
-                Tambah field
-              </BaseButton>
+              <FieldList
+                fields={added}
+                errors={errors.fields}
+                generalError={errors.general}
+                columns={current.columns}
+                moduleListId={moduleListId}
+                isAddition
+                onChange={setAdded}
+              />
             </UIContentCard>
 
             <UIContentCard>
               <h2 className="mb-4 text-lg font-semibold">Form setelah ditambah</h2>
               <LayoutPreview
-                fields={mergeFields(current, added, after)}
+                fields={merged}
                 columns={current.columns}
                 isTabbed={current.isTabbed}
                 addedIds={added.map(({ id }) => id)}
               />
+              {canUseTabs && <DetailControl isTabbed={isDetailTabbed} onChange={setDetail} />}
             </UIContentCard>
           </>
         )}
@@ -169,7 +144,7 @@ export const AddFieldBuilder = ({ modules }: { modules: BuilderState[] }) => {
         {isReady ? (
           <>
             <UICodeSnippet
-              code={buildAddCommand(current, added, after)}
+              code={buildAddCommand(current, added, after, isDetailTabbed)}
               language="bash"
               showLineNumbers={false}
               isWrappedByDefault
@@ -185,7 +160,7 @@ export const AddFieldBuilder = ({ modules }: { modules: BuilderState[] }) => {
               ? "Pilih modulnya dulu."
               : added.length
                 ? "Perintahnya muncul setelah isian yang ditandai diperbaiki."
-                : "Tambahkan minimal satu field."}
+                : "Tambahkan field, atau ganti tampilan halaman detailnya."}
           </p>
         )}
       </CommandPanel>

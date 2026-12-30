@@ -11,6 +11,7 @@ const getCommand = () => within(screen.getByRole("region", { name: "Perintah" })
 
 const MODULES = readModules({
   a: '{ "command": "npm run make:module products name:text price:rupiah -- --id=number" }',
+  b: '{ "command": "npm run make:module members name:text section=contact email:email -- --id=number" }',
 });
 
 beforeEach(() => {
@@ -69,6 +70,8 @@ it("adds a field to an existing module, without losing the other form", async ()
   expect(getCommand().getByRole("status")).toHaveTextContent("Pilih modulnya dulu");
 
   await userEvent.selectOptions(screen.getByLabelText("Modul yang ditambah*"), "products");
+  expect(getCommand().getByRole("status")).toHaveTextContent("Tambahkan field");
+  await userEvent.click(screen.getByRole("button", { name: "Tambah field" }));
   const field = within(screen.getByRole("group", { name: "Field 1" }));
   await userEvent.type(field.getByLabelText("Nama field*"), "price");
   expect(screen.getByRole("alert")).toHaveTextContent("kembar");
@@ -85,4 +88,27 @@ it("adds a field to an existing module, without losing the other form", async ()
 
   await userEvent.click(screen.getByRole("radio", { name: "Modul baru" }));
   expect(screen.getByLabelText("Nama modul*")).toHaveValue("orders");
+});
+
+it("inserts a field between two others, ready to be named", async () => {
+  await userEvent.click(screen.getByRole("button", { name: "Karyawan" }));
+  await userEvent.click(screen.getByRole("button", { name: "Sisipkan field setelah Field 1" }));
+  await userEvent.keyboard("nickname");
+
+  expect(within(screen.getByRole("group", { name: "Field 2" })).getByLabelText("Nama field*")).toHaveValue("nickname");
+  expect(document.body).toHaveTextContent("name:text nickname:text employee_number:text:unique");
+
+  // Setelah field terakhir cukup tombol yang selalu terlihat
+  const count = screen.getAllByRole("group", { name: /^Field \d+$/ }).length;
+  expect(screen.queryByRole("button", { name: `Sisipkan field setelah Field ${count}` })).not.toBeInTheDocument();
+});
+
+it("offers detail tabs once there is a section, without needing a new field", async () => {
+  await userEvent.click(screen.getByRole("radio", { name: "Tambah field ke modul" }));
+  await userEvent.selectOptions(screen.getByLabelText("Modul yang ditambah*"), "products");
+  expect(screen.queryByRole("radio", { name: "Tab yang bisa diklik" })).not.toBeInTheDocument();
+
+  await userEvent.selectOptions(screen.getByLabelText("Modul yang ditambah*"), "members");
+  await userEvent.click(screen.getByRole("radio", { name: "Tab yang bisa diklik" }));
+  expect(screen.getByRole("region", { name: "Perintah" })).toHaveTextContent("npm run add:field members -- --detail=tabs");
 });

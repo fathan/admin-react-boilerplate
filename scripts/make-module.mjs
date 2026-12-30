@@ -50,6 +50,7 @@ Pilihan, ditulis di akhir setelah "--":
   -- --table=client         ambil semua data sekaligus, lalu cari, saring, dan urutkan di browser. Bawaannya server.
   -- --columns=3            jumlah kolom form: 1, 2, atau 3. Bawaannya ${DEFAULT_FORM_COLUMNS}. Di ponsel selalu satu kolom.
   -- --tabs                 tampilkan tiap bagian (section=...) di dalam tab, bukan berurutan.
+  -- --detail=tabs          halaman detail memakai tab yang bisa diklik. Bawaannya stacked, berurutan ke bawah.
   -- --overwrite            ganti modul yang sudah ada.
 `;
 
@@ -72,8 +73,9 @@ const checkFolderCase = (root, pagesPath) => {
 
 const ID_TYPES = ["number", "uuid"];
 const TABLE_TYPES = ["server", "client"];
+const DETAIL_TYPES = ["stacked", "tabs"];
 /** Pilihan yang butuh isi, beserta contohnya. */
-const VALUE_OPTIONS = { group: "Sales", parent: "projects", id: "uuid", table: "client", columns: "3" };
+const VALUE_OPTIONS = { group: "Sales", parent: "projects", id: "uuid", table: "client", columns: "3", detail: "tabs" };
 
 /** Pisahkan nama modul dan field dari pilihannya. */
 export const parseArgs = (argv, env = {}) => {
@@ -95,6 +97,7 @@ export const parseArgs = (argv, env = {}) => {
     idType: values.id ?? env.npm_config_id,
     table: values.table ?? env.npm_config_table,
     columns: values.columns ?? env.npm_config_columns,
+    detail: values.detail ?? env.npm_config_detail,
     isHidden: options.includes("--no-menu") || env.npm_config_menu === "" || env.npm_config_menu === "false",
     isTabbed: options.includes("--tabs") || env.npm_config_tabs === "true",
     isOverwrite: options.includes("--overwrite") || env.npm_config_overwrite === "true",
@@ -191,7 +194,7 @@ export const readParent = (root, plural) => {
 /** Catatan perintah pembuat modul, disimpan bersama halamannya. Dibaca oleh `add:field`. */
 export const RECORD_FILE = "module.json";
 
-const getRecord = (nameInput, fieldInputs, { group, parent, isHidden, idType = DEFAULT_ID_TYPE, table, columns, isTabbed }) => {
+const getRecord = (nameInput, fieldInputs, { group, parent, isHidden, idType = DEFAULT_ID_TYPE, table, columns, isTabbed, detail }) => {
   const options = [
     group && `--group=${parseGroup(group)}`,
     parent && `--parent=${parent}`,
@@ -201,6 +204,7 @@ const getRecord = (nameInput, fieldInputs, { group, parent, isHidden, idType = D
     table && `--table=${table}`,
     columns && `--columns=${columns}`,
     isTabbed && "--tabs",
+    detail && `--detail=${detail}`,
   ].filter(Boolean);
   const fields = fieldInputs.length ? fieldInputs : DEFAULT_FIELDS;
   return `${JSON.stringify({ command: ["npm run make:module", nameInput, ...fields, "--", ...options].join(" ") }, null, 2)}\n`;
@@ -208,9 +212,12 @@ const getRecord = (nameInput, fieldInputs, { group, parent, isHidden, idType = D
 
 /** Periksa isian dan hitung semua file modul, tanpa pendaftarannya. */
 export const renderModule = (root, nameInput, fieldInputs = [], options = {}) => {
-  const { idType = DEFAULT_ID_TYPE, table = "server" } = options;
+  const { idType = DEFAULT_ID_TYPE, table = "server", detail = "stacked" } = options;
   if (!ID_TYPES.includes(idType)) throw new UsageError(`Jenis id "${idType}" tidak dikenal. Pakai ${ID_TYPES.join(" atau ")}.`);
   if (!TABLE_TYPES.includes(table)) throw new UsageError(`Jenis tabel "${table}" tidak dikenal. Pakai ${TABLE_TYPES.join(" atau ")}.`);
+  if (!DETAIL_TYPES.includes(detail)) {
+    throw new UsageError(`Tampilan detail "${detail}" tidak dikenal. Pakai ${DETAIL_TYPES.join(" atau ")}.`);
+  }
   const columns = Number(options.columns ?? DEFAULT_FORM_COLUMNS);
   if (!FORM_COLUMNS.includes(columns)) {
     throw new UsageError(`Jumlah kolom "${options.columns}" tidak dikenal. Pakai ${FORM_COLUMNS.join(", ")}.`);
@@ -225,6 +232,9 @@ export const renderModule = (root, nameInput, fieldInputs = [], options = {}) =>
   }
   if (options.isTabbed && !fields.some(({ section, type }) => section || type === "list")) {
     throw new UsageError("--tabs butuh bagian. Tulis section=judul sebelum field pertama tiap tab, mis. section=contact.");
+  }
+  if (detail === "tabs" && !fields.some(({ tab, section, type }) => tab || section || type === "list")) {
+    throw new UsageError("--detail=tabs butuh tab, bagian, atau daftar. Tulis tab=judul atau section=judul di antara field-nya.");
   }
   checkRelations(root, names.plural, flattenFields(fields));
   const parent = options.parent ? readParent(root, options.parent) : undefined;
@@ -245,7 +255,7 @@ export const renderModule = (root, nameInput, fieldInputs = [], options = {}) =>
   const mock = `${names.camelPlural}Mock`;
 
   const files = {
-    ...getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client", columns, isTabbed: !!options.isTabbed }),
+    ...getTemplates({ ...names, fields, routes, mock, routeFile, pagesPath, idType, parent, isClientTable: table === "client", columns, isTabbed: !!options.isTabbed, isDetailTabbed: detail === "tabs" }),
     [`src/${pagesPath}/${RECORD_FILE}`]: getRecord(nameInput, fieldInputs, options),
   };
   return { names, fields, files, routeFile, routes, mock, pagesPath, parent };

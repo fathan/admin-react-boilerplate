@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import { Checkbox, NativeSelect } from "@chakra-ui/react";
-import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import BaseButton from "@/components/shared/atoms/BaseButton";
@@ -13,7 +12,6 @@ import { PERMISSION_MODULES } from "@/config/permissions";
 import { COMMANDS } from "../../examples";
 import {
   buildCommand,
-  createField,
   DEFAULT_FIELDS,
   EMPTY_STATE,
   FORM_COLUMNS,
@@ -24,11 +22,11 @@ import {
   hasSections,
   parseCommand,
   toSlug,
-  type BuilderField,
   type BuilderState,
 } from "../command";
 import { CommandPanel } from "./CommandPanel";
-import { FieldRow } from "./FieldRow";
+import { DetailControl } from "./DetailControl";
+import { FieldList } from "./FieldList";
 import { LayoutPreview } from "./LayoutPreview";
 
 const EXAMPLES = [
@@ -47,20 +45,6 @@ export const NewModuleBuilder = () => {
   const [state, setState] = useState<BuilderState>(EMPTY_STATE);
   const moduleListId = useId();
   const update = (changes: Partial<BuilderState>) => setState((current) => ({ ...current, ...changes }));
-
-  const updateField = (id: number, changes: Partial<BuilderField>) =>
-    setState((current) => ({
-      ...current,
-      fields: current.fields.map((field) => (field.id === id ? { ...field, ...changes } : field)),
-    }));
-
-  const moveField = (index: number, step: -1 | 1) =>
-    setState((current) => {
-      const fields = [...current.fields];
-      const [field] = fields.splice(index, 1);
-      if (field) fields.splice(index + step, 0, field);
-      return { ...current, fields };
-    });
 
   const errors = getErrors(state);
   const isReady = !hasErrors(errors);
@@ -133,40 +117,19 @@ export const NewModuleBuilder = () => {
 
         <UIContentCard>
           <h2 className="text-lg font-semibold">Field</h2>
-          {state.fields.length === 0 ? (
-            <p className="mb-4 mt-1 text-sm text-gray-600 dark:text-gray-400">
+          {state.fields.length === 0 && (
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
               Tanpa field, modulnya memakai <code>{DEFAULT_FIELDS.join(" ")}</code>.
             </p>
-          ) : (
-            <ul className="my-4 space-y-4">
-              {state.fields.map((field, index) => (
-                <FieldRow
-                  key={field.id}
-                  field={field}
-                  index={index}
-                  error={shown.fields[field.id]}
-                  moduleListId={moduleListId}
-                  columns={state.columns}
-                  isLast={index === state.fields.length - 1}
-                  onChange={(changes) => updateField(field.id, changes)}
-                  onMove={(step) => moveField(index, step)}
-                  onRemove={() => update({ fields: state.fields.filter(({ id }) => id !== field.id) })}
-                />
-              ))}
-            </ul>
           )}
-          {shown.general && (
-            <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">
-              {shown.general}
-            </p>
-          )}
-          <BaseButton
-            variant="outline"
-            leftIcon={<Plus />}
-            onClick={() => update({ fields: [...state.fields, createField()] })}
-          >
-            Tambah field
-          </BaseButton>
+          <FieldList
+            fields={state.fields}
+            errors={shown.fields}
+            generalError={shown.general}
+            columns={state.columns}
+            moduleListId={moduleListId}
+            onChange={(change) => setState((current) => ({ ...current, fields: change(current.fields) }))}
+          />
         </UIContentCard>
 
         <UIContentCard>
@@ -194,6 +157,9 @@ export const NewModuleBuilder = () => {
             )}
           </div>
           <LayoutPreview fields={state.fields} columns={state.columns} isTabbed={state.isTabbed} />
+          {(hasSections(state) || hasOwnTabs(state)) && (
+            <DetailControl isTabbed={state.isDetailTabbed} onChange={(isDetailTabbed) => update({ isDetailTabbed })} />
+          )}
         </UIContentCard>
 
         <UIContentCard>

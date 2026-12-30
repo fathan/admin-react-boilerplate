@@ -375,6 +375,22 @@ describe("makeModule", () => {
     expect(() => makeModule(root, ["vendors", "title", "tab=a", "x"], { isTabbed: true })).toThrow(/tidak perlu/);
   });
 
+  it("shows the detail in tabs when asked to", () => {
+    const fields = "title tab=contact section=office email:email list=branches city tab=work list=items qty:number".split(" ");
+    makeModule(root, ["vendors", ...fields], { detail: "tabs" });
+    const detail = read("src/pages/cms/Vendors/Detail/index.tsx");
+
+    // Tab General hanya berisi judul data, yang sudah tampil di atas
+    expect([...detail.matchAll(/ label: "([^"]+)",/g)].map(([, name]) => name)).toEqual(["Contact", "Work"]);
+    expect([...detail.matchAll(/<h2[^>]*>([^<]+)</g)].map(([, name]) => name)).toEqual(["Office", "Branches", "Items"]);
+    expect(count(detail, 'label="Created"')).toBe(1);
+
+    makeModule(root, ["suppliers", "title", "section=contact", "email:email"], { detail: "tabs" });
+    expect(read("src/pages/cms/Suppliers/Detail/index.tsx")).toContain('label: "Contact"');
+    expect(() => makeModule(root, ["plains", "title"], { detail: "tabs" })).toThrow(/butuh tab/);
+    expect(() => makeModule(root, ["plains", "title"], { detail: "grid" })).toThrow(/tidak dikenal/);
+  });
+
   it("refuses tabs without sections", () => {
     expect(() => makeModule(root, ["vendors", "title"], { isTabbed: true })).toThrow(/butuh bagian/);
   });

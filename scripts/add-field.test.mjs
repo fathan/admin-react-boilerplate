@@ -141,6 +141,17 @@ describe("addFields", () => {
     expect(custom).toMatch(new RegExp(`^${indent}<UIFormField label="Selling price"`, "m"));
   }, 30_000);
 
+  it("switches the detail page to tabs and back, touching nothing else", () => {
+    makeModule(root, ["products", ...words("name:text section=cost price:rupiah")]);
+    const before = snapshot();
+    const { files } = addFields(root, ["products"], { detail: "tabs" });
+    expect(Object.keys(files).sort()).toEqual(["src/pages/cms/Products/Detail/index.tsx", "src/pages/cms/Products/module.json"]);
+    expect(read("src/pages/cms/Products/Detail/index.tsx")).toContain("<CrudDetailSections");
+
+    addFields(root, ["products"], { detail: "stacked" });
+    expect(read("src/pages/cms/Products/Detail/index.tsx")).toBe(before["src/pages/cms/Products/Detail/index.tsx"]);
+  });
+
   it("refuses a field that was already written by hand", () => {
     makeModule(root, ["products", "name:text", "price:rupiah"]);
     edit(TYPES, "  created_at: string;", "  weight?: string;\n  created_at: string;");

@@ -620,9 +620,10 @@ ${block(columns, 4)}
 />`;
 };
 
-/** Isi halaman detail: bagiannya sama dengan di form, tetapi selalu berurutan. */
-const getDetailBody = (fields, camelSingular, created) => {
-  const groups = getLayout(fields, false)
+/** Isi halaman detail: bagiannya sama dengan di form, berurutan ke bawah atau di dalam tab. */
+const getDetailBody = ({ fields, camelSingular, isDetailTabbed }, created) => {
+  // Tanpa tab=..., setiap bagian menjadi tab
+  const groups = getLayout(fields, isDetailTabbed && !fields.some(({ tab }) => tab))
     .map(({ label, blocks }) => ({
       label,
       blocks: blocks
@@ -631,8 +632,11 @@ const getDetailBody = (fields, camelSingular, created) => {
     }))
     .filter(({ blocks }) => blocks.length > 0);
 
-  const last = groups.flatMap(({ blocks }) => blocks).filter(({ list }) => !list).pop();
-  if (last) last.hasCreated = true;
+  const plain = groups.flatMap(({ blocks }) => blocks).filter(({ list }) => !list);
+  // Di dalam tab, tanggalnya di tab pertama supaya langsung terlihat
+  const place = isDetailTabbed ? plain[0] : plain.pop();
+  if (place) place.hasCreated = true;
+  else if (isDetailTabbed) groups.unshift({ label: "General", blocks: [{ fields: [], hasCreated: true }] });
   else groups.push({ blocks: [{ fields: [], hasCreated: true }] });
 
   const line = "border-t border-gray-100 pt-6 dark:border-white/10";
@@ -649,10 +653,31 @@ ${block([...part.fields.map((field) => getDetail(field, camelSingular)), part.ha
 ${indent(renderContent(part), 2)}
 </section>`;
   };
-  const renderInTab = (part) => {
+  const renderInTab = (part, heading = "h3") => {
     const title = part.list?.label ?? part.title;
-    return title ? `<div>\n  <h3 className="mb-3 font-semibold">${title}</h3>\n${indent(renderContent(part), 2)}\n</div>` : renderContent(part);
+    return title
+      ? `<div>\n  <${heading} className="mb-3 font-semibold">${title}</${heading}>\n${indent(renderContent(part), 2)}\n</div>`
+      : renderContent(part);
   };
+
+  if (isDetailTabbed) {
+    const tabs = groups.map(({ label, blocks }) => {
+      // Daftar yang sendirian di tab-nya tidak perlu judul lagi
+      const content =
+        blocks.length === 1 && (blocks[0].list?.label ?? label) === label
+          ? blocks[0].title
+            ? renderInTab(blocks[0], "h2")
+            : renderContent(blocks[0])
+          : `<div className="space-y-6">\n${blocks.map((part) => indent(renderInTab(part, "h2"), 2)).join("\n")}\n</div>`;
+      return `    {
+      label: "${label}",
+      content: (
+${indent(content, 8)}
+      ),
+    },`;
+    });
+    return indent(`<CrudDetailSections\n  tabs={[\n${tabs.join("\n")}\n  ]}\n/>`, 6);
+  }
 
   const parts = groups.flatMap(({ label, blocks }) =>
     label
@@ -672,13 +697,13 @@ ${blocks.map((part) => indent(renderInTab(part), 4)).join("\n")}
 const detailPage = (context) => {
   const { Singular, Plural, camelSingular, singular, plural, singularLabel, pluralLabel, fields, parent } = context;
   const created = `<CrudDetailItem label="Created">{formatDate(${camelSingular}.created_at)}</CrudDetailItem>`;
-  const details = getDetailBody(fields, camelSingular, created);
+  const details = getDetailBody(context, created);
 
   return `${renderImports([
   ["useState", "react", "named"],
   ...["Edit", "Trash"].map((name) => [name, "lucide-react", "named"]),
   ...["useNavigate", "useParams"].map((name) => [name, "react-router-dom", "named"]),
-  ...["CrudDeleteDialog", "CrudDetailItem", "CrudLoader"].map((name) => [name, `@/components/fragments/Crud/${name}`]),
+  ...["CrudDeleteDialog", "CrudDetailItem", context.isDetailTabbed && "CrudDetailSections", "CrudLoader"].filter(Boolean).map((name) => [name, `@/components/fragments/Crud/${name}`]),
   ["BaseButton", "@/components/shared/atoms/BaseButton"],
   ["UIContentCard", "@/components/shared/molecules/UIContentCard"],
   ...[`useDelete${Plural}`, `use${Singular}Detail`].map((name) => [name, `@/hooks/api/${plural}`, "named"]),
